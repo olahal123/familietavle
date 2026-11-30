@@ -2608,6 +2608,7 @@ addEventListener("resize",()=>{ if(!host.hidden&&dash==="bad") renderFc(); });
 
 /* ═══════════ Familietavle ═══════════ */
 const MND={jan:0,feb:1,mar:2,apr:3,mai:4,jun:5,jul:6,aug:7,sep:8,okt:9,nov:10,des:11};
+setInterval(()=>{ try{ if(new Date().getHours()===4 && performance.now()>3*36e5) location.reload(); }catch(e){} },6e5);
 function tavleData(){ const v=((B.vars&&B.vars())||[]).find(x=>x.name==="familietavle"); if(!v||!v.value) return null; try{ return JSON.parse(v.value); }catch(e){ return null; } }
 function wasteDates(){
   const w=find(d=>has(d,"next_pickup_date")); if(!w) return [];
