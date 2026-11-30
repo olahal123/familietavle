@@ -644,8 +644,8 @@ button.card:active{transform:scale(.98)}
 /* Entré-oppsett */
 .entre{flex:1;display:grid;gap:clamp(10px,1.6vh,16px);grid-template-columns:repeat(6,minmax(0,1fr));
   grid-template-rows:minmax(150px,1fr) minmax(64px,auto) minmax(100px,.65fr) minmax(140px,.9fr)}
-.g-garage{grid-column:span 4}
-.g-lock{grid-column:span 2}
+.g-garage{grid-column:span 3}
+.g-lock{grid-column:span 3}
 .g-modes{grid-column:span 6}
 .g-light{grid-column:span 2}
 .g-info{grid-column:span 2}
@@ -888,7 +888,7 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 }
 @media (orientation:landscape) and (min-width:900px){
   .entre{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(220px,1.4fr) minmax(130px,1fr)}
-  .g-garage{grid-column:span 5;grid-row:span 1}.g-lock{grid-column:span 3}.g-modes{grid-column:span 4;align-self:center}
+  .g-garage{grid-column:span 4;grid-row:span 1}.g-lock{grid-column:span 4}.g-modes{grid-column:span 4;align-self:center}
   .modes{grid-template-columns:1fr;border-radius:28px}
   .g-light,.g-info{grid-column:span 2}
   .g-waste{grid-column:span 12}
@@ -2409,8 +2409,8 @@ const LOCK_SVG=`<svg class="lk" viewBox="0 0 64 72" aria-hidden="true" fill="non
 
 function buildEntre(){
   $("main").innerHTML=`<div class="entre">
-    <button class="card garage g-garage" id="cGarage" data-action="garage"><span class="led"></span><div class="art">${GARAGE_SVG}</div><div class="gtxt"><div><div class="lab">Garasjeport</div><div class="state" id="gState">–</div><div class="sub" id="gSub"></div><div class="gclosed" id="gClosed"></div></div><span class="hint" id="gHint"></span></div></button>
-    <button class="card lock g-lock" id="cLock" data-action="lock"><div class="lab">Inngangsdør</div><div style="display:grid;place-items:center;flex:1;padding:6px 0">${LOCK_SVG}</div><div><div class="state" id="lState">–</div><div class="sub" id="lSub"></div></div></button>
+    <button class="card garage g-garage" id="cGarage" data-action="garage"><span class="led"></span><div class="art">${GARAGE_SVG}</div><div class="gtxt"><div><div class="lab">Garasjeport</div><div class="state" id="gState">–</div><div class="sub" id="gSub"></div></div><span class="hint" id="gHint"></span></div></button>
+    <button class="card lock g-lock" id="cLock" data-action="lock"><div class="lab">Inngangsdør</div><div style="display:grid;place-items:center;flex:1;padding:6px 0">${LOCK_SVG}</div><div><div class="state" id="lState">–</div><div class="sub" id="lSub"></div><div class="gclosed" id="gClosed"></div></div></button>
     <div class="g-modes"><div class="modes" id="modes" role="group" aria-label="Husmodus"></div></div>
     <div class="g-light" id="l1"></div><div class="g-light" id="l3"></div><div class="g-info" id="i3"></div>
     <div class="g-waste" id="i1"></div>
