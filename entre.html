@@ -917,12 +917,29 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
   .g-light,.g-info{grid-column:span 2}
   .g-waste{grid-column:span 12}
 }
+.calbtn{position:relative;z-index:3;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:none;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:23px;border:1px solid var(--line);background:var(--panel);color:var(--text,#fff);font:inherit;font-size:1rem;font-weight:700;box-shadow:var(--shadow);cursor:pointer}
+.calbtn span:first-child{font-size:1.2rem}
+:host(.v-entre) .calbtn,:host(.v-bad) .calbtn{display:inline-flex}
+.calpop{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:clamp(10px,1.6vh,18px);padding:clamp(12px,2.2vh,28px) clamp(12px,2vw,28px);background:var(--bg);overflow:auto;animation:calIn .25s ease-out}
+.calpop[hidden]{display:none}
+.calhd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.calhd h2{margin:0;font-size:clamp(1.3rem,3.4vh,2rem)}
+.calx{min-height:52px;padding:0 22px;border-radius:26px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer}
+.calpop .tavle{flex:1 1 auto}
+@media (orientation:portrait){
+  .calpop .tavle.tv2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;flex:0 0 auto}
+  .calpop .tavle.tv2 #tWeek{grid-column:1/-1}
+  .calpop .tavle .card{overflow:visible}
+}
+@media (max-width:599.9px){ .calpop .tavle.tv2{grid-template-columns:1fr!important} }
+@keyframes calIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style><div class="app" id="app">
   <header class="bar">
     <button class="picker" data-action="pick" id="picker" aria-haspopup="dialog"></button>
     <div class="bar-r">
       <span class="fresh" id="fresh"><i></i><span>Kobler til …</span></span>
+      <button class="calbtn" data-action="cal" id="calBtn" aria-label="Åpne familiekalenderen"><span aria-hidden="true">📅</span><span>Kalender</span></button>
       <button class="bell" data-action="alerts" id="bell" aria-label="Varsler"></button>
     </div>
   </header>
@@ -932,6 +949,10 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
   </section>
   <section class="sun" id="sun" aria-label="Dagslys"></section>
   <main id="main" style="flex:1;display:flex;flex-direction:column"></main>
+</div>
+<div class="calpop" id="calPop" hidden role="dialog" aria-label="Familiekalender">
+  <div class="calhd"><h2><span aria-hidden="true">📅</span> Familiekalender</h2><button class="calx" data-action="calx" type="button">Lukk ✕</button></div>
+  <div class="tavle tv2"><div class="card wxs" id="tWx"></div><div class="card" id="tToday"></div><div class="card" id="tTomorrow"></div><div class="card" id="tWeek"></div></div>
 </div>
 
 <dialog id="sheetDlg"><div class="sheet" id="sheet"></div></dialog>
@@ -2409,6 +2430,7 @@ function render(){
   if(!devices.length){ $("main").innerHTML=`<div class="entre"><div class="sk g-garage"></div><div class="sk g-lock"></div><div class="sk g-modes" style="border-radius:999px"></div><div class="sk g-light"></div><div class="sk g-light"></div><div class="sk g-light"></div><div class="sk g-info"></div><div class="sk g-info"></div><div class="sk g-info"></div></div>`; built=null; return; }
   host.classList.toggle("v-bad",dash==="bad"); host.classList.toggle("v-tavle",dash==="tavle"); host.classList.toggle("v-entre",dash==="entre");
   if(dash==="entre") renderEntre(); else if(dash==="bad") renderBad(); else if(dash==="tavle") renderTavle(); else renderRoom();
+  if(calOpen){ if(dash==="tavle") closeCal(); else { try{ renderTavle(); }catch(e){} } }
 }
 
 /* ═══════════ Entré ═══════════ */
@@ -2690,8 +2712,12 @@ function buildTavle(){
   </div>`;
   built="tavle";
 }
+let calOpen=false, calT=null;
+function calArm(){ clearTimeout(calT); calT=setTimeout(closeCal,180000); }
+function openCal(){ if(dash==="tavle") return; calOpen=true; $("calPop").hidden=false; $("calPop").scrollTop=0; try{ renderTavle(); }catch(e){} calArm(); }
+function closeCal(){ calOpen=false; clearTimeout(calT); const p=$("calPop"); if(p) p.hidden=true; }
 function renderTavle(){
-  if(built!=="tavle") buildTavle();
+  if(built!=="tavle" && !calOpen) buildTavle();
   const T=tavleData(), W=wasteDates(), now=new Date(), today=ymdL(now), tmr=ymdL(new Date(now.getTime()+864e5));
   const nowHM=pad2(now.getHours())+":"+pad2(now.getMinutes());
   // I dag / i morgen – den viktigste dagen får det store kortet
@@ -2816,7 +2842,7 @@ function openWaste(){
 /* ═══════════ Handlinger ═══════════ */
 function ask(m){ return new Promise(res=>{ const dl=$("askDlg"); let done=false; const fin=v=>{ if(done) return; done=true; if(dl.open) dl.close(); res(v); }; $("askMsg").textContent=m; $("askYes").onclick=()=>fin(true); $("askNo").onclick=()=>fin(false); dl.onclose=()=>fin(false); dl.showModal(); }); }
 let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2600); }
-function setDash(k){ if(k==="oversikt"){ B.showMain(); return; } dash=k; try{ localStorage.setItem(DASHKEY,k); }catch(e){} if(location.hash.slice(1)!==k) history.replaceState(null,"","#"+k); built=null; render(); }
+function setDash(k){ closeCal(); if(k==="oversikt"){ B.showMain(); return; } dash=k; try{ localStorage.setItem(DASHKEY,k); }catch(e){} if(location.hash.slice(1)!==k) history.replaceState(null,"","#"+k); built=null; render(); }
 async function pressGarage(){
   const gd=find(d=>d.type==="garagedoor"), gb=find(d=>d.type==="button"&&/garasje/i.test(d.name));
   if(!gb) return toast("Fant ingen knapp for garasjeporten");
@@ -2833,6 +2859,8 @@ root.addEventListener("click", async e=>{
   if(b.hasAttribute("data-close")){ b.closest("dialog").close(); return; }
   switch(b.dataset.action){
     case "pick": openPicker(); break;
+    case "cal": openCal(); break;
+    case "calx": closeCal(); break;
     case "dash": $("sheetDlg").close(); setDash(b.dataset.k); break;
     case "theme": setTheme(b.dataset.t); openPicker(); break;
     case "wxprev": sky.override = b.dataset.p==="auto" ? null : SKY_PRESETS[b.dataset.p]; skyUpdate(); openPicker(); break;
@@ -2854,6 +2882,7 @@ root.addEventListener("click", async e=>{
 });
 root.addEventListener("keydown",e=>{ if(e.key==="Tab") host.classList.add("kb"); });
 root.addEventListener("pointerdown",()=>host.classList.remove("kb"));
+root.addEventListener("pointerdown",()=>{ if(calOpen) calArm(); });
 root.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches('[role="button"][data-action]')){ e.preventDefault(); e.target.click(); } });
 root.querySelectorAll("dialog").forEach(dl=>dl.addEventListener("click",e=>{ if(e.target===dl) dl.close(); }));
 
@@ -2996,7 +3025,7 @@ function show(k){
   if(location.hash.slice(1)!==dash) history.replaceState(null,"","#"+dash);
   keepAwake();
 }
-function hide(){ host.hidden=true; document.documentElement.style.overflow=""; clearInterval(clockT); }
+function hide(){ closeCal(); host.hidden=true; document.documentElement.style.overflow=""; clearInterval(clockT); }
 function update(){ if(host.hidden) return; sync(); render(); }
 function dashboards(){ sync(); return [{k:"entre",name:"Entré",icon:"door",sub:"Veggpanel: garasje, lås, moduser og lys"},{k:"bad",name:"Bad",icon:"bath",sub:"Veggpanel: vær time for time, lukket-status og garasje"},{k:"tavle",name:"Familietavle",icon:"star",sub:"TV: dagen, Olivers ukeplan, kalender og vær"}].concat(rooms().map(r=>({k:r.slug,name:r.name,icon:roomIcon(r.name),sub:`${r.devs.length} enheter`}))); }
 return {show,hide,update,dashboards,on:()=>!host.hidden,current:()=>dash};
