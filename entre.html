@@ -764,6 +764,11 @@ button.card:active{transform:scale(.98)}
 .garage .art svg{width:100%;height:100%;max-height:260px;overflow:visible}
 .garage .gtxt{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,2.2vh,24px) clamp(16px,2vw,24px) clamp(16px,2.2vh,24px) 6px}
 .garage .state{font-family:var(--serif);font-size:clamp(2.6rem,6.4vw,3.8rem);line-height:.95}
+.gclosed{display:flex;align-items:flex-start;gap:8px;margin-top:clamp(8px,1.4vh,14px);font-size:clamp(.85rem,1.8vh,1rem);font-weight:600;line-height:1.3;padding:6px 12px;border-radius:12px;width:fit-content;max-width:100%}
+.gclosed:empty{display:none}
+.gclosed svg{width:1.15em;height:1.15em;flex:none;margin-top:.1em}
+.gclosed.ok{color:#7BD3A8;background:rgba(123,211,168,.12)}
+.gclosed.open{color:#F0907C;background:rgba(240,144,124,.14)}
 .garage .hint{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border-radius:999px;padding:9px 16px;font-weight:600;font-size:.92rem;line-height:1.2;background:var(--panel-2);border:1px solid var(--line)}
 .garage .hint .ic{width:18px;height:18px;font-size:18px}
 .garage .roof{stroke:var(--faint)}
@@ -2404,7 +2409,7 @@ const LOCK_SVG=`<svg class="lk" viewBox="0 0 64 72" aria-hidden="true" fill="non
 
 function buildEntre(){
   $("main").innerHTML=`<div class="entre">
-    <button class="card garage g-garage" id="cGarage" data-action="garage"><span class="led"></span><div class="art">${GARAGE_SVG}</div><div class="gtxt"><div><div class="lab">Garasjeport</div><div class="state" id="gState">–</div><div class="sub" id="gSub"></div></div><span class="hint" id="gHint"></span></div></button>
+    <button class="card garage g-garage" id="cGarage" data-action="garage"><span class="led"></span><div class="art">${GARAGE_SVG}</div><div class="gtxt"><div><div class="lab">Garasjeport</div><div class="state" id="gState">–</div><div class="sub" id="gSub"></div><div class="gclosed" id="gClosed"></div></div><span class="hint" id="gHint"></span></div></button>
     <button class="card lock g-lock" id="cLock" data-action="lock"><div class="lab">Inngangsdør</div><div style="display:grid;place-items:center;flex:1;padding:6px 0">${LOCK_SVG}</div><div><div class="state" id="lState">–</div><div class="sub" id="lSub"></div></div></button>
     <div class="g-modes"><div class="modes" id="modes" role="group" aria-label="Husmodus"></div></div>
     <div class="g-light" id="l1"></div><div class="g-light" id="l3"></div><div class="g-info" id="i3"></div>
@@ -2435,6 +2440,9 @@ function renderGarage(){
   cg.classList.toggle("hascar",!!(ev&&/plugged_in/.test(ev.state.evcharger_charging_state||"")));
   $("gdoor").style.transform=`translateY(${-frac*80}px)`;
   $("gState").textContent=moving?(moving==="open"?"Åpner …":"Lukker …"):closed===null?"Ukjent":closed?"Lukket":"Åpen";
+  { const gc=$("gClosed"); if(gc){ const L=contactList().filter(x=>x.kind!=="int"), op=L.filter(x=>x.open);
+      gc.className="gclosed "+(op.length?"open":"ok");
+      gc.innerHTML=op.length?`${ic("alert")}<span>Åpent: ${op.map(x=>esc(x.label+(x.room&&!new RegExp(x.room,"i").test(x.label)?" ("+x.room.toLowerCase()+")":""))).join(", ")}</span>`:(L.length?`${ic("shieldok")}<span>Alle vinduer og dører er lukket</span>`:""); } }
   $("gSub").textContent=ev?(ev.state.evcharger_charging?`Bilen lader, ${num((ev.state.measure_power||0)/1000)} kW`:/plugged_in/.test(ev.state.evcharger_charging_state||"")?"Bilen er koblet til laderen":"Ingen bil på laderen"):"";
   $("gHint").innerHTML=gb?(moving?`${ic("tap")}Venter på porten`:`${ic("tap")}${closed===false?"Trykk for å lukke":"Trykk for å åpne"}`):"Ingen styring funnet";
   cg.setAttribute("aria-label",`Garasjeport: ${$("gState").textContent}. ${closed===false?"Trykk for å lukke":"Trykk for å åpne"}`);
