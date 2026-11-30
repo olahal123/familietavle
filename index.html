@@ -2973,8 +2973,8 @@ const ring=(()=>{
   const active=()=>{ try{ return (wall&&wall.on()&&wall.current()==="entre"); }catch(e){ return false; } };
   async function snap(){
     const box=el.querySelector("#ringI");
-    const d=devices.find(x=>x.type==="doorbell")||devices.find(x=>/inngangsparti|ringeklokke|doorbell/i.test(x.name));
-    const ims=d&&Array.isArray(d.images)?d.images:[];
+    const cands=[devices.find(x=>/ringeklokke.?bilde/i.test(x.name)), devices.find(x=>x.type==="doorbell"), devices.find(x=>/inngangsparti|ringeklokke|doorbell/i.test(x.name))].filter(Boolean);
+    const ims=[].concat(...cands.map(d=>Array.isArray(d.images)?d.images:[]));
     for(const im of ims){
       const o=im&&(im.imageObj||im.image||im);
       let u=o&&(o.url||o.imageUrl)||null;
