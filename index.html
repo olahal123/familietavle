@@ -2972,23 +2972,30 @@ const ring=(()=>{
   el.addEventListener("click",e=>{ if(e.target===el||e.target.id==="ringX") close(); });
   const active=()=>{ try{ return (wall&&wall.on()&&wall.current()==="entre"); }catch(e){ return false; } };
   async function snap(){
-    const box=el.querySelector("#ringI");
+    const box=el.querySelector("#ringI"), dg=[];
     const cands=[devices.find(x=>/ringeklokke.?bilde/i.test(x.name)), devices.find(x=>x.type==="doorbell"), devices.find(x=>/inngangsparti|ringeklokke|doorbell/i.test(x.name))].filter(Boolean);
-    const ims=[].concat(...cands.map(d=>Array.isArray(d.images)?d.images:[]));
+    let ims=[].concat(...cands.map(d=>Array.isArray(d.images)?d.images:[]));
+    dg.push("enheter "+cands.length+", bilder "+ims.length);
+    if(!ims.length){ const av=cands.find(x=>/ringeklokke.?bilde/i.test(x.name));
+      if(av){ try{ const raw=await api(`/api/manager/devices/device/${av.id}`); ims=Array.isArray(raw&&raw.images)?raw.images:[]; dg.push("direkte "+ims.length); }catch(e){ dg.push("enhet "+(e.status||e.message)); } } }
     for(const im of ims){
       const o=im&&(im.imageObj||im.image||im);
       let u=o&&(o.url||o.imageUrl)||null;
-      if(!u && o && (o.id||im.imageId)){ try{ const m=await api(`/api/manager/images/image/${encodeURIComponent(o.id||im.imageId)}`); u=m&&(m.url||(m.imageObj&&m.imageObj.url)); }catch(e){} }
-      if(!u) continue;
-      const full=/^https?:/i.test(u)?u:conn.url+u;
-      try{
-        const r=await fetch(full+(full.includes("?")?"&":"?")+"t="+Date.now(),{headers:{Authorization:"Bearer "+conn.key}});
-        if(!r.ok) continue; const b=await r.blob(); if(!b.size||!/^image\//.test(b.type)) continue;
-        if(imgUrl) URL.revokeObjectURL(imgUrl); imgUrl=URL.createObjectURL(b);
-        box.innerHTML=`<img alt="Bilde fra ringeklokken" src="${imgUrl}">`; return true;
-      }catch(e){}
+      const iid=(o&&o.id)||im.imageId||null;
+      if(!u && iid){ try{ const m=await api(`/api/manager/images/image/${encodeURIComponent(iid)}`); u=m&&(m.url||(m.imageObj&&m.imageObj.url)); }catch(e){ dg.push("meta "+(e.status||"feil")); } }
+      const urls=[]; if(u) urls.push(u); if(iid) urls.push(`/api/image/${iid}`);
+      for(const uu of urls){
+        const full=/^https?:/i.test(uu)?uu:conn.url+uu;
+        try{
+          const r=await fetch(full+(full.includes("?")?"&":"?")+"t="+Date.now(),{headers:{Authorization:"Bearer "+conn.key}});
+          if(!r.ok){ dg.push(uu.slice(0,24)+" → "+r.status); continue; }
+          const b=await r.blob(); if(!b.size||!/^image\//.test(b.type)){ dg.push("ikke bilde ("+(b.type||"?")+")"); continue; }
+          if(imgUrl) URL.revokeObjectURL(imgUrl); imgUrl=URL.createObjectURL(b);
+          box.innerHTML=`<img alt="Bilde fra ringeklokken" src="${imgUrl}">`; return true;
+        }catch(e){ dg.push("hent: "+(e.message||"feil").slice(0,40)); }
+      }
     }
-    box.textContent="Ingen bilde fra ringeklokken"; return false;
+    box.innerHTML=`<div style="text-align:center;padding:10px">Ingen bilde fra ringeklokken<div style="font-size:.75rem;opacity:.6;margin-top:8px">${esc(dg.join(" · "))}</div></div>`; return false;
   }
   async function show(){
     el.querySelector("#ringT").textContent="kl. "+new Date().toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit"});
