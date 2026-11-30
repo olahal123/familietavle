@@ -2661,6 +2661,10 @@ addEventListener("resize",()=>{ if(!host.hidden&&dash==="bad") renderFc(); });
 /* ═══════════ Familietavle ═══════════ */
 const MND={jan:0,feb:1,mar:2,apr:3,mai:4,jun:5,jul:6,aug:7,sep:8,okt:9,nov:10,des:11};
 setInterval(()=>{ try{ if(new Date().getHours()===4 && performance.now()>3*36e5) location.reload(); }catch(e){} },6e5);
+(()=>{ if(!/github\.io$/i.test(location.hostname)) return; let first=null;
+  const sig=t=>{ let h=0; for(let i=0;i<t.length;i+=7) h=(h*31+t.charCodeAt(i))|0; return t.length+":"+h; };
+  const chk=async()=>{ try{ const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const g=sig(await r.text()); if(first===null) first=g; else if(g!==first) location.reload(); }catch(e){} };
+  setTimeout(chk,5000); setInterval(chk,6e5); })();
 function tavleData(){ const v=((B.vars&&B.vars())||[]).find(x=>x.name==="familietavle"); if(!v||!v.value) return null; try{ return JSON.parse(v.value); }catch(e){ return null; } }
 function wasteDates(){
   const w=find(d=>has(d,"next_pickup_date")); if(!w) return [];
