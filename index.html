@@ -559,6 +559,18 @@ button.card:active{transform:scale(.98)}
 .tavle .tag.f{background:rgba(111,107,232,.22);color:#8F8BFF}
 .tavle .tag.w{background:rgba(47,181,138,.22);color:#2FB58A}
 .tavle .tag.m{background:rgba(232,112,92,.22);color:#F0907C}
+#tWaste .wnext{padding:2px 0 8px}
+#tWaste .wtyp{font-size:clamp(1.3rem,3.2vh,2rem);font-weight:700;line-height:1.15;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#tWaste .wnext.hot .wtyp{color:#E2A64B}
+#tWaste .wwhen{font-size:clamp(.95rem,2vh,1.2rem);color:var(--muted);margin-top:4px}
+#tWaste .wwhen b{color:var(--ink);font-weight:650}
+#tWaste .wnext.hot .wwhen b{color:#E2A64B}
+#tWaste .wtip{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:rgba(226,166,75,.2);color:#E2A64B;font-weight:650;font-size:clamp(.85rem,1.8vh,1.05rem)}
+#tWaste .wlist{border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);padding-top:6px;display:grid;gap:2px}
+#tWaste .wrow{display:flex;align-items:center;gap:10px;font-size:clamp(.9rem,1.9vh,1.1rem);padding:3px 0}
+#tWaste .wrow .wn{flex:1}
+#tWaste .wrow .wd{color:var(--muted);font-variant-numeric:tabular-nums}
+#tWaste .wdot{width:.7em;height:.7em;border-radius:50%;flex:none;display:inline-block}
 .tavle .husk{border-radius:16px;padding:clamp(8px,1.2vh,14px) clamp(10px,1.4vw,16px);background:rgba(226,166,75,.13);border:1px solid rgba(226,166,75,.35)}
 .tavle .husk li{margin:3px 0;font-size:clamp(.95rem,2.1vh,1.3rem)}
 .tavle ul{margin:0;padding-left:1.1em}
@@ -2602,7 +2614,8 @@ function wasteDates(){
   const names={waste_general:"Restavfall",waste_paper:"Papir",waste_bio:"Matavfall",waste_glass:"Glass/metall",waste_plastic:"Plast"};
   const out=[], now=new Date();
   for(const k in names){ const m=String(w.state[k]||"").match(/(\d{1,2})\.\s*([a-zæøå]{3})/i); if(!m) continue;
-    let d=new Date(now.getFullYear(),MND[m[2].toLowerCase()]??0,+m[1]); if(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)) d.setFullYear(d.getFullYear()+1);
+    let d=new Date(now.getFullYear(),MND[m[2].toLowerCase()]??0,+m[1]); const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    if(d<t0){ if((t0-d)/864e5>180) d.setFullYear(d.getFullYear()+1); else continue; }
     out.push({dt:ymdL(d),t:names[k]}); }
   return out;
 }
@@ -2651,11 +2664,16 @@ function renderTavle(){
   const tips=[]; if(mn!=null){ if(mn<=-5) tips.push("Ull, vinterdress, lue og votter"); else if(mn<=0) tips.push("Lue, votter og varm jakke"); else if(mn<=6) tips.push("Lue og votter i sekken"); } if(rain) tips.push("Regntøy og støvler");
   $("tWx").innerHTML=`<h3>${ic("cloudsun")}Været time for time</h3>${hrs.length?`<div class="hrs">${hrs.map(x=>{const s=symOf(x[2]);return `<div>${esc(x[0].slice(11,13))}<span style="color:${s.col}">${ic(s.i)}</span><b>${Math.round(x[1])}°</b>${x[3]>0?`<small class="muted">${num(x[3],1)} mm</small>`:""}</div>`;}).join("")}</div>`:`<div class="muted">Venter på værdata</div>`}${tips.length?`<div class="tip">🧤 ${tips.join(" · ")}</div>`:""}`;
   const wd=find(d=>has(d,"next_pickup_date"));
-  if(wd){ const ws=W.slice().sort((x,y)=>x.dt.localeCompare(y.dt)), nx=ws[0];
-    const dd=nx?Math.round((new Date(nx.dt+"T12:00")-new Date(today+"T12:00"))/864e5):null;
-    const when=dd===0?"i dag":dd===1?"i morgen":dd!=null?new Date(nx.dt+"T12:00").toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"short"}):"";
-    const first=ws.filter(x=>x.dt===(nx&&nx.dt)).map(x=>x.t).join(" og ");
-    $("tWaste").innerHTML=`<h3>${ic("trash")}Avfallstømming</h3><div class="big" ${dd!=null&&dd<=1?'style="color:#E2A64B"':""}>${esc(first||wd.state.next_pickup_type||"")} – ${esc(when||wd.state.next_pickup_date||"")}</div>${dd===1?`<div class="tip">Sett ut dunken i kveld</div>`:""}<div class="muted" style="font-size:clamp(.8rem,1.7vh,1rem)">${ws.slice(0,5).filter(x=>x.dt!==(nx&&nx.dt)).map(x=>`${esc(x.t)} ${new Date(x.dt+"T12:00").toLocaleDateString("nb-NO",{day:"numeric",month:"short"})}`).join(" · ")}</div>`;
+  if(wd){ const WC={Restavfall:"#A8B0BD",Papir:"#60A5FA",Plast:"#F472B6",Matavfall:"#8BD450","Glass/metall":"#2DD4BF"};
+    const ws=W.filter(x=>x.dt>=today).sort((x,y)=>x.dt.localeCompare(y.dt)), nx=ws[0];
+    const dOf=x=>Math.round((new Date(x.dt+"T12:00")-new Date(today+"T12:00"))/864e5);
+    const dd=nx?dOf(nx):null;
+    const dTxt=x=>new Date(x.dt+"T12:00").toLocaleDateString("nb-NO",{weekday:"short",day:"numeric",month:"short"}).replace(/\.(?=\s|$)/g,"");
+    const rel=d=>d===0?"i dag":d===1?"i morgen":"om "+d+" dager";
+    const first=ws.filter(x=>x.dt===(nx&&nx.dt));
+    const rest=ws.filter(x=>x.dt!==(nx&&nx.dt)).slice(0,4);
+    const hot=dd!=null&&dd<=1;
+    $("tWaste").innerHTML=`<h3>${ic("trash")}Avfallstømming</h3>${nx?`<div class="wnext${hot?" hot":""}"><div class="wtyp">${first.map(x=>`<span class="wdot" style="background:${WC[x.t]||"#A8B0BD"}"></span>${esc(x.t)}`).join(" ")}</div><div class="wwhen">${esc(capF(new Date(nx.dt+"T12:00").toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"})))} · <b>${rel(dd)}</b></div>${dd===1?`<div class="wtip">Sett ut dunken i kveld</div>`:dd===0?`<div class="wtip">Hentes i dag</div>`:""}</div>${rest.length?`<div class="wlist">${rest.map(x=>`<div class="wrow"><span class="wdot" style="background:${WC[x.t]||"#A8B0BD"}"></span><span class="wn">${esc(x.t)}</span><span class="wd">${esc(dTxt(x))}</span></div>`).join("")}</div>`:""}`:`<div class="muted">Ingen kommende tømminger funnet</div>`}`;
   } else $("tWaste").innerHTML="";
   // Skole denne uka
   const O=T&&T.o;
