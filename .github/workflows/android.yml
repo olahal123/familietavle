@@ -44,3 +44,12 @@ jobs:
             Fast lenke til nyeste versjon: https://github.com/${{ github.repository }}/releases/latest/download/familietavle.apk
           files: out/familietavle.apk
           make_latest: true
+
+      - name: Kort nedlastingsadresse (app.apk på nettsiden)
+        run: |
+          cp out/familietavle.apk app.apk
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add app.apk
+          git commit -m "Oppdater app.apk (bygg ${{ github.run_number }})" || exit 0
+          git push
