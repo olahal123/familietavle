@@ -888,7 +888,15 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
   .mode span{display:none}
 }
 @media (orientation:portrait) and (min-width:601px){
-  .entre{grid-template-rows:auto auto minmax(104px,.75fr) minmax(140px,.9fr)!important}
+  .entre{grid-template-rows:auto auto clamp(110px,14vh,160px) auto!important;align-content:start}
+  .g-waste .waste,.g-waste.waste{padding:clamp(10px,1.4vh,16px) clamp(12px,1.6vw,18px)!important}
+  .waste .wtop{align-items:center}
+  .waste .wnext{font-size:clamp(1.1rem,2.6vw,1.45rem)!important}
+  .waste .wrow{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;margin-top:8px!important;gap:6px!important}
+  .waste .wi{flex-direction:row!important;justify-content:flex-start!important;text-align:left!important;gap:8px!important;padding:6px 10px!important;border-radius:14px!important;min-height:0!important;flex-wrap:wrap}
+  .waste .wic{width:30px!important;height:30px!important;font-size:16px!important}
+  .waste .wi b{font-size:.84rem!important}
+  .waste .wi small{font-size:.74rem!important;width:100%;padding-left:38px;margin-top:-6px}
   .g-light .ico{width:clamp(34px,4.4vh,46px)!important;height:clamp(34px,4.4vh,46px)!important}
   .g-light.card,.g-light .card{padding:clamp(10px,1.4vh,16px)!important;justify-content:space-between}
   .g-light .bar2{margin-top:6px!important}
