@@ -887,6 +887,20 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
   .wx{text-align:left}.wx .t,.wx .chips{justify-content:flex-start}
   .mode span{display:none}
 }
+@media (orientation:portrait) and (min-width:601px){
+  .entre{grid-template-rows:auto auto minmax(104px,.75fr) minmax(140px,.9fr)!important}
+  .g-light .ico{width:clamp(34px,4.4vh,46px)!important;height:clamp(34px,4.4vh,46px)!important}
+  .g-light.card,.g-light .card{padding:clamp(10px,1.4vh,16px)!important;justify-content:space-between}
+  .g-light .bar2{margin-top:6px!important}
+  .g-lock{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;column-gap:16px;align-items:center;justify-content:stretch}
+  .g-lock .lab{grid-column:1 / -1;grid-row:1}
+  .g-lock>div:nth-of-type(2){grid-column:1;grid-row:2;padding:0!important;align-self:center}
+  .g-lock>div:nth-of-type(3){grid-column:2;grid-row:2;align-self:center;min-width:0}
+  .g-lock .lk{width:clamp(40px,7vw,60px)!important}
+  .g-lock .state{font-size:clamp(1.8rem,4.6vw,2.6rem)!important}
+  .garage{min-height:0!important}
+  .garage .art svg{max-height:22vh}
+}
 @media (orientation:landscape) and (min-width:900px){
   .entre{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(220px,1.4fr) minmax(130px,1fr)}
   .g-garage{grid-column:span 4;grid-row:span 1}.g-lock{grid-column:span 4}.g-modes{grid-column:span 4;align-self:center}
