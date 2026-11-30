@@ -769,6 +769,7 @@ button.card:active{transform:scale(.98)}
 .gclosed svg{width:1.15em;height:1.15em;flex:none;margin-top:.1em}
 .gclosed.ok{color:#7BD3A8;background:rgba(123,211,168,.12)}
 .gclosed.open{color:#F0907C;background:rgba(240,144,124,.14)}
+.gclosed.warn{color:#E2A64B;background:rgba(226,166,75,.14)}
 .garage .hint{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border-radius:999px;padding:9px 16px;font-weight:600;font-size:.92rem;line-height:1.2;background:var(--panel-2);border:1px solid var(--line)}
 .garage .hint .ic{width:18px;height:18px;font-size:18px}
 .garage .roof{stroke:var(--faint)}
@@ -2440,9 +2441,10 @@ function renderGarage(){
   cg.classList.toggle("hascar",!!(ev&&/plugged_in/.test(ev.state.evcharger_charging_state||"")));
   $("gdoor").style.transform=`translateY(${-frac*80}px)`;
   $("gState").textContent=moving?(moving==="open"?"Åpner …":"Lukker …"):closed===null?"Ukjent":closed?"Lukket":"Åpen";
-  { const gc=$("gClosed"); if(gc){ const L=contactList().filter(x=>x.kind!=="int"), op=L.filter(x=>x.open);
-      gc.className="gclosed "+(op.length?"open":"ok");
-      gc.innerHTML=op.length?`${ic("alert")}<span>Åpent: ${op.map(x=>esc(x.label+(x.room&&!new RegExp(x.room,"i").test(x.label)?" ("+x.room.toLowerCase()+")":""))).join(", ")}</span>`:(L.length?`${ic("shieldok")}<span>Alle vinduer og dører er lukket</span>`:""); } }
+  { const gc=$("gClosed"); if(gc){ const all=contactList(), L=all.filter(x=>x.kind!=="int"), op=L.filter(x=>x.open), io=all.filter(x=>x.kind==="int"&&x.open);
+      const nm=x=>esc(x.label+(x.room&&!new RegExp(x.room,"i").test(x.label)?" ("+x.room.toLowerCase()+")":""));
+      gc.className="gclosed "+(op.length?"open":io.length?"warn":"ok");
+      gc.innerHTML=op.length?`${ic("alert")}<span>Åpent: ${op.map(nm).concat(io.map(x=>esc(x.label))).join(", ")}</span>`:io.length?`${ic("door")}<span>Vinduer og ytterdører lukket. Åpen: ${io.map(x=>esc(x.label)).join(", ")}</span>`:(all.length?`${ic("shieldok")}<span>Alle vinduer og dører er lukket</span>`:""); } }
   $("gSub").textContent=ev?(ev.state.evcharger_charging?`Bilen lader, ${num((ev.state.measure_power||0)/1000)} kW`:/plugged_in/.test(ev.state.evcharger_charging_state||"")?"Bilen er koblet til laderen":"Ingen bil på laderen"):"";
   $("gHint").innerHTML=gb?(moving?`${ic("tap")}Venter på porten`:`${ic("tap")}${closed===false?"Trykk for å lukke":"Trykk for å åpne"}`):"Ingen styring funnet";
   cg.setAttribute("aria-label",`Garasjeport: ${$("gState").textContent}. ${closed===false?"Trykk for å lukke":"Trykk for å åpne"}`);
