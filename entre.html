@@ -2447,7 +2447,7 @@ function renderEntre(){
     const head=minD!=null?`${rel(up.find(x=>x.diff===minD).d,minD)}: ${nextNames.join(" og ")}`:(s.next_pickup_type||"");
     $("i1").innerHTML=`<button class="card waste ${minD!=null&&minD<=1?"soon":""}" style="height:100%;width:100%" data-action="waste">
       <div class="wtop"><span class="lab">Søppeltømming</span><span class="wnext">${esc(head.charAt(0).toUpperCase()+head.slice(1))}</span></div>
-      <div class="wrow">${items.map(x=>`<div class="wi ${x.diff===minD?"next":""} ${x.diff!=null&&x.diff<0?"old":""}" style="--wc:${x.c}"><span class="wic">${ic(x.i)}</span><b>${esc(x.l)}</b><small>${x.d&&x.diff>=0?esc(rel(x.d,x.diff)):esc(x.raw)}</small></div>`).join("")}</div></button>`;
+      <div class="wrow">${items.filter(x=>!(x.diff!=null&&x.diff<0)).map(x=>`<div class="wi ${x.diff===minD?"next":""} ${x.diff!=null&&x.diff<0?"old":""}" style="--wc:${x.c}"><span class="wic">${ic(x.i)}</span><b>${esc(x.l)}</b><small>${x.d&&x.diff>=0?esc(rel(x.d,x.diff)):esc(x.raw)}</small></div>`).join("")}</div></button>`;
   } else $("i1").innerHTML="";
   const pulse=find(d=>has(d,"accumulatedCost"))||find(d=>has(d,"meter_power.imported")), price=find(d=>has(d,"measure_price_total"));
   const En=B.energy();
