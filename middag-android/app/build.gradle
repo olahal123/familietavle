@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'no.ola.middag'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'no.ola.middag'
+        minSdk 26
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv("BUILD_NUMBER") ?: "1")
+        versionName "1." + (System.getenv("BUILD_NUMBER") ?: "1")
+    }
+    signingConfigs {
+        fast {
+            storeFile file('middag.keystore')
+            storePassword 'middagapp'
+            keyAlias 'middag'
+            keyPassword 'middagapp'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fast
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
