@@ -1096,7 +1096,7 @@ async function loadLive(){
   const [devs, zones] = await Promise.all([ api("/api/manager/devices/device/"), needZones ? api("/api/manager/zones/zone/") : Promise.resolve(zonesCache) ]);
   if(needZones){ zonesCache=zones; zonesAt=Date.now(); }
   const zpath = id=>{ const n=[]; let z=zones[id], g=0; while(z && g++<10){ n.unshift(z.name); z = z.parent ? zones[z.parent] : null; } return n.join(" > "); };
-  devices = Object.values(devs).map(x=>({ id:x.id, name:x.name, zone:zpath(x.zone), type:x.virtualClass||x.class,
+  devices = Object.values(devs).map(x=>({ id:x.id, name:x.name, zone:zpath(x.zone), type:x.virtualClass||x.class, images:Array.isArray(x.images)?x.images:[],
     state:Object.fromEntries(Object.entries(x.capabilitiesObj||{}).map(([k,v])=>[k,v?.value ?? null])) }));
   devices.forEach(d=>sanW(d.state));
   lastUpdate = new Date();
@@ -2949,6 +2949,66 @@ return {show,hide,update,dashboards,on:()=>!host.hidden,current:()=>dash};
 
 let wall=null;
 try{ wall=createWall({ devices:()=>devices, mode:()=>mode, last:()=>lastUpdate, msg:()=>mcpMsg, setMany:m=>setMany(m), refreshSoon, vars:()=>hv.list, energy:()=>{ const pn=find(d=>has(d,"meter_power.imported"))||find(d=>has(d,"accumulatedCost")); const e=energyNow(pn?(pn.state.measure_power||0):0); return {...e, peak:en.peak}; }, retry:()=>mcpConnect(), showMain:()=>setView("oversikt") }); }catch(e){ wall=null; }
+/* ═════════════ Ringeklokke-popup (entré) ═════════════ */
+const ring=(()=>{
+  let varId=null, seen=null, busy=false, closeT=null, imgUrl=null;
+  const el=document.createElement("div"); el.id="ringPop"; el.hidden=true;
+  el.innerHTML=`<style>
+#ringPop{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(4,8,18,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-family:inherit}
+#ringPop[hidden]{display:none}
+#ringPop .rb{width:min(92vw,760px);max-height:92vh;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:28px;color:#fff;
+ background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 30px 80px rgba(0,0,0,.55);animation:ringIn .35s ease-out}
+#ringPop h2{margin:0;font-size:clamp(1.6rem,4.5vh,2.6rem);display:flex;align-items:center;gap:14px}
+#ringPop h2 span{display:inline-block;animation:ringBell 1s ease-in-out 3}
+#ringPop .rt{opacity:.75;font-size:clamp(1rem,2.4vh,1.3rem)}
+#ringPop .ri{border-radius:18px;overflow:hidden;background:rgba(0,0,0,.35);aspect-ratio:4/3;display:grid;place-items:center;color:rgba(255,255,255,.6);font-size:1.05rem}
+#ringPop .ri img{width:100%;height:100%;object-fit:cover;display:block}
+#ringPop button{align-self:stretch;min-height:56px;border:0;border-radius:16px;font:inherit;font-size:1.15rem;font-weight:700;color:#0b1220;background:#fff;cursor:pointer}
+@keyframes ringIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@keyframes ringBell{0%,100%{transform:rotate(0)}20%{transform:rotate(18deg)}40%{transform:rotate(-16deg)}60%{transform:rotate(10deg)}80%{transform:rotate(-6deg)}}
+</style><div class="rb" role="alertdialog" aria-label="Det ringer på døren"><h2><span>🔔</span>Det ringer på døren</h2><div class="rt" id="ringT"></div><div class="ri" id="ringI">Henter bilde fra ringeklokken …</div><button type="button" id="ringX">Lukk</button></div>`;
+  document.body.appendChild(el);
+  const close=()=>{ el.hidden=true; clearTimeout(closeT); if(imgUrl){ URL.revokeObjectURL(imgUrl); imgUrl=null; } };
+  el.addEventListener("click",e=>{ if(e.target===el||e.target.id==="ringX") close(); });
+  const active=()=>{ try{ return (wall&&wall.on()&&wall.current()==="entre"); }catch(e){ return false; } };
+  async function snap(){
+    const box=el.querySelector("#ringI");
+    const d=devices.find(x=>x.type==="doorbell")||devices.find(x=>/inngangsparti|ringeklokke|doorbell/i.test(x.name));
+    const ims=d&&Array.isArray(d.images)?d.images:[];
+    for(const im of ims){
+      const o=im&&(im.imageObj||im.image||im);
+      let u=o&&(o.url||o.imageUrl)||null;
+      if(!u && o && (o.id||im.imageId)){ try{ const m=await api(`/api/manager/images/image/${encodeURIComponent(o.id||im.imageId)}`); u=m&&(m.url||(m.imageObj&&m.imageObj.url)); }catch(e){} }
+      if(!u) continue;
+      const full=/^https?:/i.test(u)?u:conn.url+u;
+      try{
+        const r=await fetch(full+(full.includes("?")?"&":"?")+"t="+Date.now(),{headers:{Authorization:"Bearer "+conn.key}});
+        if(!r.ok) continue; const b=await r.blob(); if(!b.size||!/^image\//.test(b.type)) continue;
+        if(imgUrl) URL.revokeObjectURL(imgUrl); imgUrl=URL.createObjectURL(b);
+        box.innerHTML=`<img alt="Bilde fra ringeklokken" src="${imgUrl}">`; return true;
+      }catch(e){}
+    }
+    box.textContent="Ingen bilde fra ringeklokken"; return false;
+  }
+  async function show(){
+    el.querySelector("#ringT").textContent="kl. "+new Date().toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit"});
+    el.querySelector("#ringI").textContent="Henter bilde fra ringeklokken …";
+    el.hidden=false; clearTimeout(closeT); closeT=setTimeout(close,120000);
+    setTimeout(async()=>{ if(el.hidden) return; try{ await loadLive(); }catch(e){} if(!(await snap())) setTimeout(()=>{ if(!el.hidden) snap(); },6000); },2500);
+  }
+  async function poll(){
+    if(busy || mode!=="live" || !active()) return; busy=true;
+    try{
+      if(!varId){ const o=await api("/api/manager/logic/variable/"); const v=Object.values(o||{}).find(x=>x.name==="ringeklokke_teller"); varId=v?v.id:null; if(v) seen=v.value; }
+      else { const v=await api(`/api/manager/logic/variable/${varId}`); const n=v&&typeof v.value==="number"?v.value:null;
+        if(n!=null){ if(seen!=null && n>seen) show(); seen=n; } }
+    }catch(e){ if(e&&e.status===404) varId=null; }
+    busy=false;
+  }
+  setInterval(poll,4000);
+  return { show, close };
+})();
+window.ringTest=ring;
 function setView(k){
   if(!k || k==="oversikt" || !wall){ if(wall) wall.hide(); try{ localStorage.setItem("app-view","oversikt"); }catch(e){} history.replaceState(null,"","#oversikt"); render(); return; }
   try{ localStorage.setItem("app-view",k); }catch(e){}
