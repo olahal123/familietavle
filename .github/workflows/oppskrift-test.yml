@@ -1,0 +1,16 @@
+name: Oppskrift-MCP test
+on:
+  push:
+    branches: [main]
+    paths: ["oppskrift-mcp/test.txt"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test
+        run: |
+          U=https://oppskrift-mcp.olahal3.workers.dev/mcp
+          for B in '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"sok_oppskrift","arguments":{"sok":"kylling","antall":4}}}' \
+                   '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"sok_oppskrift","arguments":{"sok":"laks","sider":["tine.no","godt.no","trinesmatblogg.no","aperitif.no"],"antall":4}}}' \
+                   '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"les_oppskrift","arguments":{"url":"https://www.matprat.no/oppskrifter/familien/kyllingfilet-i-form/"}}}' ; do
+            echo "=== $B"; curl -s -m 60 -X POST $U -H 'content-type: application/json' -d "$B" | head -c 1500; echo; done
