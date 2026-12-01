@@ -106,7 +106,7 @@ async function oppskriftsUrler(d, ctx) {
   return ut;
 }
 const normal = (s) => String(s).toLowerCase().normalize("NFC");
-const slugTittel = (u) => { try { const p = new URL(u).pathname.split("/").filter(Boolean).pop() || ""; const t = decodeURIComponent(p).replace(/[-_]+/g, " ").replace(/\.\w+$/, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1); } catch { return u; } };
+const slugTittel = (u) => { try { const p = new URL(u).pathname.split("/").filter(Boolean).pop() || ""; const t = decodeURIComponent(p).replace(/,\d+$/, "").replace(/[-_]+/g, " ").replace(/\.\w+$/, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1); } catch { return u; } };
 async function sok(ord, sider, antall, ctx) {
   const q = normal(ord).split(/[\s,]+/).filter((w) => w.length >= 2);
   if (!q.length) throw new Error("Skriv minst ett søkeord, f.eks. «kylling» eller «laks ovn».");
