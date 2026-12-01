@@ -152,7 +152,7 @@ async function menyPris(sok, antall, env, ctx) {
     if (!grupper.has(k)) grupper.set(k, { navn: p.name, merke: p.brand || null, ean: p.ean || null, mengde: p.weight ? p.weight + " " + (p.weight_unit || "") : null, meny: null, meny_oppdatert: null, priser: {} });
     const g = grupper.get(k), st = p.store || {};
     if (st.name) g.priser[st.name] = +p.current_price;
-    if (st.code === "MENY_NO") { g.meny = +p.current_price; g.meny_oppdatert = p.updated_at || null; g.navn = p.name; }
+    if (st.code === "MENY_NO") { g.meny = +p.current_price; g.meny_oppdatert = p.updated_at || null; g.navn = p.name; g.meny_vekt = p.weight ?? null; g.meny_enhet = p.weight_unit || null; g.meny_enhetspris = p.current_unit_price ?? null; }
   }
   const poeng = (g) => ord.reduce((s, w) => s + (normal(g.navn).includes(w) ? 1 : 0), 0);
   const grense = Date.now() - 30 * 864e5;
