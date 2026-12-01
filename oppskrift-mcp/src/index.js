@@ -155,7 +155,10 @@ async function menyPris(sok, antall, env, ctx) {
     if (st.code === "MENY_NO") { g.meny = +p.current_price; g.meny_oppdatert = p.updated_at || null; g.navn = p.name; }
   }
   const poeng = (g) => ord.reduce((s, w) => s + (normal(g.navn).includes(w) ? 1 : 0), 0);
-  const treff = [...grupper.values()].sort((a, b) => (b.meny != null) - (a.meny != null) || poeng(b) - poeng(a)).slice(0, Math.min(Math.max(+antall || 5, 1), 10));
+  const grense = Date.now() - 30 * 864e5;
+  for (const g of grupper.values()) g.meny_fersk = g.meny != null && Date.parse(g.meny_oppdatert || 0) > grense;
+  const rang = (g) => (g.meny_fersk ? 2 : g.meny != null ? 1 : 0);
+  const treff = [...grupper.values()].sort((a, b) => rang(b) - rang(a) || poeng(b) - poeng(a)).slice(0, Math.min(Math.max(+antall || 5, 1), 10));
   return { sok: q, kilde: "Kassalapp (kassal.app) – prisene oppdateres daglig og kan avvike i butikk", antall: treff.length, treff };
 }
 
