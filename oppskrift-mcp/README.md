@@ -5,3 +5,4 @@ Egen Claude-kobling som søker etter og leser oppskrifter fra norske oppskriftss
 
 Legges automatisk ut på Cloudflare Workers ved endringer i denne mappen.
 Adresse som legges inn i Claude: `https://oppskrift-mcp.<ditt-subdomene>.workers.dev/mcp`
+
