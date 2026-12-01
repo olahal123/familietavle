@@ -11,8 +11,4 @@ jobs:
         run: |
           U=https://oppskrift-mcp.olahal3.workers.dev/mcp
           for Q in "Tine lettrømme 17% 300g" "tortillachips" "avokado" "karbonadedeig" "kyllingfilet"; do
-            echo "=== $Q"; curl -s -m 60 -X POST $U -H 'content-type: application/json' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"meny_pris\",\"arguments\":{\"sok\":\"$Q\",\"antall\":10}}}" | python3 -c "
-import sys,json
-d=json.load(sys.stdin)['result']['structuredContent']
-for t in d['treff']: print(t['navn'][:40],'| meny',t['meny'],(t['meny_oppdatert'] or '')[:10],'| kiwi',t['kiwi'],(t['kiwi_oppdatert'] or '')[:10])
-"; done
+            echo "=== $Q"; curl -s -m 60 -X POST $U -H 'content-type: application/json' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"meny_pris\",\"arguments\":{\"sok\":\"$Q\",\"antall\":10}}}" | jq -r '.result.structuredContent.treff[] | "\(.navn[0:40]) | meny \(.meny) \(.meny_oppdatert) | kiwi \(.kiwi) \(.kiwi_oppdatert)"'; done
