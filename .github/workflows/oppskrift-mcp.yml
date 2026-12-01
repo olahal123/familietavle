@@ -1,0 +1,26 @@
+name: Oppskrift-MCP til Cloudflare
+on:
+  push:
+    branches: [main]
+    paths: ["oppskrift-mcp/**", ".github/workflows/oppskrift-mcp.yml"]
+  workflow_dispatch:
+jobs:
+  publiser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sjekk at Cloudflare-nøklene finnes
+        id: sjekk
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$T" ] || [ -z "$A" ]; then echo "Mangler CLOUDFLARE_API_TOKEN eller CLOUDFLARE_ACCOUNT_ID i repoets secrets."; echo "ok=nei" >> "$GITHUB_OUTPUT"; else echo "ok=ja" >> "$GITHUB_OUTPUT"; fi
+      - name: Publiser
+        if: steps.sjekk.outputs.ok == 'ja'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: oppskrift-mcp
+          command: deploy
