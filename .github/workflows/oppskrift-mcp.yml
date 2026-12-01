@@ -24,3 +24,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: oppskrift-mcp
           command: deploy
+          secrets: |
+            KASSALAPP_API_KEY
+        env:
+          KASSALAPP_API_KEY: ${{ secrets.KASSALAPP_API_KEY }}

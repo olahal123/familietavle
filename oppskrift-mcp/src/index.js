@@ -127,6 +127,38 @@ async function sok(ord, sider, antall, ctx) {
 }
 
 
+
+// ---------- Meny-priser via Kassalapp (offisielt API, gratis hobbynøkkel) ----------
+async function menyPris(sok, antall, env, ctx) {
+  const q = String(sok || "").trim();
+  if (!q) throw new Error("Skriv hva du vil sjekke, f.eks. «Tine lettrømme 300 g».");
+  if (!env || !env.KASSALAPP_API_KEY) throw new Error("Kassalapp-nøkkelen mangler i koblingen.");
+  const api = "https://kassal.app/api/v1/products?size=100&search=" + encodeURIComponent(q);
+  const cache = caches.default, nokkel = new Request("https://oppskrift-mcp.cache/kassal?" + encodeURIComponent(q.toLowerCase()));
+  let data = null; const hit = await cache.match(nokkel);
+  if (hit) data = await hit.json();
+  else {
+    const r = await fetch(api, { headers: { authorization: "Bearer " + env.KASSALAPP_API_KEY, accept: "application/json", "user-agent": UA } });
+    if (r.status === 429) throw new Error("For mange prisoppslag akkurat nå – prøv igjen om et minutt.");
+    if (!r.ok) throw new Error("Kassalapp svarte ikke (HTTP " + r.status + ")");
+    data = (await r.json()).data || [];
+    ctx.waitUntil(cache.put(nokkel, new Response(JSON.stringify(data), { headers: { "content-type": "application/json", "cache-control": "max-age=21600" } })));
+  }
+  const ord = normal(q).split(/[\s,]+/).filter((w) => w.length >= 2);
+  const grupper = new Map();
+  for (const p of data) {
+    if (!p || p.current_price == null) continue;
+    const k = p.ean || normal(p.name);
+    if (!grupper.has(k)) grupper.set(k, { navn: p.name, merke: p.brand || null, ean: p.ean || null, mengde: p.weight ? p.weight + " " + (p.weight_unit || "") : null, meny: null, meny_oppdatert: null, priser: {} });
+    const g = grupper.get(k), st = p.store || {};
+    if (st.name) g.priser[st.name] = +p.current_price;
+    if (st.code === "MENY_NO") { g.meny = +p.current_price; g.meny_oppdatert = p.updated_at || null; g.navn = p.name; }
+  }
+  const poeng = (g) => ord.reduce((s, w) => s + (normal(g.navn).includes(w) ? 1 : 0), 0);
+  const treff = [...grupper.values()].sort((a, b) => (b.meny != null) - (a.meny != null) || poeng(b) - poeng(a)).slice(0, Math.min(Math.max(+antall || 5, 1), 10));
+  return { sok: q, kilde: "Kassalapp (kassal.app) – prisene oppdateres daglig og kan avvike i butikk", antall: treff.length, treff };
+}
+
 // ---------- MCP ----------
 const VERKTOY = [
   { name: "sok_oppskrift", title: "Søk etter oppskrifter",
@@ -144,7 +176,7 @@ const VERKTOY = [
 const svar = (id, result) => ({ jsonrpc: "2.0", id, result });
 const feilSvar = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
 
-async function behandle(msg, ctx) {
+async function behandle(msg, ctx, env) {
   if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") return feilSvar(msg && msg.id != null ? msg.id : null, -32600, "Ugyldig forespørsel");
   const { id, method, params = {} } = msg;
   if (id === undefined) return null; // varsel, f.eks. notifications/initialized
@@ -160,6 +192,7 @@ async function behandle(msg, ctx) {
       try {
         const data = params.name === "sok_oppskrift" ? await sok(a.sok, a.sider, a.antall, ctx)
           : params.name === "les_oppskrift" ? await lesOppskrift(String(a.url || ""))
+          : params.name === "meny_pris" ? await menyPris(a.sok, a.antall, env, ctx)
           : null;
         if (!data) return feilSvar(id, -32602, "Ukjent verktøy: " + params.name);
         return svar(id, { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data });
@@ -183,7 +216,7 @@ export default {
     let body;
     try { body = await req.json(); } catch { return Response.json(feilSvar(null, -32700, "Kunne ikke lese JSON"), { status: 400, headers: CORS }); }
     const flere = Array.isArray(body);
-    const ut = (await Promise.all((flere ? body : [body]).map((m) => behandle(m, ctx)))).filter(Boolean);
+    const ut = (await Promise.all((flere ? body : [body]).map((m) => behandle(m, ctx, env)))).filter(Boolean);
     if (!ut.length) return new Response(null, { status: 202, headers: CORS });
     return Response.json(flere ? ut : ut[0], { headers: CORS });
   },
