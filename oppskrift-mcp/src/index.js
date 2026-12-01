@@ -149,16 +149,15 @@ async function menyPris(sok, antall, env, ctx) {
   for (const p of data) {
     if (!p || p.current_price == null) continue;
     const k = p.ean || normal(p.name);
-    if (!grupper.has(k)) grupper.set(k, { navn: p.name, merke: p.brand || null, ean: p.ean || null, mengde: p.weight ? p.weight + " " + (p.weight_unit || "") : null, meny: null, meny_oppdatert: null, kiwi: null, kiwi_oppdatert: null, priser: {} });
+    if (!grupper.has(k)) grupper.set(k, { navn: p.name, merke: p.brand || null, ean: p.ean || null, mengde: p.weight ? p.weight + " " + (p.weight_unit || "") : null, meny: null, meny_oppdatert: null, priser: {} });
     const g = grupper.get(k), st = p.store || {};
     if (st.name) g.priser[st.name] = +p.current_price;
     if (st.code === "MENY_NO") { g.meny = +p.current_price; g.meny_oppdatert = p.updated_at || null; g.navn = p.name; }
-    if (/^KIWI/i.test(st.code || "") || /^kiwi$/i.test(st.name || "")) { g.kiwi = +p.current_price; g.kiwi_oppdatert = p.updated_at || null; }
   }
   const poeng = (g) => ord.reduce((s, w) => s + (normal(g.navn).includes(w) ? 1 : 0), 0);
   const grense = Date.now() - 30 * 864e5;
-  for (const g of grupper.values()) { g.meny_fersk = g.meny != null && Date.parse(g.meny_oppdatert || 0) > grense; g.kiwi_fersk = g.kiwi != null && Date.parse(g.kiwi_oppdatert || 0) > grense; }
-  const rang = (g) => (g.meny_fersk ? 3 : g.kiwi_fersk ? 2 : g.meny != null ? 1 : 0);
+  for (const g of grupper.values()) g.meny_fersk = g.meny != null && Date.parse(g.meny_oppdatert || 0) > grense;
+  const rang = (g) => (g.meny_fersk ? 2 : g.meny != null ? 1 : 0);
   const treff = [...grupper.values()].sort((a, b) => rang(b) - rang(a) || poeng(b) - poeng(a)).slice(0, Math.min(Math.max(+antall || 5, 1), 10));
   return { sok: q, kilde: "Kassalapp (kassal.app) – prisene oppdateres daglig og kan avvike i butikk", antall: treff.length, treff };
 }
