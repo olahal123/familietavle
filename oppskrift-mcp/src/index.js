@@ -174,6 +174,12 @@ const VERKTOY = [
   { name: "les_oppskrift", title: "Les en oppskrift",
     description: "Leser en oppskrift fra en lenke på en støttet norsk oppskriftsside (" + Object.keys(SIDER).join(", ") + ") og gir tittel, tid, porsjoner, ingredienser, fremgangsmåte og næring hvis siden oppgir det.",
     inputSchema: { type: "object", properties: { url: { type: "string", description: "Full lenke til oppskriften" } }, required: ["url"] },
+    annotations: { readOnlyHint: true, openWorldHint: true } },
+  { name: "meny_pris", title: "Sjekk Meny-pris",
+    description: "Slår opp hva en vare koster på Meny, og i andre kjeder, via Kassalapp sitt offisielle pris-API. Kun lesing. Gi gjerne merke og størrelse.",
+    inputSchema: { type: "object", properties: {
+      sok: { type: "string", description: "Varen, f.eks. «Tine lettrømme 300 g» eller «karbonadedeig»" },
+      antall: { type: "integer", minimum: 1, maximum: 10, description: "Maks antall produkter (standard 5)" } }, required: ["sok"] },
     annotations: { readOnlyHint: true, openWorldHint: true } }
 ];
 const svar = (id, result) => ({ jsonrpc: "2.0", id, result });
@@ -186,7 +192,7 @@ async function behandle(msg, ctx, env) {
   switch (method) {
     case "initialize":
       return svar(id, { protocolVersion: params.protocolVersion || "2025-06-18", capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "oppskrift-mcp", title: "Oppskrifter (norske sider)", version: "1.1.0" },
+        serverInfo: { name: "oppskrift-mcp", title: "Oppskrifter (norske sider)", version: "1.3.0" },
         instructions: "Søk med sok_oppskrift og les detaljer med les_oppskrift. Oppskriftene er for privat bruk i familien." });
     case "ping": return svar(id, {});
     case "tools/list": return svar(id, { tools: VERKTOY });
