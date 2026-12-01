@@ -126,6 +126,44 @@ async function sok(ord, sider, antall, ctx) {
   return { sok: ord, sider: valgt, antall: treff.length, treff: treff.slice(0, Math.min(Math.max(+antall || 10, 1), 30)).map(({ p, ...t }) => t), ...(feil.length ? { feilet: feil } : {}), tips: "Bruk les_oppskrift med en url for ingredienser og fremgangsmåte." };
 }
 
+
+// ---------- Meny-priser (fra godpris.no sine offentlige produktsider; kun lesing) ----------
+const linjer = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<(br|\/?(div|p|li|tr|td|th|span|a|h\d|section|article|button))[^>]*>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#\d+;/g, " ").split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+const KJEDER = ["Meny", "Oda", "Spar", "Joker", "Kiwi", "Rema 1000", "Coop Extra", "Coop Mega", "Coop Prix", "Obs", "Bunnpris", "Extra"];
+async function hentHtml(u) {
+  const r = await fetch(u, { headers: { "user-agent": UA, accept: "text/html" }, cf: { cacheTtl: 21600, cacheEverything: true } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.text();
+}
+async function produktPriser(id) {
+  const url = "https://godpris.no/produkt/" + id, l = linjer(await hentHtml(url));
+  const navn = l.find((x, i) => i < 80 && x.length > 3 && /\d+\s?(g|kg|l|ml|stk|pk|dl|cl)\b/i.test(x)) || "";
+  const pris = {};
+  l.forEach((x, i) => {
+    const k = KJEDER.find((n) => x.toLowerCase() === n.toLowerCase());
+    if (!k || pris[k] != null) return;
+    for (let j = i + 1; j < Math.min(i + 6, l.length); j++) {
+      if (KJEDER.some((n) => l[j].toLowerCase() === n.toLowerCase())) break;
+      const m = /^(?:kr\s*)?(\d{1,4})[,.](\d{2})$/.exec(l[j]);
+      if (m) { pris[k] = +(m[1] + "." + m[2]); break; }
+    }
+  });
+  return { id, navn, url, meny: pris.Meny ?? null, priser: pris };
+}
+async function menyPris(sok, antall) {
+  const q = String(sok || "").trim();
+  if (!q) throw new Error("Skriv hva du vil sjekke, f.eks. «karbonadedeig 400 g».");
+  const html = await hentHtml("https://godpris.no/sok?q=" + encodeURIComponent(q));
+  const ids = [];
+  const re = /href=["'](?:https:\/\/godpris\.no)?\/produkt\/(\d+)["']/g; let m;
+  while ((m = re.exec(html)) && ids.length < 12) if (!ids.includes(m[1])) ids.push(m[1]);
+  const n = Math.min(Math.max(+antall || 5, 1), 8);
+  const ut = [];
+  for (const id of ids.slice(0, n)) { try { ut.push(await produktPriser(id)); } catch {} }
+  const medMeny = ut.filter((x) => x.meny != null);
+  return { sok: q, kilde: "godpris.no (offentlige prissider, kan avvike fra butikken)", antall: ut.length, treff: [...medMeny, ...ut.filter((x) => x.meny == null)] };
+}
+
 // ---------- MCP ----------
 const VERKTOY = [
   { name: "sok_oppskrift", title: "Søk etter oppskrifter",
@@ -139,6 +177,12 @@ const VERKTOY = [
     description: "Leser en oppskrift fra en lenke på en støttet norsk oppskriftsside (" + Object.keys(SIDER).join(", ") + ") og gir tittel, tid, porsjoner, ingredienser, fremgangsmåte og næring hvis siden oppgir det.",
     inputSchema: { type: "object", properties: { url: { type: "string", description: "Full lenke til oppskriften" } }, required: ["url"] },
     annotations: { readOnlyHint: true, openWorldHint: true } },
+  { name: "meny_pris", title: "Sjekk Meny-pris",
+    description: "Slår opp hva en vare koster på Meny (og i andre kjeder) via godpris.no sine offentlige prissider. Kun lesing. Returnerer produktnavn, Meny-pris og priser i andre kjeder for de beste treffene.",
+    inputSchema: { type: "object", properties: {
+      sok: { type: "string", description: "Varen, gjerne med merke og størrelse, f.eks. «Tine lettrømme 300 g»" },
+      antall: { type: "integer", minimum: 1, maximum: 8, description: "Hvor mange produkter som sjekkes (standard 5)" } }, required: ["sok"] },
+    annotations: { readOnlyHint: true, openWorldHint: true } },
 ];
 const svar = (id, result) => ({ jsonrpc: "2.0", id, result });
 const feilSvar = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, message } });
@@ -150,7 +194,7 @@ async function behandle(msg, ctx) {
   switch (method) {
     case "initialize":
       return svar(id, { protocolVersion: params.protocolVersion || "2025-06-18", capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "oppskrift-mcp", title: "Oppskrifter (norske sider)", version: "1.0.0" },
+        serverInfo: { name: "oppskrift-mcp", title: "Oppskrifter (norske sider)", version: "1.1.0" },
         instructions: "Søk med sok_oppskrift og les detaljer med les_oppskrift. Oppskriftene er for privat bruk i familien." });
     case "ping": return svar(id, {});
     case "tools/list": return svar(id, { tools: VERKTOY });
@@ -159,6 +203,7 @@ async function behandle(msg, ctx) {
       try {
         const data = params.name === "sok_oppskrift" ? await sok(a.sok, a.sider, a.antall, ctx)
           : params.name === "les_oppskrift" ? await lesOppskrift(String(a.url || ""))
+          : params.name === "meny_pris" ? await menyPris(a.sok, a.antall)
           : null;
         if (!data) return feilSvar(id, -32602, "Ukjent verktøy: " + params.name);
         return svar(id, { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data });
