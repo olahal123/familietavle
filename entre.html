@@ -925,7 +925,7 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 :host(.v-kjokken) .clock{font-size:clamp(3rem,13vh,5.6rem)}
 .kjv{flex:1;min-height:0;display:grid;gap:clamp(8px,1.4vh,14px);grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr);grid-template-rows:minmax(0,1fr)}
 .kjv>*,.kmid>*,.kright>*{min-height:0}
-.kjv h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kjv h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .kjv h3 .ic{font-size:16px}
 .kday{overflow:hidden;justify-content:flex-start}
 .kplan,.kshop{justify-content:flex-start}
@@ -935,12 +935,19 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 .ktmr{margin-top:auto;padding-top:10px;font-size:.85rem;color:var(--muted)}
 .ktmr b{color:var(--text,#fff);font-weight:600}
 .kmid,.kright{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px)}
-.kplan{flex:1.15;overflow:hidden}.kshop{flex:1;overflow:hidden}
+.kplan{flex:none;overflow:hidden}.kshop{flex:1;overflow:hidden}
 .kmeals{display:flex;flex-direction:column}
-.kmeal{display:grid;grid-template-columns:6.2em 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);align-items:baseline}
+.kmeal{display:grid;grid-template-columns:6.2em 1fr;gap:10px;padding:5px 0;border-top:1px solid var(--line);align-items:baseline}
 .kmeal .d{color:var(--muted);font-size:.86rem}.kmeal .m{font-weight:600}
-.kmeal.now .d{color:var(--brass)}.kmeal.now .m{font-size:1.08rem}
+.kmeal.now .d{color:var(--brass)}.kmeal .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kchips{display:flex;flex-wrap:wrap;gap:8px}
+.kcount{margin-left:auto;font-size:.72rem;letter-spacing:0;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--brass) 20%,transparent);color:var(--brass)}
+.kshopl{overflow:hidden}
+.kshopl .kgh{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:6px 0 2px}
+.kshopl .kgh:first-child{margin-top:0}
+.kshopl ul{list-style:none;margin:0 0 4px;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+.kshopl li{display:flex;align-items:center;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kshopl li::before{content:"";flex:none;width:14px;height:14px;border-radius:4px;border:1.5px solid color-mix(in srgb,var(--text,#fff) 35%,transparent)}
 .kchips span{padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--brass) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--brass) 30%,transparent);font-size:.92rem}
 .klightw{flex:1.6;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize}
 .klight{position:relative;height:100%;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,2.2vh,22px)}
@@ -2802,12 +2809,15 @@ function renderKjokken(){
     <div class="klist">${rows.length?rows.map(r=>`<div class="row"><span class="tm">${esc(r[0])}</span><span class="tx">${r[1]}</span></div>`).join(""):`<div class="muted" style="padding:6px 0">Ingen avtaler i dag</div>`}</div>
     ${b.ev.length?`<div class="ktmr"><b>I morgen:</b> ${b.ev.slice(0,3).map(e=>esc((e.tm?e.tm+" ":"")+e.t.replace(/^⚽️?\s*/,"⚽ "))).join(" · ")}</div>`:""}`;
   // 2) Matplan
-  const mid=(T&&Array.isArray(T.mid)?T.mid:[]).filter(x=>x&&x[0]>=today).slice(0,7);
+  const mid=(T&&Array.isArray(T.mid)?T.mid:[]).filter(x=>x&&x[0]>=today).slice(0,5);
   const dn=iso=>iso===today?"I dag":iso===tmr?"I morgen":new Date(iso+"T12:00").toLocaleDateString("nb-NO",{weekday:"long"}).replace(/^./,c=>c.toUpperCase());
   $("kPlan").innerHTML=`<h3>${ic("pot")}Middag</h3>${mid.length?`<div class="kmeals">${mid.map(m=>`<div class="kmeal ${m[0]===today?"now":""}"><span class="d">${esc(dn(m[0]))}</span><span class="m">${esc(m[1])}</span></div>`).join("")}</div>`:`<div class="muted">Ingen middager planlagt – legg dem inn i «Middager fra kjøleskapet».</div>`}`;
   // 3) Handleforslag
-  const hand=(T&&Array.isArray(T.hand)?T.hand:[]).slice(0,14);
-  $("kShop").innerHTML=`<h3>${ic("box")}Bør handles</h3>${hand.length?`<div class="kchips">${hand.map(h=>`<span>${esc(typeof h==="string"?h:(h&&h.t)||"")}</span>`).join("")}</div>`:`<div class="muted">Ingen forslag akkurat nå.</div>`}`;
+  const hand=(T&&Array.isArray(T.hand)?T.hand:[]).map(h=>typeof h==="string"?{t:h,g:""}:{t:(h&&h.t)||"",g:(h&&h.g)||""}).filter(h=>h.t).slice(0,12);
+  const GR=[["m","Til middagene"],["b","Tomt eller lite"],["f","Lagt til av dere"],["",""]];
+  const groups=GR.map(([k,l])=>({l,items:hand.filter(h=>(GR.some(g=>g[0]===h.g)?h.g:"")===k)})).filter(g=>g.items.length);
+  const many=groups.length>1;
+  $("kShop").innerHTML=`<h3>${ic("box")}Bør handles${hand.length?`<span class="kcount">${hand.length}</span>`:""}</h3>${hand.length?`<div class="kshopl">${groups.map(g=>`${many&&g.l?`<div class="kgh">${esc(g.l)}</div>`:""}<ul>${g.items.map(h=>`<li>${esc(h.t)}</li>`).join("")}</ul>`).join("")}</div>`:`<div class="muted">Ingen forslag akkurat nå.</div>`}`;
   // 4) Lys, kvern og gulvvask
   renderKjLight();
   const kv=byId(KJ.kvern)||find(d=>/kvern/i.test(d.name));
