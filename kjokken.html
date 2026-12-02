@@ -996,6 +996,19 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 :host(.v-entre) .calbtn,:host(.v-bad) .calbtn,:host(.v-kjokken) .calbtn{display:inline-flex}
 .calpop{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:clamp(10px,1.6vh,18px);padding:clamp(12px,2.2vh,28px) clamp(12px,2vw,28px);background:var(--bg);overflow:auto;animation:calIn .25s ease-out}
 .calpop[hidden]{display:none}
+.lyspop{position:fixed;inset:0;z-index:65;display:grid;place-items:center;padding:clamp(12px,3vh,40px);background:rgba(4,6,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:calIn .2s ease-out}
+.lyspop[hidden]{display:none}
+.lysbox{width:min(980px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:clamp(14px,2.4vh,26px);box-shadow:var(--shadow)}
+.lyshd{display:flex;align-items:center;gap:10px;margin-bottom:14px}.lyshd h2{margin:0 auto 0 0;font-size:1.3rem}
+.lysall{font:inherit;font-weight:600;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.lysgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.lysgrid .card.light{height:170px;width:100%}
+.lyshint{margin:12px 2px 0;font-size:.8rem;color:var(--muted)}
+.card.light.wl{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.card.light.wl>*:not(.dfill){position:relative}
+.dfill{position:absolute;left:0;right:0;bottom:0;pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--brass) 55%,transparent),color-mix(in srgb,var(--brass) 20%,transparent));border-radius:inherit}
+.dpct{position:absolute!important;right:14px;top:12px;font-family:var(--serif);font-size:1.6rem;line-height:1;pointer-events:none}
+.card.light.wl.dragging{transform:scale(1.02);transition:transform .12s}
 .calhd{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .calhd h2{margin:0;font-size:clamp(1.3rem,3.4vh,2rem)}
 .calx{min-height:52px;padding:0 22px;border-radius:26px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer}
@@ -1029,6 +1042,7 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
   <div class="tavle tv2"><div class="card wxs" id="tWx"></div><div class="card" id="tToday"></div><div class="card" id="tTomorrow"></div><div class="card" id="tWeek"></div></div>
 </div>
 
+<div class="lyspop" id="lysPop" hidden role="dialog" aria-label="Lys"><div class="lysbox"><div class="lyshd"><h2 id="lysT">Lys</h2><button type="button" class="lysall" data-action="lysall" id="lysAll">Alle av</button><button type="button" class="calx" data-action="lysx">Lukk ✕</button></div><div class="lysgrid" id="lysGrid"></div><p class="lyshint">Trykk: av/på · Dra opp/ned: lysstyrke</p></div></div>
 <dialog id="sheetDlg"><div class="sheet" id="sheet"></div></dialog>
 <dialog id="askDlg"><div class="ask"><p id="askMsg"></p><div class="btns"><button class="btn" id="askNo">Avbryt</button><button class="btn go" id="askYes">Ja</button></div></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2532,6 +2546,8 @@ function renderBar(){
   host.classList.toggle("night",!!(nightDev&&nightDev.state.onoff));
 }
 function render(){
+  if(lgActive()){ renderClock(); return; }
+  if(lysOpen) renderLys();
   renderClock(); renderBar(); renderWeather(); renderSun(); if(sky.ctx) skyUpdate();
   if(!devices.length){ $("main").innerHTML=`<div class="entre"><div class="sk g-garage"></div><div class="sk g-lock"></div><div class="sk g-modes" style="border-radius:999px"></div><div class="sk g-light"></div><div class="sk g-light"></div><div class="sk g-light"></div><div class="sk g-info"></div><div class="sk g-info"></div><div class="sk g-info"></div></div>`; built=null; return; }
   host.classList.toggle("v-bad",dash==="bad"); host.classList.toggle("v-tavle",dash==="tavle"); host.classList.toggle("v-entre",dash==="entre"); host.classList.toggle("v-kjokken",dash==="kjokken");
@@ -2575,7 +2591,8 @@ function lightCard(slotId, label, list, icon){
   const on=list.filter(d=>d.state.onoff), any=on.length>0;
   const dims=on.map(d=>typeof d.state.dim==="number"?d.state.dim:1), lvl=any?dims.reduce((a,b)=>a+b,0)/dims.length:0;
   const st=list.length>1?(any?`${on.length} av ${list.length} på`:"Av"):(any?(typeof list[0].state.dim==="number"?`På, ${Math.round(list[0].state.dim*100)} %`:"På"):"Av");
-  el.innerHTML=`<button class="card light ${any?"on":""}" style="height:100%;width:100%" data-action="lights" data-ids="${list.map(d=>d.id).join(",")}" aria-pressed="${any}">
+  if(lgActive()) return;
+  el.innerHTML=`<button class="card light ${any?"on":""} ${list.some(isLight)?"wl":""}" style="height:100%;width:100%" data-action="lights" data-ids="${list.map(d=>d.id).join(",")}" data-name="${esc(label)}" aria-pressed="${any}">
     <div class="row"><span class="ico">${ic(icon)}</span></div>
     <div><div class="name">${esc(label)}</div><div class="st">${st}</div><div class="bar2"><i style="width:${Math.round(lvl*100)}%"></i></div></div></button>`;
 }
@@ -2802,15 +2819,17 @@ function buildKjokken(){
   $("kAdd").onsubmit=e=>{ e.preventDefault(); const i=$("kAddIn"); let t=i.value.replace(/\s+/g," ").trim(); if(!t) return; t=t.charAt(0).toUpperCase()+t.slice(1); i.value=""; i.blur(); kjAdd(t); };
   const w=$("kLight");
   const lvlFrom=e=>{ const r=w.getBoundingClientRect(); return Math.max(0,Math.min(1,(r.bottom-e.clientY)/r.height)); };
-  w.onpointerdown=e=>{ if(!kjLights().length) return; w.setPointerCapture(e.pointerId); kjDrag={y:e.clientY,moved:false,lvl:null}; };
-  w.onpointermove=e=>{ if(!kjDrag) return; if(Math.abs(e.clientY-kjDrag.y)>10) kjDrag.moved=true; if(!kjDrag.moved) return;
+  w.onpointerdown=e=>{ if(!kjLights().length) return; w.setPointerCapture(e.pointerId); kjDrag={y:e.clientY,moved:false,lvl:null,long:false};
+    kjDrag.t=setTimeout(()=>{ if(kjDrag&&!kjDrag.moved){ kjDrag.long=true; } },550); };
+  w.onpointermove=e=>{ if(!kjDrag||kjDrag.long) return; if(Math.abs(e.clientY-kjDrag.y)>10){ kjDrag.moved=true; clearTimeout(kjDrag.t); } if(!kjDrag.moved) return;
     kjDrag.lvl=lvlFrom(e); paintKjLight(kjDrag.lvl); };
-  const end=e=>{ if(!kjDrag) return; const d=kjDrag; kjDrag=null; const ls=kjLights(); if(!ls.length) return;
+  const end=e=>{ if(!kjDrag) return; const d=kjDrag; kjDrag=null; clearTimeout(d.t); const ls=kjLights(); if(!ls.length) return;
+    if(d.long){ lgSuppress=Date.now(); openLys(ls,"Kjøkkenlys"); return; }
     const map={};
     if(!d.moved){ const any=ls.some(x=>x.state.onoff); ls.forEach(x=>{ map[x.id]={onoff:!any}; }); }
     else { const v=Math.round(d.lvl*100)/100; ls.forEach(x=>{ map[x.id]=v<0.03?{onoff:false}:(has(x,"dim")?{onoff:true,dim:Math.max(0.05,v)}:{onoff:true}); }); }
     B.setMany(map); };
-  w.onpointerup=end; w.onpointercancel=()=>{ kjDrag=null; renderKjLight(); };
+  w.onpointerup=end; w.onpointercancel=()=>{ if(kjDrag) clearTimeout(kjDrag.t); kjDrag=null; renderKjLight(); };
 }
 function paintKjLight(lvl){
   const el=$("kLight"); if(!el) return; const pct=Math.round(lvl*100);
@@ -2827,7 +2846,7 @@ function renderKjLight(){
     <div class="kfill" style="height:${Math.round(lvl*100)}%"></div>
     <div class="ktop"><span class="ico">${ic("bulb")}</span><div><div class="name">Kjøkkenlys</div><div class="st">${any?`${on.length} av ${ls.length} på`:`Alle ${ls.length} av`}</div></div></div>
     <div class="kpct">${any?Math.round(lvl*100)+" %":"Av"}</div>
-    <div class="khint">Trykk: av/på · Dra opp/ned: dimme</div></div>`;
+    <div class="khint">Trykk: av/på · Dra: dimme · Hold: hvert lys</div></div>`;
 }
 const KJ_VAR="handleliste_kjokken";
 function kjPend(){ const v=((B.vars&&B.vars())||[]).find(x=>x.name===KJ_VAR); let o=null; try{ o=v&&v.value?JSON.parse(v.value):null; }catch(e){} return {add:Array.isArray(o&&o.add)?o.add:[],del:Array.isArray(o&&o.del)?o.del:[]}; }
@@ -3005,7 +3024,7 @@ function renderRoom(){
   const rank={light:0,thermostat:1,airconditioning:1,speaker:2,tv:2};
   ctl.sort((a,b)=>(rank[a.type]??5)-(rank[b.type]??5)||a.name.localeCompare(b.name,"nb",{numeric:true}));
   const tile=d=>{ const s=d.state;
-    if(isLight(d)) return `<button class="card light tile ${s.onoff?"on":""}" data-action="lights" data-ids="${d.id}"><div class="row"><span class="ico">${ic(devIcon(d))}</span></div><div><div class="name">${esc(clean(d.name))}</div><div class="st">${s.onoff?(typeof s.dim==="number"?Math.round(s.dim*100)+" %":"På"):"Av"}</div></div></button>`;
+    if(isLight(d)) return `<button class="card light tile wl ${s.onoff?"on":""}" data-action="lights" data-ids="${d.id}" data-name="${esc(clean(d.name))}"><div class="row"><span class="ico">${ic(devIcon(d))}</span></div><div><div class="name">${esc(clean(d.name))}</div><div class="st">${s.onoff?(typeof s.dim==="number"?Math.round(s.dim*100)+" %":"På"):"Av"}</div></div></button>`;
     if(["thermostat","airconditioning"].includes(d.type)&&has(d,"target_temperature")) return `<div class="card tile"><div class="row" style="display:flex;justify-content:space-between"><span class="ico">${ic(devIcon(d))}</span><div class="tstep"><button data-action="temp" data-id="${d.id}" data-d="-0.5" aria-label="Senk">−</button><button data-action="temp" data-id="${d.id}" data-d="0.5" aria-label="Øk">+</button></div></div><div><div class="val">${num(s.target_temperature)}°</div><div class="sub">${esc(clean(d.name))}${has(d,"measure_temperature")?`, nå ${num(s.measure_temperature)}°`:""}</div></div></div>`;
     if(d.type==="speaker") return `<button class="card tile light ${s.speaker_playing?"on":""}" data-action="play" data-id="${d.id}"><div class="row"><span class="ico">${ic(s.speaker_playing?"pause":"speaker")}</span></div><div><div class="name">${esc(clean(d.name))}</div><div class="st">${s.speaker_playing?esc(s.speaker_track||"Spiller"):"Stille"}</div></div></button>`;
     if(has(d,"onoff")&&["socket","heater","heatpump","tv","coffeemachine"].includes(d.type)) return `<button class="card light tile ${s.onoff?"on":""}" data-action="lights" data-ids="${d.id}"><div class="row"><span class="ico">${ic(devIcon(d))}</span></div><div><div class="name">${esc(clean(d.name))}</div><div class="st">${s.onoff?"På":"Av"}${has(d,"measure_power")?`, ${Math.round(s.measure_power)} W`:""}</div></div></button>`;
@@ -3059,7 +3078,7 @@ function openWaste(){
 /* ═══════════ Handlinger ═══════════ */
 function ask(m){ return new Promise(res=>{ const dl=$("askDlg"); let done=false; const fin=v=>{ if(done) return; done=true; if(dl.open) dl.close(); res(v); }; $("askMsg").textContent=m; $("askYes").onclick=()=>fin(true); $("askNo").onclick=()=>fin(false); dl.onclose=()=>fin(false); dl.showModal(); }); }
 let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2600); }
-function setDash(k){ closeCal(); if(k==="oversikt"){ B.showMain(); return; } dash=k; try{ localStorage.setItem(DASHKEY,k); }catch(e){} if(location.hash.slice(1)!==k) history.replaceState(null,"","#"+k); built=null; render(); }
+function setDash(k){ closeCal(); closeLys(); if(k==="oversikt"){ B.showMain(); return; } dash=k; try{ localStorage.setItem(DASHKEY,k); }catch(e){} if(location.hash.slice(1)!==k) history.replaceState(null,"","#"+k); built=null; render(); }
 async function pressGarage(){
   const gd=find(d=>d.type==="garagedoor"), gb=find(d=>d.type==="button"&&/garasje/i.test(d.name));
   if(!gb) return toast("Fant ingen knapp for garasjeporten");
@@ -3071,13 +3090,55 @@ async function pressGarage(){
   if(ok===false){ garageMove=null; render(); return; }
   toast(closed?"Åpner garasjeporten":"Lukker garasjeporten"); B.refreshSoon(20000);
 }
+/* ═══════════ Lys: dra opp/ned = styrke, trykk = av/på, hold = enkeltlys ═══════════ */
+let lg=null, lgSuppress=0, lysOpen=null;
+function lgActive(){ return !!(lg&&lg.moved) || !!kjDrag; }
+const lvlOf=ls=>{ const on=ls.filter(d=>d.state.onoff); if(!on.length) return 0; return on.map(d=>typeof d.state.dim==="number"?d.state.dim:1).reduce((a,b)=>a+b,0)/on.length; };
+function lgPaint(b,v){ let f=b.querySelector(".dfill"); if(!f){ f=document.createElement("div"); f.className="dfill"; b.prepend(f); } if(!b.querySelector(".dpct")){ const p=document.createElement("div"); p.className="dpct"; b.appendChild(p); }
+  f.style.height=Math.round(v*100)+"%"; b.querySelector(".dpct").textContent=v<0.03?"Av":Math.round(v*100)+" %"; b.classList.toggle("on",v>=0.03); }
+root.addEventListener("pointerdown",e=>{
+  const b=e.target.closest('button.wl[data-action="lights"]'); if(!b||(e.pointerType==="mouse"&&e.button!==0)) return;
+  const ls=b.dataset.ids.split(",").map(byId).filter(d=>d&&isLight(d)); if(!ls.length) return;
+  lg={b,ls,y0:e.clientY,x0:e.clientX,pid:e.pointerId,moved:false,long:false,v0:lvlOf(ls),v:null,dim:ls.some(d=>has(d,"dim"))};
+  lg.timer=setTimeout(()=>{ if(lg&&!lg.moved&&lg.b===b){ lg.long=true; lgSuppress=Date.now(); if(!b.closest("#lysPop")) openLys(ls,b.dataset.name||"Lys"); } },550);
+});
+root.addEventListener("pointermove",e=>{
+  if(!lg||e.pointerId!==lg.pid||lg.long) return; const dy=e.clientY-lg.y0, dx=e.clientX-lg.x0;
+  if(!lg.moved){
+    if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)){ clearTimeout(lg.timer); lg=null; return; }
+    if(Math.abs(dy)<10) return;
+    clearTimeout(lg.timer); if(!lg.dim){ lg=null; return; }
+    lg.moved=true; try{ lg.b.setPointerCapture(e.pointerId); }catch(_){} lg.b.classList.add("dragging");
+  }
+  const h=Math.max(220,lg.b.getBoundingClientRect().height*1.3);
+  lg.v=Math.max(0,Math.min(1,lg.v0-(e.clientY-lg.y0)/h)); lgPaint(lg.b,lg.v);
+});
+function lgEnd(){ if(!lg) return; clearTimeout(lg.timer); const g=lg; lg=null;
+  if(g.moved){ lgSuppress=Date.now(); g.b.classList.remove("dragging"); const v=Math.round((g.v??g.v0)*100)/100, map={};
+    g.ls.forEach(d=>{ map[d.id]=v<0.03?{onoff:false}:(has(d,"dim")?{onoff:true,dim:Math.max(0.05,v)}:{onoff:true}); });
+    setMany(map); }
+}
+root.addEventListener("pointerup",lgEnd); root.addEventListener("pointercancel",()=>{ if(lg&&lg.moved){ lg=null; render(); } else lgEnd(); });
+root.addEventListener("contextmenu",e=>{ if(e.target.closest(".wl,.klightw")) e.preventDefault(); });
+function openLys(ls,title){ lysOpen={ids:ls.map(d=>d.id),title}; $("lysPop").hidden=false; renderLys(); }
+function closeLys(){ lysOpen=null; const p=$("lysPop"); if(p) p.hidden=true; }
+function renderLys(){ if(!lysOpen) return; if(lg&&lg.moved&&lg.b.closest("#lysPop")) return;
+  const ls=lysOpen.ids.map(byId).filter(Boolean); $("lysT").textContent=lysOpen.title;
+  $("lysAll").textContent=ls.some(d=>d.state.onoff)?"Alle av":"Alle på";
+  $("lysGrid").innerHTML=ls.map(d=>{ const s=d.state, v=s.onoff?(typeof s.dim==="number"?s.dim:1):0;
+    return `<button class="card light wl ${s.onoff?"on":""}" data-action="lights" data-ids="${d.id}" data-name="${esc(clean(d.name))}"><div class="dfill" style="height:${Math.round(v*100)}%"></div><div class="row"><span class="ico">${ic(devIcon(d))}</span></div><div><div class="name">${esc(clean(d.name))}</div><div class="st">${s.onoff?(typeof s.dim==="number"?Math.round(s.dim*100)+" %":"På"):"Av"}</div></div></button>`; }).join("");
+}
 root.addEventListener("click", async e=>{
+  if(lgSuppress&&Date.now()-lgSuppress<400&&e.target.closest('.wl,.klightw')){ lgSuppress=0; e.preventDefault(); e.stopPropagation(); return; }
+  if(e.target.id==="lysPop"){ closeLys(); return; }
   const b=e.target.closest("[data-action],[data-close]"); if(!b) return;
   if(b.hasAttribute("data-close")){ b.closest("dialog").close(); return; }
   switch(b.dataset.action){
     case "pick": openPicker(); break;
     case "cal": openCal(); break;
     case "calx": closeCal(); break;
+    case "lysx": closeLys(); break;
+    case "lysall": { if(!lysOpen) break; const ls=lysOpen.ids.map(byId).filter(Boolean), any=ls.some(d=>d.state.onoff), map={}; ls.forEach(d=>{ map[d.id]={onoff:!any}; }); setMany(map); break; }
     case "dash": $("sheetDlg").close(); setDash(b.dataset.k); break;
     case "theme": setTheme(b.dataset.t); openPicker(); break;
     case "wxprev": sky.override = b.dataset.p==="auto" ? null : SKY_PRESETS[b.dataset.p]; skyUpdate(); openPicker(); break;
