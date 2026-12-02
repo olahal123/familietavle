@@ -3273,7 +3273,7 @@ const ring=(()=>{
   document.body.appendChild(el);
   const close=()=>{ el.hidden=true; clearTimeout(closeT); if(imgUrl){ URL.revokeObjectURL(imgUrl); imgUrl=null; } };
   el.addEventListener("click",e=>{ if(e.target===el||e.target.id==="ringX") close(); });
-  const active=()=>{ try{ return (wall&&wall.on()&&wall.current()==="entre"); }catch(e){ return false; } };
+  const active=()=>{ try{ return (wall&&wall.on()&&["entre","kjokken"].includes(wall.current())); }catch(e){ return false; } };
   async function snap(){
     const box=el.querySelector("#ringI"), dg=[];
     const cands=[devices.find(x=>/ringeklokke.?bilde/i.test(x.name)), devices.find(x=>x.type==="doorbell"), devices.find(x=>/inngangsparti|ringeklokke|doorbell/i.test(x.name))].filter(Boolean);
