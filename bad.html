@@ -924,6 +924,14 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 :host(.v-kjokken) #main{min-height:0}
 :host(.v-kjokken) .clock{font-size:clamp(3rem,10vh,5.6rem)}
 .kjv{flex:1;min-height:0;display:grid;gap:clamp(8px,1.4vh,14px);grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr);grid-template-rows:minmax(0,1fr)}
+.ksmart{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(8px,1.4vh,14px)}
+.ksmart .kbtns{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.kshopw{flex:1;min-height:0;display:flex;flex-direction:column}
+.kadd{display:flex;gap:8px;margin:0 0 10px}
+.kadd input{flex:1;min-width:0;font:inherit;font-size:1rem;color:inherit;background:color-mix(in srgb,var(--text,#fff) 7%,transparent);border:1px solid var(--line);border-radius:14px;padding:10px 14px;outline:none}
+.kadd input:focus{border-color:var(--brass);background:color-mix(in srgb,var(--text,#fff) 10%,transparent)}
+.kadd input::placeholder{color:var(--muted)}
+.kadd button{flex:none;width:44px;border-radius:14px;border:0;background:var(--brass);color:#1A1205;display:grid;place-items:center;font-size:20px;cursor:pointer}
 .kjv>*,.kmid>*,.kright>*{min-height:0}
 .kjv h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .kjv h3 .ic{font-size:16px}
@@ -934,7 +942,7 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 .kday .row .tm{color:var(--muted);font-variant-numeric:tabular-nums}
 .ktmr{margin-top:auto;padding-top:10px;font-size:.85rem;color:var(--muted)}
 .ktmr b{color:var(--text,#fff);font-weight:600}
-.kmid,.kright{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px)}
+.kmid{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px)}
 .kplan{flex:none;overflow:hidden}.kshop{flex:1;overflow:hidden}
 .kmeals{display:flex;flex-direction:column}
 .kmeal{display:grid;grid-template-columns:6.2em 1fr;gap:10px;padding:5px 0;border-top:1px solid var(--line);align-items:baseline}
@@ -957,7 +965,7 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 .kon .kgh{margin:0 4px 0 0}
 .kitem.inl{width:auto;padding:3px 0;font-size:.9rem}
 .kchips span{padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--brass) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--brass) 30%,transparent);font-size:.92rem}
-.klightw{flex:1.6;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize}
+.klightw{min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize}
 .klight{position:relative;height:100%;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,2.2vh,22px)}
 .kfill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,color-mix(in srgb,var(--brass) 55%,transparent),color-mix(in srgb,var(--brass) 22%,transparent));transition:height .18s ease;pointer-events:none}
 .klight>*:not(.kfill){position:relative}
@@ -967,7 +975,7 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 .klight .name{font-weight:700;font-size:1.15rem}.klight .st{color:var(--muted);font-size:.88rem}
 .klight .kpct{font-family:var(--serif);font-size:clamp(2.4rem,8vh,3.6rem);line-height:1}
 .klight .khint{font-size:.8rem;color:var(--muted)}
-.kbtns{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.4vh,14px);min-height:0}
+.kbtns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.4vh,14px);min-height:0}
 .kbtns>div{min-height:0}
 .kbtn{height:100%;width:100%;display:flex!important;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;padding:clamp(12px,2vh,18px)}
 .kbtn .ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
@@ -975,6 +983,10 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 @media (orientation:portrait){
   .kjv{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   .kday{grid-column:1/-1;max-height:30vh}
+  .ksmart{grid-template-columns:1fr 1fr}
+  .khint2{display:none}
+  .ksmart .klightw{grid-column:1/-1}
+  .ksmart .kbtns{grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:none}
 }
 @media (max-width:599.9px){ :host(.v-kjokken) .app{height:auto} .kjv{display:flex;flex-direction:column} .klightw{min-height:240px} .kbtns{min-height:120px} }
 .calbtn{position:relative;z-index:3;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:none;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:23px;border:1px solid var(--line);background:var(--panel);color:var(--text,#fff);font:inherit;font-size:1rem;font-weight:700;box-shadow:var(--shadow);cursor:pointer}
@@ -2365,6 +2377,7 @@ Object.assign(ICONS,{
   grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
   arrow:'<path d="M12 20V5M6 11l6-6 6 6"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
   tap:'<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.7-2.3L4.5 16a1.6 1.6 0 0 1 2.4-2.1L9 15.5"/>'
 });
 const ic=(n,cls="")=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||ICONS.box}</svg>`;
@@ -2778,10 +2791,13 @@ function kjLights(){ const f=KJ_LYS.map(byId).filter(Boolean); return f.length?f
 function buildKjokken(){
   $("main").innerHTML=`<div class="kjv">
     <div class="card kday" id="kDay"></div>
-    <div class="kmid"><div class="card kplan" id="kPlan"></div><div class="card kshop" id="kShop"></div></div>
-    <div class="kright"><div id="kLight" class="klightw"></div><div class="kbtns"><div id="kKvern"></div><div id="kGulv"></div></div></div>
+    <div class="kmid"><div class="card kplan" id="kPlan"></div><div class="ksmart"><div id="kLight" class="klightw"></div><div class="kbtns"><div id="kKvern"></div><div id="kGulv"></div></div></div></div>
+    <div class="card kshop" id="kShop"><h3>${ic("box")}Handleliste<span class="khint2">Trykk på et forslag for å legge det til</span></h3>
+      <form class="kadd" id="kAdd" autocomplete="off"><input id="kAddIn" type="text" placeholder="Skriv en vare …" enterkeyhint="done" autocapitalize="sentences" maxlength="40" aria-label="Ny vare"><button type="submit" aria-label="Legg til">${ic("plus")}</button></form>
+      <div id="kShopList" class="kshopw"></div></div>
   </div>`;
   built="kjokken";
+  $("kAdd").onsubmit=e=>{ e.preventDefault(); const i=$("kAddIn"); let t=i.value.replace(/\s+/g," ").trim(); if(!t) return; t=t.charAt(0).toUpperCase()+t.slice(1); i.value=""; i.blur(); kjAdd(t); };
   const w=$("kLight");
   const lvlFrom=e=>{ const r=w.getBoundingClientRect(); return Math.max(0,Math.min(1,(r.bottom-e.clientY)/r.height)); };
   w.onpointerdown=e=>{ if(!kjLights().length) return; w.setPointerCapture(e.pointerId); kjDrag={y:e.clientY,moved:false,lvl:null}; };
@@ -2815,7 +2831,7 @@ const KJ_VAR="handleliste_kjokken";
 function kjPend(){ const v=((B.vars&&B.vars())||[]).find(x=>x.name===KJ_VAR); let o=null; try{ o=v&&v.value?JSON.parse(v.value):null; }catch(e){} return {add:Array.isArray(o&&o.add)?o.add:[],del:Array.isArray(o&&o.del)?o.del:[]}; }
 const kjKey=t=>String(t||"").trim().toLowerCase();
 function renderKjShop(T){
-  const el=$("kShop"); if(!el) return;
+  const el=$("kShopList"); if(!el) return;
   const P=kjPend(), addK=new Set(P.add.map(kjKey)), delK=new Set(P.del.map(kjKey));
   const hand=(T&&Array.isArray(T.hand)?T.hand:[]).map(h=>typeof h==="string"?{t:h,g:""}:{t:(h&&h.t)||"",g:(h&&h.g)||""}).filter(h=>h.t);
   const seen=new Set(), on=[], sugg=[];
@@ -2826,9 +2842,13 @@ function renderKjShop(T){
   const groups=GR.map(([k,l])=>({l,items:sugg.filter(h=>(h.g==="m"||h.g==="b"?h.g:"")===k)})).filter(g=>g.items.length);
   const li=(h,isOn)=>`<li><button class="kitem ${isOn?"on":""}" data-action="shop" data-t="${esc(h.t)}" aria-pressed="${isOn}">${esc(h.t)}</button></li>`;
   const onRow=on.length?`<div class="kon"><span class="kgh">På handlelista</span>${on.map(h=>`<button class="kitem on inl" data-action="shop" data-t="${esc(h.t)}" aria-pressed="true">${esc(h.t)}</button>`).join("")}</div>`:"";
-  el.innerHTML=`<h3>${ic("box")}Bør handles<span class="khint2">Trykk for å legge på lista</span></h3>${onRow}${groups.length?`<div class="kshopl">${groups.map(g=>`<div class="kgh">${esc(g.l)}</div><ul>${g.items.map(h=>li(h,false)).join("")}</ul>`).join("")}</div>`:(on.length?"":`<div class="muted">Ingen forslag akkurat nå.</div>`)}`;
+  el.innerHTML=`${onRow}${groups.length?`<div class="kshopl">${groups.map(g=>`<div class="kgh">${esc(g.l)}</div><ul>${g.items.map(h=>li(h,false)).join("")}</ul>`).join("")}</div>`:(on.length?"":`<div class="muted">Lista er tom. Skriv inn en vare over.</div>`)}`;
 }
 let kjShopBusy=Promise.resolve();
+function kjAdd(t){ const P=kjPend(), k=kjKey(t), T=tavleData();
+  const onAlready=P.add.some(x=>kjKey(x)===k)||((T&&Array.isArray(T.hand)?T.hand:[]).some(h=>h&&typeof h==="object"&&h.g==="f"&&kjKey(h.t)===k)&&!P.del.some(x=>kjKey(x)===k));
+  if(onAlready){ toast(`${t} står allerede på lista`); return; }
+  kjToggle(t); }
 function kjToggle(t){
   const P=kjPend(), k=kjKey(t), T=tavleData();
   const inF=(T&&Array.isArray(T.hand)?T.hand:[]).some(h=>h&&typeof h==="object"&&h.g==="f"&&kjKey(h.t)===k);
