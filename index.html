@@ -1259,11 +1259,16 @@ async function connect(){
   conn.key = $("hKey").value.trim() || conn.key;
   if(!conn.url || !conn.key){ $("connMsg").textContent="Fyll inn både adresse og API-nøkkel."; return; }
   $("connMsg").textContent="Kobler til …";
-  try{ await loadLive(); mode="live"; render(); startPoll();
+  clearTimeout(connRetryT);
+  try{ await loadLive(); mode="live"; connRetryWait=0; render(); startPoll();
     try{ if($("hRemember").checked) localStorage.setItem("homey-conn",JSON.stringify({url:conn.url,key:conn.key})); else localStorage.removeItem("homey-conn"); }catch(e){}
     $("connMsg").textContent=`Tilkoblet. ${devices.length} enheter hentet.`; toast("Tilkoblet Homey"); setTimeout(()=>$("setDlg").close(),700); }
-  catch(e){ mode="error"; render(); $("connMsg").textContent=`Kunne ikke koble til: ${e.message}. Sjekk adresse og nøkkel.`; }
+  catch(e){ mode="error"; render(); $("connMsg").textContent=`Kunne ikke koble til: ${e.message}. Prøver igjen automatisk …`;
+    // Ikke gi opp: prøv igjen med økende pause (15 s → maks 5 min), f.eks. når nettet ikke er klart etter oppstart
+    connRetryWait = Math.min(300000, connRetryWait ? connRetryWait*2 : 15000);
+    connRetryT = setTimeout(()=>{ if(mode!=="live") connect(); }, connRetryWait); }
 }
+let connRetryT=null, connRetryWait=0;
 function startPoll(){
   clearTimeout(pollTimer);
   const base=(CONFIG.pollSeconds||30)*1000; let wait=base;
