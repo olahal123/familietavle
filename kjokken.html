@@ -922,7 +922,7 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 /* Kjøkken */
 :host(.v-kjokken) .app{height:100%;min-height:0;gap:clamp(8px,1.4vh,14px);padding-top:clamp(10px,1.8vh,20px);padding-bottom:clamp(10px,1.8vh,20px)}
 :host(.v-kjokken) #main{min-height:0}
-:host(.v-kjokken) .clock{font-size:clamp(3rem,13vh,5.6rem)}
+:host(.v-kjokken) .clock{font-size:clamp(3rem,10vh,5.6rem)}
 .kjv{flex:1;min-height:0;display:grid;gap:clamp(8px,1.4vh,14px);grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr);grid-template-rows:minmax(0,1fr)}
 .kjv>*,.kmid>*,.kright>*{min-height:0}
 .kjv h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -942,12 +942,20 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 .kmeal.now .d{color:var(--brass)}.kmeal .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kchips{display:flex;flex-wrap:wrap;gap:8px}
 .kcount{margin-left:auto;font-size:.72rem;letter-spacing:0;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--brass) 20%,transparent);color:var(--brass)}
-.kshopl{overflow:hidden}
-.kshopl .kgh{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:6px 0 2px}
-.kshopl .kgh:first-child{margin-top:0}
+.kshop{display:flex;flex-direction:column}.kshopl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent)}.kshopl::-webkit-scrollbar{display:none}
+.kjv .kgh{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:6px 0 2px}
+.kjv .kgh:first-child{margin-top:0}
 .kshopl ul{list-style:none;margin:0 0 4px;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
-.kshopl li{display:flex;align-items:center;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kshopl li::before{content:"";flex:none;width:14px;height:14px;border-radius:4px;border:1.5px solid color-mix(in srgb,var(--text,#fff) 35%,transparent)}
+.kshopl li{border-top:1px solid var(--line);min-width:0}
+.kitem{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:5px 0;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kitem::before{content:"";flex:none;width:16px;height:16px;border-radius:5px;border:1.5px solid color-mix(in srgb,var(--text,#fff) 35%,transparent);background-position:center;background-repeat:no-repeat;background-size:12px;transition:background-color .15s,border-color .15s}
+.kitem.on::before{background-color:var(--brass);border-color:var(--brass);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A1205' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")}
+.kitem.on{color:var(--muted)}
+.kitem:active{opacity:.6}
+.khint2{margin-left:auto;font-size:.72rem;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:400}
+.kon{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;row-gap:2px;padding:6px 12px;margin:0 0 8px;border-radius:14px;background:color-mix(in srgb,var(--brass) 10%,transparent)}
+.kon .kgh{margin:0 4px 0 0}
+.kitem.inl{width:auto;padding:3px 0;font-size:.9rem}
 .kchips span{padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--brass) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--brass) 30%,transparent);font-size:.92rem}
 .klightw{flex:1.6;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize}
 .klight{position:relative;height:100%;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,2.2vh,22px)}
@@ -2259,12 +2267,22 @@ async function refreshVars(){
     let list=[];
     if(mode==="mcp" && mcp) list=parseEntries(await mcp.callTool("Homey","list_variables",{},{cache:false}));
     else { const o=await api("/api/manager/logic/variable/"); list=Object.values(o||{}); }
-    hv.list=list.map(v=>({name:v.name,type:v.type,value:v.value}));
+    hv.list=list.map(v=>({id:v.id,name:v.name,type:v.type,value:v.value}));
   }catch(e){}
   hv.fetchedAt=Date.now(); hv.busy=false;
   if(typeof wall!=="undefined" && wall && wall.on()) wall.update();
 }
 setInterval(()=>{ if((mode==="mcp"||mode==="live") && Date.now()-hv.fetchedAt>600000) refreshVars(); },15000);
+async function setVarByName(name,value){
+  let v=hv.list.find(x=>x.name===name);
+  if((!v||!v.id) && (mode==="mcp"||mode==="live")){ await refreshVars(); v=hv.list.find(x=>x.name===name); }
+  if(!v||!v.id) throw new Error(`Fant ikke variabelen «${name}» i Homey`);
+  const old=v.value; v.value=value;
+  try{
+    if(mode==="mcp" && mcp) await mcp.callTool("Homey","update_variable",{variableId:v.id,variable:{value}});
+    else if(mode==="live") await api(`/api/manager/logic/variable/${v.id}`,{method:"PUT",body:JSON.stringify({value})});
+  }catch(e){ v.value=old; throw e; }
+}
 
 function refreshSoon(ms){ setTimeout(async()=>{ if(mode==="mcp" && mcp){ try{ applyDevices(parseDevices(await mcp.callTool("Homey","list_devices",{},{cache:false}))); }catch(e){} } }, ms); }
 
@@ -2793,6 +2811,35 @@ function renderKjLight(){
     <div class="kpct">${any?Math.round(lvl*100)+" %":"Av"}</div>
     <div class="khint">Trykk: av/på · Dra opp/ned: dimme</div></div>`;
 }
+const KJ_VAR="handleliste_kjokken";
+function kjPend(){ const v=((B.vars&&B.vars())||[]).find(x=>x.name===KJ_VAR); let o=null; try{ o=v&&v.value?JSON.parse(v.value):null; }catch(e){} return {add:Array.isArray(o&&o.add)?o.add:[],del:Array.isArray(o&&o.del)?o.del:[]}; }
+const kjKey=t=>String(t||"").trim().toLowerCase();
+function renderKjShop(T){
+  const el=$("kShop"); if(!el) return;
+  const P=kjPend(), addK=new Set(P.add.map(kjKey)), delK=new Set(P.del.map(kjKey));
+  const hand=(T&&Array.isArray(T.hand)?T.hand:[]).map(h=>typeof h==="string"?{t:h,g:""}:{t:(h&&h.t)||"",g:(h&&h.g)||""}).filter(h=>h.t);
+  const seen=new Set(), on=[], sugg=[];
+  hand.forEach(h=>{ const k=kjKey(h.t); if(seen.has(k)) return; seen.add(k);
+    const isOn=(h.g==="f"&&!delK.has(k))||addK.has(k); (isOn?on:sugg).push({...h,g:isOn?"f":(h.g==="f"?"b":h.g)}); });
+  P.add.forEach(t=>{ const k=kjKey(t); if(!seen.has(k)){ seen.add(k); on.push({t,g:"f"}); } });
+  const GR=[["m","Til middagene"],["b","Tomt eller lite"],["","Forslag"]];
+  const groups=GR.map(([k,l])=>({l,items:sugg.filter(h=>(h.g==="m"||h.g==="b"?h.g:"")===k)})).filter(g=>g.items.length);
+  const li=(h,isOn)=>`<li><button class="kitem ${isOn?"on":""}" data-action="shop" data-t="${esc(h.t)}" aria-pressed="${isOn}">${esc(h.t)}</button></li>`;
+  const onRow=on.length?`<div class="kon"><span class="kgh">På handlelista</span>${on.map(h=>`<button class="kitem on inl" data-action="shop" data-t="${esc(h.t)}" aria-pressed="true">${esc(h.t)}</button>`).join("")}</div>`:"";
+  el.innerHTML=`<h3>${ic("box")}Bør handles<span class="khint2">Trykk for å legge på lista</span></h3>${onRow}${groups.length?`<div class="kshopl">${groups.map(g=>`<div class="kgh">${esc(g.l)}</div><ul>${g.items.map(h=>li(h,false)).join("")}</ul>`).join("")}</div>`:(on.length?"":`<div class="muted">Ingen forslag akkurat nå.</div>`)}`;
+}
+let kjShopBusy=Promise.resolve();
+function kjToggle(t){
+  const P=kjPend(), k=kjKey(t), T=tavleData();
+  const inF=(T&&Array.isArray(T.hand)?T.hand:[]).some(h=>h&&typeof h==="object"&&h.g==="f"&&kjKey(h.t)===k);
+  const isOn=(inF&&!P.del.some(x=>kjKey(x)===k))||P.add.some(x=>kjKey(x)===k);
+  let add=P.add.filter(x=>kjKey(x)!==k), del=P.del.filter(x=>kjKey(x)!==k);
+  if(!isOn){ if(!inF) add.push(t); } else { if(inF) del.push(t); }
+  const val=JSON.stringify({add,del}), list=(B.vars&&B.vars())||[], v=list.find(x=>x.name===KJ_VAR);
+  const old=v?v.value:null; if(v) v.value=val; else list.push({name:KJ_VAR,type:"string",value:val});
+  renderKjShop(T);
+  kjShopBusy=kjShopBusy.then(()=>B.setVar(KJ_VAR,val)).then(()=>toast(isOn?`${t} fjernet fra handlelista`:`${t} lagt på handlelista`)).catch(e=>{ const w=((B.vars&&B.vars())||[]).find(x=>x.name===KJ_VAR); if(w) w.value=old; renderKjShop(tavleData()); toast("Fikk ikke lagret: "+(e&&e.message||e)); });
+}
 function renderKjokken(){
   if(built!=="kjokken") buildKjokken();
   const T=tavleData(), W=wasteDates(), now=new Date(), today=ymdL(now), tmr=ymdL(new Date(now.getTime()+864e5));
@@ -2813,11 +2860,7 @@ function renderKjokken(){
   const dn=iso=>iso===today?"I dag":iso===tmr?"I morgen":new Date(iso+"T12:00").toLocaleDateString("nb-NO",{weekday:"long"}).replace(/^./,c=>c.toUpperCase());
   $("kPlan").innerHTML=`<h3>${ic("pot")}Middag</h3>${mid.length?`<div class="kmeals">${mid.map(m=>`<div class="kmeal ${m[0]===today?"now":""}"><span class="d">${esc(dn(m[0]))}</span><span class="m">${esc(m[1])}</span></div>`).join("")}</div>`:`<div class="muted">Ingen middager planlagt – legg dem inn i «Middager fra kjøleskapet».</div>`}`;
   // 3) Handleforslag
-  const hand=(T&&Array.isArray(T.hand)?T.hand:[]).map(h=>typeof h==="string"?{t:h,g:""}:{t:(h&&h.t)||"",g:(h&&h.g)||""}).filter(h=>h.t).slice(0,12);
-  const GR=[["m","Til middagene"],["b","Tomt eller lite"],["f","Lagt til av dere"],["",""]];
-  const groups=GR.map(([k,l])=>({l,items:hand.filter(h=>(GR.some(g=>g[0]===h.g)?h.g:"")===k)})).filter(g=>g.items.length);
-  const many=groups.length>1;
-  $("kShop").innerHTML=`<h3>${ic("box")}Bør handles${hand.length?`<span class="kcount">${hand.length}</span>`:""}</h3>${hand.length?`<div class="kshopl">${groups.map(g=>`${many&&g.l?`<div class="kgh">${esc(g.l)}</div>`:""}<ul>${g.items.map(h=>`<li>${esc(h.t)}</li>`).join("")}</ul>`).join("")}</div>`:`<div class="muted">Ingen forslag akkurat nå.</div>`}`;
+  renderKjShop(T);
   // 4) Lys, kvern og gulvvask
   renderKjLight();
   const kv=byId(KJ.kvern)||find(d=>/kvern/i.test(d.name));
@@ -3026,6 +3069,7 @@ root.addEventListener("click", async e=>{
     case "lights": { const ls=b.dataset.ids.split(",").map(byId).filter(Boolean); const any=ls.some(d=>d.state.onoff); const map={}; ls.forEach(d=>{ if(!!d.state.onoff===any) map[d.id]={onoff:!any}; }); setMany(map); break; }
     case "temp": { const d=byId(b.dataset.id); setCap(d.id,"target_temperature",Math.min(35,Math.max(5,Math.round(((d.state.target_temperature||20)+Number(b.dataset.d))*2)/2))); break; }
     case "play": { const d=byId(b.dataset.id); setCap(d.id,"speaker_playing",!d.state.speaker_playing); break; }
+    case "shop": { kjToggle(b.dataset.t); break; }
     case "kvern": { const d=byId(b.dataset.id); if(!d) return; setCap(d.id,"onoff",!d.state.onoff); break; }
     case "gulv": { const d=byId(b.dataset.id); if(!d) return; if(!(await ask("Starte gulvvask på kjøkkenet nå?"))) return; setCap(d.id,"button",true); toast("Gulvvask startet"); break; }
     case "vac": { const d=byId(b.dataset.id); if(!d) return;
@@ -3187,7 +3231,7 @@ return {show,hide,update,dashboards,on:()=>!host.hidden,current:()=>dash};
 }
 
 let wall=null;
-try{ wall=createWall({ devices:()=>devices, mode:()=>mode, last:()=>lastUpdate, msg:()=>mcpMsg, setMany:m=>setMany(m), refreshSoon, vars:()=>hv.list, energy:()=>{ const pn=find(d=>has(d,"meter_power.imported"))||find(d=>has(d,"accumulatedCost")); const e=energyNow(pn?(pn.state.measure_power||0):0); return {...e, peak:en.peak}; }, retry:()=>mcpConnect(), showMain:()=>setView("oversikt") }); }catch(e){ wall=null; }
+try{ wall=createWall({ devices:()=>devices, mode:()=>mode, last:()=>lastUpdate, msg:()=>mcpMsg, setMany:m=>setMany(m), refreshSoon, vars:()=>hv.list, setVar:(n,v)=>setVarByName(n,v), energy:()=>{ const pn=find(d=>has(d,"meter_power.imported"))||find(d=>has(d,"accumulatedCost")); const e=energyNow(pn?(pn.state.measure_power||0):0); return {...e, peak:en.peak}; }, retry:()=>mcpConnect(), showMain:()=>setView("oversikt") }); }catch(e){ wall=null; }
 /* ═════════════ Ringeklokke-popup (entré) ═════════════ */
 const ring=(()=>{
   let varId=null, seen=null, busy=false, closeT=null, imgUrl=null;
