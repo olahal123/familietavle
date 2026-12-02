@@ -965,7 +965,7 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 
 <script>
 /* ═════════════ Oppsett ═════════════ */
-const CONFIG = { homeyUrl: "https://65aa668bee37e96ae3527b38.connect.athom.com", apiKey: "", pollSeconds: 10, startView: "entre" };
+const CONFIG = { homeyUrl: "https://65aa668bee37e96ae3527b38.connect.athom.com", apiKey: "", pollSeconds: 15, startView: "entre" };
 
 /* ═════════════ Øyeblikksbilde (demo) ═════════════ */
 const F1="Hjem > første etasje > ", F2="Hjem > andre etasje > ", K="Hjem > Kjeller > ", UL="Hjem > Ute  > Lys ute ";
@@ -1269,14 +1269,30 @@ async function connect(){
     connRetryT = setTimeout(()=>{ if(mode!=="live") connect(); }, connRetryWait); }
 }
 let connRetryT=null, connRetryWait=0;
+let pollFails=0, pollErr="";
 function startPoll(){
   clearTimeout(pollTimer);
   const base=(CONFIG.pollSeconds||30)*1000; let wait=base;
   const tick=async()=>{
-    if(!dragging){ try{ await loadLive(); mode="live"; wait=base; }catch(e){ if(e.status===429) wait=Math.min(300000,wait*2); else mode="error"; } render(); }
+    // Ikke hent noe mens skjermen er skjult (appen i bakgrunnen, TV av) – sparer Homey for forespørsler
+    if(document.hidden){ pollTimer=setTimeout(tick,base); return; }
+    if(!dragging){
+      try{ await loadLive(); mode="live"; wait=base; pollFails=0; pollErr=""; }
+      catch(e){
+        pollFails++;
+        pollErr = e && e.status ? `Homey svarte ${e.status}` : "ingen svar fra Homey-skyen";
+        // Midlertidige feil (opptatt, nett, serverfeil): vent lenger før neste forsøk
+        wait=Math.min(300000, Math.max(base, wait*2));
+        // Vis «Mistet kontakt» først etter tre feil på rad, så korte hikk ikke synes
+        if(pollFails>=3) mode="error";
+      }
+      render();
+    }
     pollTimer=setTimeout(tick,wait);
   };
   pollTimer=setTimeout(tick,wait);
+  if(!startPoll.vis){ startPoll.vis=true; document.addEventListener("visibilitychange",()=>{ if(!document.hidden && (mode==="live"||mode==="error")){ startPoll(); clearTimeout(pollTimer); pollTimer=setTimeout(startPoll.tick,300); } }); }
+  startPoll.tick=tick;
 }
 
 /* ═════════════ Klassifisering ═════════════ */
@@ -1505,7 +1521,7 @@ function render(){
     $("wx").innerHTML = `<span class="wi">${ic(wi)}</span><div><b>${num(tempDev.state.measure_temperature)}°</b><span>${esc(s.weather_description||"Ute")}${ws.out&&has(ws.out,"measure_humidity")?`, ${Math.round(ws.out.state.measure_humidity)} % fukt`:""}</span>${extra.length?`<span class="wxr">${extra.join("")}</span>`:""}</div>`;
   }
   const c=$("conn"); c.className="conn "+((mode==="live"||mode==="mcp")?"live":(mode==="error"||mcpErr)?"err":"");
-  c.querySelector("span").textContent = mode==="mcp"?"Tilkoblet Homey":mode==="live"?"Tilkoblet Homey":mcpMsg?mcpMsg:mode==="error"?"Mistet kontakt":"Demo-data – trykk på innstillinger for å koble til";
+  c.querySelector("span").textContent = mode==="mcp"?"Tilkoblet Homey":mode==="live"?"Tilkoblet Homey":mcpMsg?mcpMsg:mode==="error"?("Mistet kontakt"+(pollErr?" – "+pollErr+", prøver igjen":"")):"Demo-data – trykk på innstillinger for å koble til";
   $("connRetry").hidden = !(mcpErr && mode!=="mcp");
 
   // Status
@@ -3103,7 +3119,7 @@ const ring=(()=>{
     }catch(e){ if(e&&e.status===404) varId=null; }
     busy=false;
   }
-  setInterval(poll,4000);
+  setInterval(()=>{ if(!document.hidden) poll(); },5000);
   return { show, close };
 })();
 window.ringTest=ring;
