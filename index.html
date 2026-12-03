@@ -953,10 +953,20 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 /* Kjøkken */
 :host(.v-kjokken) .app{height:100%;min-height:0;gap:clamp(8px,1.4vh,14px);padding-top:clamp(10px,1.8vh,20px);padding-bottom:clamp(10px,1.8vh,20px)}
 :host(.v-kjokken) #main{min-height:0}
-:host(.v-kjokken) .clock{font-size:clamp(3rem,10vh,5.6rem)}
-.kjv{flex:1;min-height:0;display:grid;gap:clamp(8px,1.4vh,14px);grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr);grid-template-rows:minmax(0,1fr)}
-.ksmart{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(8px,1.4vh,14px)}
-.ksmart .kbtns{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+:host(.v-kjokken) .hero{grid-template-columns:1fr auto 1fr;align-items:center}
+:host(.v-kjokken) .hero>div:not(.wx){grid-column:2;text-align:center}
+:host(.v-kjokken) .hero>.wx{grid-column:3;justify-self:end}
+:host(.v-kjokken) .clock{font-size:clamp(4.4rem,17vh,10rem)}
+:host(.v-kjokken) .date{margin-top:6px}
+.kjv{flex:1;min-height:0;display:grid;gap:clamp(8px,1.4vh,14px);grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.4fr);grid-template-rows:minmax(0,1fr)}
+.ksmart{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(8px,1.4vh,14px)}
+.ksmart .kbtns{grid-template-columns:1fr 1fr;grid-template-rows:none}
+.kday .kdh{display:flex;align-items:baseline;gap:8px;margin:12px 0 2px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.kday .kdh:first-child{margin-top:0}.kday .kdh small{color:var(--muted);letter-spacing:0;text-transform:none;font-weight:500;font-size:.8rem}
+.kday .kdh.na{color:var(--text,#fff)}
+.kday .row.past{opacity:.45}
+.kday .row .tx{min-width:0}
+.kday .kmidr{color:var(--muted);font-size:.85rem;padding:2px 0 0 calc(3.2em + 8px)}
 .kshopw{flex:1;min-height:0;display:flex;flex-direction:column}
 .kadd{display:flex;gap:8px;margin:0 0 10px}
 .kadd input{flex:1;min-width:0;font:inherit;font-size:1rem;color:inherit;background:color-mix(in srgb,var(--text,#fff) 7%,transparent);border:1px solid var(--line);border-radius:14px;padding:10px 14px;outline:none}
@@ -2917,16 +2927,22 @@ function renderKjokken(){
   const T=tavleData(), W=wasteDates(), now=new Date(), today=ymdL(now), tmr=ymdL(new Date(now.getTime()+864e5));
   // 1) Det viktigste fra familietavla
   const a=tavleDay(today,T,W), b=tavleDay(tmr,T,W), nowHM=pad2(now.getHours())+":"+pad2(now.getMinutes());
-  const rows=[]; if(a.o) rows.push([a.o.fra,`<span class="tag o">Oliver</span>Skole til ${esc(a.o.til)}`]);
-  a.ev.forEach(e=>{ const fb=/^⚽/.test(e.t); rows.push([e.tm||"",fb?`<span class="tag fb">Fotball</span>${esc(e.t.replace(/^⚽️?\s*/,""))}`:esc(e.t)]); });
-  a.ws.forEach(t=>rows.push(["",`<span class="tag w">Søppel</span>${esc(t)} hentes`]));
-  b.ws.forEach(t=>rows.push(["",`<span class="tag w">Søppel</span>${esc(t)} – sett ut i kveld`]));
-  rows.sort((x,y)=>(x[0]||"99").localeCompare(y[0]||"99"));
   const husk=(now.getHours()>=15&&b.o?b.o.husk:(a.o?a.o.husk:[]))||[], huskL=now.getHours()>=15&&b.o?"Husk til i morgen":"Husk for Oliver";
-  $("kDay").innerHTML=`<h3>${ic("star")}I dag</h3>
+  const dagRader=(iso,d,nesteWs)=>{ const r=[]; if(d.o) r.push([d.o.fra,`<span class="tag o">Oliver</span>Skole ${esc(d.o.fra)}–${esc(d.o.til)}`]);
+    d.ev.forEach(e=>{ const fb=/^⚽/.test(e.t); r.push([e.tm||"",fb?`<span class="tag fb">Fotball</span>${esc(e.t.replace(/^⚽️?\s*/,""))}`:esc(e.t)]); });
+    d.ws.forEach(t=>r.push(["",`<span class="tag w">Søppel</span>${esc(t)} hentes`]));
+    (nesteWs||[]).forEach(t=>r.push(["",`<span class="tag w">Søppel</span>${esc(t)} – sett ut i kveld`]));
+    return r.sort((x,y)=>(x[0]||"99").localeCompare(y[0]||"99")); };
+  let agenda="", n=0;
+  for(let k=0;k<7;k++){ const dt=new Date(now.getTime()+k*864e5), iso=ymdL(dt), d=k===0?a:k===1?b:tavleDay(iso,T,W), nx=k<6?tavleDay(ymdL(new Date(now.getTime()+(k+1)*864e5)),T,W).ws:[];
+    const r=dagRader(iso,d,k===0?nx:[]); if(!r.length&&k>1) continue;
+    const lab=k===0?"I dag":k===1?"I morgen":dt.toLocaleDateString("nb-NO",{weekday:"long"}).replace(/^./,c=>c.toUpperCase());
+    agenda+=`<div class="kdh ${k===0?"na":""}">${lab}<small>${dt.getDate()}. ${dt.toLocaleDateString("nb-NO",{month:"short"}).replace(".","")}</small></div>`;
+    agenda+=r.length?r.map(x=>`<div class="row ${k===0&&x[0]&&x[0]<nowHM?"past":""}"><span class="tm">${esc(x[0])}</span><span class="tx">${x[1]}</span></div>`).join(""):`<div class="muted" style="padding:4px 0 6px">Ingen avtaler</div>`;
+    n+=r.length; }
+  $("kDay").innerHTML=`<h3>${ic("star")}Kalender – neste 7 dager</h3>
     ${husk.length?`<div class="husk"><b>${huskL}</b><ul>${husk.slice(0,4).map(h=>`<li>${esc(h)}</li>`).join("")}</ul></div>`:""}
-    <div class="klist">${rows.length?rows.map(r=>`<div class="row"><span class="tm">${esc(r[0])}</span><span class="tx">${r[1]}</span></div>`).join(""):`<div class="muted" style="padding:6px 0">Ingen avtaler i dag</div>`}</div>
-    ${b.ev.length?`<div class="ktmr"><b>I morgen:</b> ${b.ev.slice(0,3).map(e=>esc((e.tm?e.tm+" ":"")+e.t.replace(/^⚽️?\s*/,"⚽ "))).join(" · ")}</div>`:""}`;
+    <div class="klist">${agenda||`<div class="muted" style="padding:6px 0">Ingen avtaler de neste dagene</div>`}</div>`;
   // 2) Matplan
   const mid=(T&&Array.isArray(T.mid)?T.mid:[]).filter(x=>x&&x[0]>=today).slice(0,5);
   const dn=iso=>iso===today?"I dag":iso===tmr?"I morgen":new Date(iso+"T12:00").toLocaleDateString("nb-NO",{weekday:"long"}).replace(/^./,c=>c.toUpperCase());
