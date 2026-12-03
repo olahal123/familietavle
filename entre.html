@@ -3435,5 +3435,10 @@ if(!window.claude && !(conn.url && conn.key)){ try{ const saved=JSON.parse(local
 if(conn.url && conn.key){ $("hUrl").value=conn.url; $("hKey").value=conn.key; connect(); }
 </script>
 
+<script>
+/* Last inn siden på nytt når en ny versjon er publisert (sjekker hvert 5. minutt) */
+(()=>{let base=null;const hent=()=>fetch(location.href.split("#")[0],{cache:"no-store"}).then(r=>r.ok?r.text():null).then(t=>{if(!t)return;const h=t.length+":"+t.slice(-400);if(base===null){base=h;return}if(h!==base)location.reload()}).catch(()=>{});
+  setTimeout(hent,20000);setInterval(hent,300000);})();
+</script>
 </body>
 </html>
