@@ -880,6 +880,27 @@ button.card:active{transform:scale(.98)}
 /* ═══════════ Ark og dialog ═══════════ */
 dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:none;max-height:none}
 dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.clock{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tmrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tmrow:empty{display:none}
+:host(.v-kjokken) .tmrow{justify-content:center}
+.tmchip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:baseline;gap:8px;padding:6px 16px;border-radius:999px;background:var(--brass);color:#1A1205;font-weight:800;font-size:clamp(1.1rem,3vh,1.7rem);font-variant-numeric:tabular-nums;box-shadow:0 6px 18px -6px rgba(0,0,0,.6)}
+.tmchip small{font-weight:600;opacity:.7;font-size:.62em}
+.tmchip.done{background:#E5484D;color:#fff;animation:tmpulse 1s ease-in-out infinite}
+@keyframes tmpulse{50%{transform:scale(1.07)}}
+.tmalarm{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(190,25,35,.88);animation:tmflash 1.2s steps(2) infinite;cursor:pointer}
+.tmalarm[hidden]{display:none}
+@keyframes tmflash{50%{background:rgba(110,8,16,.92)}}
+.tmalarm .box{text-align:center;color:#fff;padding:20px}
+.tmalarm .ico{font-size:clamp(4rem,14vh,8rem);line-height:1}
+.tmalarm b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(3rem,13vh,7.5rem);line-height:1.05}
+.tmalarm .lab{font-size:clamp(1.1rem,3vh,1.6rem);opacity:.9;margin-top:6px}
+.tmalarm button{margin-top:26px;font:inherit;font-size:clamp(1.3rem,3.4vh,1.9rem);font-weight:800;padding:18px 56px;border-radius:999px;border:0;background:#fff;color:#B00020;cursor:pointer}
+.tmgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:6px 6px 10px}
+.tmgrid button,.tmcust button{font:inherit;font-size:1.2rem;font-weight:700;padding:16px 0;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tmgrid button:active,.tmcust button:active{transform:scale(.97)}
+.tmcust{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 6px 12px}
+.tmcust button{width:64px}.tmcust b{font-size:1.8rem;font-weight:700;min-width:5ch;text-align:center}
+.tmcust .go{width:auto;padding:16px 28px;background:var(--brass);color:#1A1205;border-color:transparent}
 .sheet{width:min(560px,94vw);margin:auto;border-radius:30px;background:var(--bg);border:1px solid var(--line);box-shadow:0 40px 80px -30px rgba(0,0,0,.7);max-height:86vh;overflow:auto}
 .sheet .sh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px 8px;position:sticky;top:0;background:var(--bg);z-index:1}
 .sheet h3{margin:0;font-family:var(--serif);font-weight:400;font-size:2rem}
@@ -1072,7 +1093,7 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
     </div>
   </header>
   <section class="hero"><canvas id="sky" aria-hidden="true"></canvas>
-    <div><div class="clock" id="clock">--:--</div><div class="date" id="date"></div></div>
+    <div><div class="clock" id="clock" data-action="timer" role="button" tabindex="0" aria-label="Klokke – trykk for nedtelling">--:--</div><div class="date" id="date"></div><div class="tmrow" id="tmRow"></div></div>
     <div class="wx" id="wx" data-action="weather" role="button" tabindex="0" aria-label="Værdetaljer"></div>
   </section>
   <section class="sun" id="sun" aria-label="Dagslys"></section>
@@ -1085,6 +1106,7 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 
 <div class="lyspop" id="lysPop" hidden role="dialog" aria-label="Lys"><div class="lysbox"><div class="lyshd"><h2 id="lysT">Lys</h2><button type="button" class="lysall" data-action="lysall" id="lysAll">Alle av</button><button type="button" class="calx" data-action="lysx">Lukk ✕</button></div><div class="lysgrid" id="lysGrid"></div><p class="lyshint">Trykk: av/på · Dra opp/ned: lysstyrke</p></div></div>
 <dialog id="sheetDlg"><div class="sheet" id="sheet"></div></dialog>
+<div class="tmalarm" id="tmAlarm" hidden data-action="tstopall"><div class="box"><div class="ico">⏰</div><b>Tiden er ute!</b><div class="lab" id="tmAlT"></div><button type="button" data-action="tstopall">Stopp</button></div></div>
 <dialog id="askDlg"><div class="ask"><p id="askMsg"></p><div class="btns"><button class="btn" id="askNo">Avbryt</button><button class="btn go" id="askYes">Ja</button></div></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3092,6 +3114,27 @@ function renderRoom(){
 
 /* ═══════════ Ark ═══════════ */
 function sheet(title, body){ $("sheet").innerHTML=`<div class="sh"><h3>${esc(title)}</h3><button class="x" data-close aria-label="Lukk">×</button></div><div class="sb">${body}</div>`; if(!$("sheetDlg").open) $("sheetDlg").showModal(); }
+/* ---------- Nedtelling (trykk på klokka) ---------- */
+let tmL=[];try{tmL=(JSON.parse(localStorage.getItem("panel-timers")||"[]")||[]).filter(t=>t&&t.end)}catch(e){tmL=[]}
+let tmAc=null,tmCust=10,tmBeepT=null;
+const tmSave=()=>{try{localStorage.setItem("panel-timers",JSON.stringify(tmL))}catch(e){}};
+const tmFmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):String(m))+":"+String(x).padStart(2,"0")};
+function tmAudio(){try{if(!tmAc)tmAc=new (window.AudioContext||window.webkitAudioContext)();if(tmAc.state==="suspended")tmAc.resume()}catch(e){}}
+function tmBeep(){if(!tmAc)return;try{const t=tmAc.currentTime;[0,.22,.44,.66].forEach(d=>{const o=tmAc.createOscillator(),g=tmAc.createGain();o.type="square";o.frequency.value=d>.5?1175:880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.17);o.connect(g);g.connect(tmAc.destination);o.start(t+d);o.stop(t+d+.2)})}catch(e){}}
+function openTimer(){tmAudio();const P=[1,3,5,8,10,12,15,20,25,30,45,60];
+  sheet("Nedtelling",`<div class="tmgrid">${P.map(m=>`<button type="button" data-action="tstart" data-m="${m}">${m<60?m+" min":"1 time"}</button>`).join("")}</div>
+  <div class="tmcust"><button type="button" data-action="tadj" data-d="-1" aria-label="Mindre">−</button><b id="tmC">${tmCust} min</b><button type="button" data-action="tadj" data-d="1" aria-label="Mer">+</button><button type="button" class="go" data-action="tstart" data-m="c">Start</button></div>
+  ${tmL.length?`<div class="grp">Pågående – trykk for å stoppe</div>`+tmL.map(t=>`<button class="opt" data-action="tstop" data-id="${t.id}"><span class="oi">⏱</span><span><b>${esc(t.lab)}</b><small>${t.done?"Ferdig":"Igjen "+tmFmt(t.end-Date.now())}</small></span></button>`).join(""):""}`)}
+function tmStart(min){tmAudio();min=Math.max(1,Math.min(600,Math.round(+min||0)));tmL.push({id:Date.now(),end:Date.now()+min*60000,lab:(min<60?min+" min":(min/60).toString().replace(".",",")+" t"),done:false});if(tmL.length>4)tmL.shift();tmSave();try{$("sheetDlg").close()}catch(e){}tmTick();toast("⏱ Nedtelling på "+min+" min startet");}
+function tmStop(id){tmL=tmL.filter(t=>t.id!==id);tmSave();tmTick();}
+function tmTick(){const now=Date.now(),row=$("tmRow");
+  tmL.forEach(t=>{if(!t.done&&t.end<=now){t.done=true;t.dAt=now;tmSave()}});
+  if(row)row.innerHTML=tmL.map(t=>`<button type="button" class="tmchip ${t.done?"done":""}" data-action="tstop" data-id="${t.id}" aria-label="${t.done?"Ferdig – trykk for å stoppe":"Nedtelling – trykk for å stoppe"}">⏱ ${t.done?"Ferdig!":tmFmt(t.end-now)}<small>${esc(t.lab)}</small></button>`).join("");
+  const d=tmL.filter(t=>t.done),al=$("tmAlarm");if(al){al.hidden=!d.length;const l=$("tmAlT");if(l)l.textContent=d.map(t=>t.lab).join(" + ")}
+  const ring=d.some(t=>now-(t.dAt||now)<180000);
+  if(ring&&!tmBeepT){tmBeep();tmBeepT=setInterval(()=>{const n=Date.now();if(!tmL.some(t=>t.done&&n-(t.dAt||n)<180000)){clearInterval(tmBeepT);tmBeepT=null;return}tmBeep();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}},1400)}
+  if(!ring&&tmBeepT){clearInterval(tmBeepT);tmBeepT=null}}
+setInterval(tmTick,1000);setTimeout(tmTick,300);
 function openPicker(){
   const rs=rooms(), byFloor={};
   rs.forEach(r=>(byFloor[r.floor]??=[]).push(r));
@@ -3188,6 +3231,11 @@ root.addEventListener("click", async e=>{
     case "lysall": { if(!lysOpen) break; const ls=lysOpen.ids.map(byId).filter(Boolean), any=ls.some(d=>d.state.onoff), map={}; ls.forEach(d=>{ map[d.id]={onoff:!any}; }); setMany(map); break; }
     case "dash": $("sheetDlg").close(); setDash(b.dataset.k); break;
     case "theme": setTheme(b.dataset.t); openPicker(); break;
+    case "timer": openTimer(); break;
+    case "tstart": tmStart(b.dataset.m==="c"?tmCust:+b.dataset.m); break;
+    case "tadj": { tmCust=Math.max(1,Math.min(180,tmCust+(+b.dataset.d)*(tmCust+(+b.dataset.d)>20||tmCust>20?5:1))); const c=$("tmC"); if(c) c.textContent=tmCust+" min"; break; }
+    case "tstop": tmStop(+b.dataset.id); if($("sheetDlg").open) openTimer(); break;
+    case "tstopall": tmL=tmL.filter(t=>!t.done); tmSave(); tmTick(); break;
     case "wxprev": sky.override = b.dataset.p==="auto" ? null : SKY_PRESETS[b.dataset.p]; skyUpdate(); openPicker(); break;
     case "alerts": openAlerts(); break;
     case "weather": openWeather(); break;
@@ -3455,7 +3503,7 @@ if(conn.url && conn.key){ $("hUrl").value=conn.url; $("hKey").value=conn.key; co
 
 <script>
 /* Last inn siden på nytt når en ny versjon er publisert (sjekker hvert 5. minutt) */
-(()=>{let base=null;const hent=()=>fetch(location.href.split("#")[0],{cache:"no-store"}).then(r=>r.ok?r.text():null).then(t=>{if(!t)return;const h=t.length+":"+t.slice(-400);if(base===null){base=h;return}if(h!==base)location.reload()}).catch(()=>{});
+(()=>{let base=null;const hent=()=>fetch(location.href.split("#")[0],{cache:"no-store"}).then(r=>r.ok?r.text():null).then(t=>{if(!t)return;const h=t.length+":"+t.slice(-400);if(base===null){base=h;return}if(h!==base){let akt=false;try{akt=(JSON.parse(localStorage.getItem("panel-timers")||"[]")||[]).length>0}catch(e){}if(!akt)location.reload()}}).catch(()=>{});
   setTimeout(hent,20000);setInterval(hent,300000);})();
 </script>
 </body>
