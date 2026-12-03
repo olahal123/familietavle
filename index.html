@@ -463,6 +463,24 @@ dialog::backdrop{background:rgba(6,10,24,.5);-webkit-backdrop-filter:blur(6px);b
 .julgir b{position:absolute;top:6px;width:9px;height:13px;border-radius:45% 45% 50% 50%;box-shadow:0 0 10px 2px currentColor;background:currentColor;animation:julblink 2.4s ease-in-out var(--w,0s) infinite}
 @keyframes julblink{0%,100%{opacity:1}50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.julsno i,.julgir b{animation:none}}
+:host(.jul.jr),:host(.jul.jr[data-theme="dark"]){--bg:#3A0A10;--bg-glow1:rgba(255,80,60,.35);--bg-glow2:rgba(120,0,20,.55);--panel:rgba(90,10,20,.55);--line:rgba(242,196,90,.30);--brass:#F5C451;--muted:#E8B9B0}
+:host(.jul.jr) .app{background:radial-gradient(70vw 50vh at 50% 0%,rgba(255,90,70,.22),transparent 70%)}
+:host(.jul.jr) .card{border:1.5px solid rgba(245,196,81,.45)!important;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 10px 30px -12px rgba(0,0,0,.7)}
+:host(.jul.jn),:host(.jul.jn[data-theme="dark"]){--bg:#1A0508;--bg-glow1:rgba(230,30,40,.35);--bg-glow2:rgba(255,255,255,.10);--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.18);--brass:#FF3B47;--muted:#F0C9CC}
+:host(.jul.jn) .card{border:6px solid transparent!important;background:linear-gradient(#2a0c10,#2a0c10) padding-box,repeating-linear-gradient(45deg,#E31B23 0 12px,#fff 12px 24px) border-box!important}
+:host(.jul.jg),:host(.jul.jg[data-theme="dark"]){--bg:#07070C;--bg-glow1:rgba(242,196,90,.28);--bg-glow2:rgba(160,120,255,.18);--panel:rgba(255,255,255,.04);--line:rgba(242,196,90,.25);--brass:#F2C45A;--ink:#FFF7E0;--muted:#C9B98F}
+:host(.jul.jg) .card{border:1px solid rgba(242,196,90,.55)!important;box-shadow:0 0 22px -6px rgba(242,196,90,.45)}
+:host(.jul.jg) .clock{background:linear-gradient(180deg,#FFF1C4,#E0A93A);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none}
+.juldek{position:fixed;inset:0;pointer-events:none;z-index:42}
+.juldek .gir{position:absolute;left:0;right:0;top:-6px;height:46px;background:repeating-linear-gradient(100deg,#0f4d2a 0 6px,#1b6b3a 6px 11px,#0c3f22 11px 16px);border-radius:0 0 50% 50%/0 0 60% 60%;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.juldek .kule{position:absolute;width:22px;height:22px;border-radius:50%;box-shadow:0 3px 6px rgba(0,0,0,.5)}
+.juldek .tre{position:absolute;right:1.5vw;bottom:1.5vh;font-size:clamp(60px,12vh,110px);filter:drop-shadow(0 6px 10px #0009)}
+.juldek .nisse{position:absolute;left:50%;top:clamp(30px,6vh,60px);transform:translateX(-128%) rotate(-18deg);font-size:clamp(44px,9vh,72px)}
+:host(:not(.v-kjokken)) .juldek .nisse{left:auto;right:2vw;top:auto;bottom:2vh;transform:rotate(-10deg)}
+.juldek .godt{position:absolute;bottom:6px;font-size:clamp(28px,5vh,44px)}
+.juldek .st{position:absolute;color:#F2C45A;opacity:.8;text-shadow:0 0 8px #F2C45A;animation:julblink 3s ease-in-out var(--w,0s) infinite}
+.juldek .storst{position:absolute;left:50%;top:2px;transform:translateX(-50%);font-size:40px;filter:drop-shadow(0 0 12px #F2C45A)}
+@media (prefers-reduced-motion:reduce){.juldek .st{animation:none}}
 @media (prefers-color-scheme: dark){
   :host(:not([data-theme="light"])){
     color-scheme: dark;
@@ -3065,7 +3083,7 @@ function openPicker(){
   html+=`<button class="opt ${dash==="kjokken"?"sel":""}" data-action="dash" data-k="kjokken"><span class="oi">${ic("pot")}</span><span><b>Kjøkken</b><small>Veggpanel: dagen, middag, handleforslag, lys, kvern og gulvvask</small></span>${dash==="kjokken"?`<span class="end">${ic("check")}</span>`:""}</button>`;
   html+=`<button class="opt ${dash==="tavle"?"sel":""}" data-action="dash" data-k="tavle"><span class="oi">${ic("star")}</span><span><b>Familietavle</b><small>TV: dagen, Olivers ukeplan, kalender og vær</small></span>${dash==="tavle"?`<span class="end">${ic("check")}</span>`:""}</button>`;
   for(const f of ORDER) if(byFloor[f]){ html+=`<div class="grp">${label[f]}</div>`+byFloor[f].map(r=>{ const on=r.devs.filter(d=>isLight(d)&&d.state.onoff).length; return `<button class="opt ${dash===r.slug?"sel":""}" data-action="dash" data-k="${r.slug}"><span class="oi">${ic(roomIcon(r.name))}</span><span><b>${esc(r.name)}</b><small>${r.devs.length} enheter${on?`, ${on} lys på`:""}</small></span>${dash===r.slug?`<span class="end">${ic("check")}</span>`:""}</button>`; }).join(""); }
-  sheet("Velg dashbord", html+wxPreviewHtml()+`<div class="grp">Utseende</div>`+[["dark","moon","Mørkt","Best på veggen, blender ikke om kvelden"],["jul","star","Jul 🎄","Rødt, grønt og gull med snø og julelys"],["light","sun","Lyst",""],["auto","cloudsun","Følg systemet",""]].map(([k,i,l,s])=>`<button class="opt ${theme===k?"sel":""}" data-action="theme" data-t="${k}"><span class="oi">${ic(i)}</span><span><b>${l}</b>${s?`<small>${s}</small>`:""}</span>${theme===k?`<span class="end">${ic("check")}</span>`:""}</button>`).join("")+`<p style="color:var(--muted);font-size:.86rem;padding:12px 12px 0;margin:0">Valgene huskes på denne skjermen, så hvert nettbrett kan vise sitt eget rom.</p>`);
+  sheet("Velg dashbord", html+wxPreviewHtml()+`<div class="grp">Utseende</div>`+[["dark","moon","Mørkt","Best på veggen, blender ikke om kvelden"],["jul","star","Jul – julerød 🎄","Gran og julekuler, juletre, snø og julelys"],["nisse","star","Jul – nisse og polkagris 🎅","Polkagriskanter, nisse og godteri"],["gull","star","Jul – gull og stjerner ✨","Svart og gull med glitrende stjerner"],["light","sun","Lyst",""],["auto","cloudsun","Følg systemet",""]].map(([k,i,l,s])=>`<button class="opt ${theme===k?"sel":""}" data-action="theme" data-t="${k}"><span class="oi">${ic(i)}</span><span><b>${l}</b>${s?`<small>${s}</small>`:""}</span>${theme===k?`<span class="end">${ic("check")}</span>`:""}</button>`).join("")+`<p style="color:var(--muted);font-size:.86rem;padding:12px 12px 0;margin:0">Valgene huskes på denne skjermen, så hvert nettbrett kan vise sitt eget rom.</p>`);
 }
 function openAlerts(){
   const iss=issues();
@@ -3304,13 +3322,17 @@ function skyDraw(t,dt){
 
 /* ═══════════ Start ═══════════ */
 let theme="dark";
-function julPynt(on){ const r=host.shadowRoot; if(!r) return; ["julsno","julgir"].forEach(c=>{ const e=r.querySelector("."+c); if(e) e.remove(); }); if(!on) return;
+function julPynt(on,v){ const r=host.shadowRoot; if(!r) return; ["julsno","julgir","juldek"].forEach(c=>{ const e=r.querySelector("."+c); if(e) e.remove(); }); if(!on) return;
   const sn=document.createElement("div"); sn.className="julsno"; sn.setAttribute("aria-hidden","true"); let h="";
   for(let i=0;i<42;i++){ const s=(2+Math.random()*5).toFixed(1); h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;--s:${s}px;--o:${(.35+Math.random()*.5).toFixed(2)};--d:${(9+Math.random()*12).toFixed(1)}s;--w:${(-Math.random()*20).toFixed(1)}s;--x:${(Math.random()*60-30).toFixed(0)}px"></i>`; } sn.innerHTML=h;
   const g=document.createElement("div"); g.className="julgir"; g.setAttribute("aria-hidden","true"); const fg=["#FF4D5E","#F2C45A","#5BD39A","#7FB8FF"]; let gh="";
   for(let i=0;i<26;i++) gh+=`<b style="left:${(i*3.9+1).toFixed(1)}%;color:${fg[i%4]};--w:${(i%5)*.45}s"></b>`; g.innerHTML=gh;
-  r.appendChild(sn); r.appendChild(g); }
-function setTheme(t){ theme=t; const jul=t==="jul"; host.classList.toggle("jul",jul); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",jul?"dark":t); try{ julPynt(jul); }catch(e){} try{ localStorage.setItem("panel-theme",t); }catch(e){} }
+  const dk=document.createElement("div"); dk.className="juldek"; dk.setAttribute("aria-hidden","true"); let dh="";
+  if(v==="jr"){ dh='<div class="gir"></div>'; const kc=["#D4161E","#F5C451","#D4161E","#1E5FB8"]; for(let i=0;i<12;i++) dh+=`<div class="kule" style="top:${30+(i%3)*8}px;left:${3+i*8.1}%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 30%),${kc[i%4]}"></div>`; dh+='<div class="tre">🎄</div>'; }
+  if(v==="jn"){ dh='<div class="nisse">🎅</div>'; for(let i=0;i<8;i++) dh+=`<div class="godt" style="left:${3+i*12}%;transform:rotate(${(i%2)*30-15}deg)">🍬</div>`; }
+  if(v==="jg"){ for(let i=0;i<40;i++) dh+=`<div class="st" style="top:${(i*53)%95}%;left:${(i*37)%98}%;font-size:${10+(i*7)%18}px;--w:${(i%7)*.4}s">✦</div>`; dh+='<div class="storst">🌟</div>'; }
+  dk.innerHTML=dh; r.appendChild(sn); if(v!=="jr") r.appendChild(g); r.appendChild(dk); }
+function setTheme(t){ theme=t; const jv={jul:"jr",nisse:"jn",gull:"jg"}[t], jul=!!jv; host.classList.toggle("jul",jul); ["jr","jn","jg"].forEach(c=>host.classList.toggle(c,c===jv)); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",jul?"dark":t); try{ julPynt(jul,jv); }catch(e){} try{ localStorage.setItem("panel-theme",t); }catch(e){} }
 try{ setTheme(localStorage.getItem("panel-theme")||"dark"); }catch(e){ setTheme("dark"); }
 let clockT=null, skyStarted=false;
 function show(k){
