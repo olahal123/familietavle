@@ -483,6 +483,45 @@ dialog::backdrop{background:rgba(6,10,24,.5);-webkit-backdrop-filter:blur(6px);b
 .juldek .st{position:absolute;color:#F2C45A;opacity:.8;text-shadow:0 0 8px #F2C45A;animation:julblink 3s ease-in-out var(--w,0s) infinite}
 .juldek .storst{position:absolute;left:50%;top:2px;transform:translateX(-50%);font-size:40px;filter:drop-shadow(0 0 12px #F2C45A)}
 @media (prefers-reduced-motion:reduce){.juldek .st{animation:none}}
+/* ── Rampenisse ── */
+:host(.jul.jx),:host(.jul.jx[data-theme="dark"]){--bg:#2A0B12;--bg-glow1:rgba(255,90,60,.30);--bg-glow2:rgba(40,140,80,.30);--panel:rgba(70,14,24,.55);--line:rgba(255,255,255,.18);--brass:#F5C451;--muted:#E6C2BC}
+:host(.jul.jx) .card{border:1.5px solid rgba(255,255,255,.22)!important}
+:host(.jul.jx) .kjv>*:nth-child(1){transform:rotate(-1.2deg)}
+:host(.jul.jx) .kjv>*:nth-child(3){transform:rotate(1deg)}
+:host(.jul.jx) .kmid>*:nth-child(1){transform:rotate(1.4deg)}
+:host(.jul.jx) .clock{display:inline-block;transform:rotate(-5deg);animation:rpklokke 6s ease-in-out infinite}
+@keyframes rpklokke{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(3deg)}}
+.juldek .rp-dop{position:absolute;inset:0;width:100%;height:100%}
+.juldek .rp-dop path.p{fill:none;stroke:#FBFBF6;stroke-width:18;stroke-linecap:butt;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.juldek .rp-dop path.h{fill:none;stroke:#D9D9D0;stroke-width:16;stroke-dasharray:1.5 22}
+.juldek .rp-rull{position:absolute;width:46px;height:40px;border-radius:8px;background:linear-gradient(90deg,#E9E9E2,#fff 40%,#E6E6DE);box-shadow:0 4px 8px rgba(0,0,0,.4)}
+.juldek .rp-rull::after{content:"";position:absolute;right:-6px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#C9B79A;box-shadow:inset 0 0 0 5px #fff}
+.juldek .rp-skrift{position:absolute;font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive;font-weight:800;color:#FF2E3F;text-shadow:0 2px 0 rgba(0,0,0,.35);font-size:clamp(22px,4.2vh,40px);transform:rotate(-9deg);white-space:nowrap}
+.juldek .rp-spor{position:absolute;width:20px;height:32px;opacity:.8;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.juldek .rp-spor::before,.juldek .rp-spor::after{content:"";position:absolute;background:#F4F7FF;border-radius:50%}
+.juldek .rp-spor::before{left:0;top:0;width:20px;height:21px;border-radius:50% 50% 45% 45%}.juldek .rp-spor::after{left:3px;top:23px;width:14px;height:9px}
+.juldek .rp-nisse{position:absolute;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:left .5s,top .5s,width .5s}
+.juldek .rp-nisse svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));transform-origin:50% 75%;animation:rpvugge 3.2s ease-in-out infinite}
+.juldek .rp-nisse svg *{transform-box:fill-box}
+.juldek .rp-nisse.hopp svg{animation:rphopp .9s ease-out}
+.juldek .rp-nisse .rp-bein-v{transform-origin:50% 0;animation:alsving 1.1s ease-in-out infinite alternate}
+.juldek .rp-nisse .rp-bein-h{transform-origin:50% 0;animation:alsving 1.1s ease-in-out -.55s infinite alternate}
+.juldek .rp-nisse .rp-arm-v{transform-origin:100% 100%;animation:rpvink 1.6s ease-in-out infinite}
+.juldek .rp-nisse .rp-tupp{transform-origin:0% 100%;animation:rptupp 2.6s ease-in-out infinite alternate}
+.juldek .rp-nisse .rp-oyne{transform-origin:50% 50%;animation:smblunk 3.8s infinite}
+.juldek .rp-nisse .rp-tusj{transform-origin:0% 0%;animation:rptusj 1.2s ease-in-out infinite alternate}
+@keyframes rpvugge{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg)}}
+@keyframes rphopp{0%{transform:translateY(0)}35%{transform:translateY(-18%) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}80%{transform:translateY(-5%)}100%{transform:translateY(0)}}
+@keyframes rpvink{0%,100%{transform:rotate(0)}50%{transform:rotate(18deg)}}
+@keyframes rptupp{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
+@keyframes rptusj{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+.juldek .rp-boble{position:absolute;pointer-events:auto;max-width:min(360px,36vw);background:#FFFDF5;color:#2A0B12;border-radius:26px;padding:16px 20px;font-size:clamp(16px,2.6vh,21px);line-height:1.35;font-weight:600;box-shadow:0 14px 30px -8px rgba(0,0,0,.6);border:3px solid #D7182A;transition:left .5s,top .5s}
+.juldek .rp-boble b{color:#D7182A;font-size:1.12em}
+.juldek .rp-boble small{display:block;margin-top:8px;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#1F7A4D;font-size:.92em}
+.juldek .rp-boble::after{content:"";position:absolute;right:-16px;top:46px;border:12px solid transparent;border-left:20px solid #D7182A}
+.juldek .rp-boble.ned::after{right:auto;left:50%;top:auto;bottom:-30px;margin-left:-12px;border:14px solid transparent;border-top:18px solid #D7182A}
+@media (prefers-reduced-motion:reduce){.juldek .rp-nisse *,.juldek .rp-nisse svg{animation:none!important}:host(.jul.jx) .clock{animation:none}}
+
 /* ── Jul – julekveld (nisse på slede, snømenn, julekuler) ── */
 :host(.jul.jf),:host(.jul.jf[data-theme="dark"]){--bg:#061230;--bg-glow1:rgba(90,150,255,.32);--bg-glow2:rgba(210,30,50,.28);--panel:rgba(12,32,78,.58);--panel-2:rgba(255,255,255,.08);--line:rgba(255,255,255,.22);--brass:#F5C451;--brass-soft:rgba(245,196,81,.18);--muted:#BCC9E8;--ink:#F5F8FF}
 :host(.jul.jf) .app{background:radial-gradient(60vw 40vh at 85% 0%,rgba(255,240,200,.10),transparent 70%),linear-gradient(180deg,rgba(20,50,120,.35),transparent 55%)}
@@ -3244,7 +3283,7 @@ function openPicker(){
   html+=`<button class="opt ${dash==="kjokken"?"sel":""}" data-action="dash" data-k="kjokken"><span class="oi">${ic("pot")}</span><span><b>Kjøkken</b><small>Veggpanel: dagen, middag, handleforslag, lys, kvern og gulvvask</small></span>${dash==="kjokken"?`<span class="end">${ic("check")}</span>`:""}</button>`;
   html+=`<button class="opt ${dash==="tavle"?"sel":""}" data-action="dash" data-k="tavle"><span class="oi">${ic("star")}</span><span><b>Familietavle</b><small>TV: dagen, Olivers ukeplan, kalender og vær</small></span>${dash==="tavle"?`<span class="end">${ic("check")}</span>`:""}</button>`;
   for(const f of ORDER) if(byFloor[f]){ html+=`<div class="grp">${label[f]}</div>`+byFloor[f].map(r=>{ const on=r.devs.filter(d=>isLight(d)&&d.state.onoff).length; return `<button class="opt ${dash===r.slug?"sel":""}" data-action="dash" data-k="${r.slug}"><span class="oi">${ic(roomIcon(r.name))}</span><span><b>${esc(r.name)}</b><small>${r.devs.length} enheter${on?`, ${on} lys på`:""}</small></span>${dash===r.slug?`<span class="end">${ic("check")}</span>`:""}</button>`; }).join(""); }
-  sheet("Velg dashbord", html+wxPreviewHtml()+`<div class="grp">Utseende</div>`+[["dark","moon","Mørkt","Best på veggen, blender ikke om kvelden"],["jul","star","Jul – julerød 🎄","Gran og julekuler, juletre, snø og julelys"],["nisse","star","Jul – nisse og polkagris 🎅","Polkagriskanter, nisse og godteri"],["gull","star","Jul – gull og stjerner ✨","Svart og gull med glitrende stjerner"],["fest","star","Jul – julekveld 🎅🛷","Nissen flyr over skjermen, snømenn, julekuler, måne og snø"],["light","sun","Lyst",""],["auto","cloudsun","Følg systemet",""]].map(([k,i,l,s])=>`<button class="opt ${theme===k?"sel":""}" data-action="theme" data-t="${k}"><span class="oi">${ic(i)}</span><span><b>${l}</b>${s?`<small>${s}</small>`:""}</span>${theme===k?`<span class="end">${ic("check")}</span>`:""}</button>`).join("")+`<p style="color:var(--muted);font-size:.86rem;padding:12px 12px 0;margin:0">Valgene huskes på denne skjermen, så hvert nettbrett kan vise sitt eget rom.</p>`);
+  sheet("Velg dashbord", html+wxPreviewHtml()+`<div class="grp">Utseende</div>`+[["dark","moon","Mørkt","Best på veggen, blender ikke om kvelden"],["jul","star","Jul – julerød 🎄","Gran og julekuler, juletre, snø og julelys"],["nisse","star","Jul – nisse og polkagris 🎅","Polkagriskanter, nisse og godteri"],["gull","star","Jul – gull og stjerner ✨","Svart og gull med glitrende stjerner"],["fest","star","Jul – julekveld 🎅🛷","Nissen flyr over skjermen, snømenn, julekuler, måne og snø"],["rampe","star","Rampenissen 😜","Rampenissen har tatt over skjermen – med beskjed til Oliver"],["light","sun","Lyst",""],["auto","cloudsun","Følg systemet",""]].map(([k,i,l,s])=>`<button class="opt ${theme===k?"sel":""}" data-action="theme" data-t="${k}"><span class="oi">${ic(i)}</span><span><b>${l}</b>${s?`<small>${s}</small>`:""}</span>${theme===k?`<span class="end">${ic("check")}</span>`:""}</button>`).join("")+`<p style="color:var(--muted);font-size:.86rem;padding:12px 12px 0;margin:0">Valgene huskes på denne skjermen, så hvert nettbrett kan vise sitt eget rom.</p>`);
 }
 function openAlerts(){
   const iss=issues();
@@ -3547,7 +3586,67 @@ function julPynt(on,v){ const r=host.shadowRoot; if(!r) return; ["julsno","julgi
       </g></svg>`;
     dh+=`<div class="snomann v">${sm(true,"v")}</div><div class="snomann h">${sm(false,"h")}</div><div class="snoball"><i></i></div><div class="alvlag"></div>`;
   }
+
+  if(v==="jx"){
+    dh+=`<svg class="rp-dop" preserveAspectRatio="none" viewBox="0 0 1000 1000"><path class="p" d="M-10 40 Q120 190 260 60 Q390 210 520 50"/><path class="h" d="M-10 40 Q120 190 260 60 Q390 210 520 50"/><path class="p" d="M560 45 Q700 220 830 60 Q930 170 1010 70"/><path class="h" d="M560 45 Q700 220 830 60 Q930 170 1010 70"/><path class="p" d="M300 70 Q320 400 270 620 Q250 760 300 960"/><path class="h" d="M300 70 Q320 400 270 620 Q250 760 300 960"/></svg>`;
+    dh+=`<div class="rp-rull" style="left:2vw;top:9vh;transform:rotate(-20deg)"></div><div class="rp-rull" style="left:46vw;top:94vh;transform:rotate(12deg)"></div>`;
+    dh+=`<div class="rp-skrift" style="left:3vw;bottom:5vh">Rampenissen var her! 😜</div>`;
+    for(let i=0;i<10;i++) dh+=`<div class="rp-spor" style="left:${(28+i*5.6+(i%2)*1.6).toFixed(1)}vw;top:${(90-i*5.2+(i%2)*2.5).toFixed(1)}vh;transform:rotate(${62-i*3}deg)"></div>`;
+    dh+=`<div class="rp-boble" id="rpBoble"><b>God morgen, Oliver! 😜</b><br>I natt snek jeg meg inn i kjøkkenskjermen og pyntet med dopapir. Klokka ble visst litt skjev også… Fant du fotsporene mine?<small>Hilsen Rampenissen 🎅</small></div>`;
+    dh+=`<div class="rp-nisse" id="rpNisse" role="button" aria-label="Rampenissen">${rampeSvg()}</div>`;
+  }
   dk.innerHTML=dh; r.appendChild(sn); if(v!=="jr") r.appendChild(g); r.appendChild(dk); }
+
+function rampeSvg(){
+  const pj=`<pattern id="rpPj" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><rect width="26" height="26" fill="#FBFAF4"/>
+    <circle cx="4" cy="20" r="1" fill="#6FA8DC"/><circle cx="20" cy="4" r="1" fill="#6FA8DC"/><circle cx="22" cy="18" r="1" fill="#6FA8DC"/><circle cx="9" cy="3" r=".9" fill="#6FA8DC"/>
+    <circle cx="9" cy="10" r="2" fill="#E9CFA6" stroke="#B08B5A" stroke-width=".5"/><circle cx="15" cy="10" r="2" fill="#E9CFA6" stroke="#B08B5A" stroke-width=".5"/>
+    <circle cx="12" cy="13" r="4.2" fill="#F1DDBA" stroke="#B08B5A" stroke-width=".6"/><path d="M7.6 11 Q12 4.5 16.4 11 Z" fill="#E0323B"/>
+    <circle cx="10.6" cy="13" r=".6" fill="#222"/><circle cx="13.4" cy="13" r=".6" fill="#222"/><circle cx="12" cy="14.6" r=".8" fill="#222"/><path d="M10 17.6 l2 -1 l2 1 l-2 1 Z" fill="#E0323B"/></pattern>`;
+  return `<svg viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg"><defs>${pj}
+    <radialGradient id="rpHud" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#FBE0CB"/><stop offset="1" stop-color="#EDBFA0"/></radialGradient>
+    <linearGradient id="rpHatt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B3261E"/><stop offset="1" stop-color="#7E1612"/></linearGradient></defs>
+    <g class="rp-bein-v"><path d="M88 218 L84 292" stroke="url(#rpPj)" stroke-width="30" stroke-linecap="round"/><path d="M88 218 L84 292" stroke="rgba(0,0,0,.08)" stroke-width="30" stroke-linecap="round"/><ellipse cx="82" cy="302" rx="16" ry="9" fill="#FBFAF4" stroke="#DDD8C8"/></g>
+    <g class="rp-bein-h"><path d="M132 218 L136 292" stroke="url(#rpPj)" stroke-width="30" stroke-linecap="round"/><ellipse cx="138" cy="302" rx="16" ry="9" fill="#FBFAF4" stroke="#DDD8C8"/></g>
+    <path d="M66 156 Q110 146 154 156 L166 222 Q110 232 54 222 Z" fill="url(#rpPj)" stroke="#E2DCCB" stroke-width="1.5"/>
+    <path d="M110 154 L110 226" stroke="#E2DCCB" stroke-width="2"/>
+    <path d="M86 152 L110 172 L96 176 Z M134 152 L110 172 L124 176 Z" fill="url(#rpPj)" stroke="#E2DCCB" stroke-width="1.4"/>
+    <path d="M100 152 L110 166 L120 152 Z" fill="#FFFFFF"/>
+    <g class="rp-arm-v"><path d="M70 164 Q46 150 34 112" stroke="url(#rpPj)" stroke-width="24" fill="none" stroke-linecap="round"/><circle cx="33" cy="104" r="11" fill="url(#rpHud)"/><path d="M27 94 l-3 -7 M33 92 l0 -8 M39 94 l3 -7" stroke="#EDBFA0" stroke-width="4" stroke-linecap="round"/></g>
+    <g><path d="M150 164 Q178 180 186 212" stroke="url(#rpPj)" stroke-width="24" fill="none" stroke-linecap="round"/><g class="rp-tusj"><rect x="178" y="214" width="10" height="44" rx="3" fill="#D7182A" transform="rotate(-28 183 236)"/><rect x="178" y="214" width="10" height="10" rx="2" fill="#FFF" transform="rotate(-28 183 236)"/></g><circle cx="186" cy="216" r="11" fill="url(#rpHud)"/></g>
+    <path d="M70 124 L42 98 L60 132 Z" fill="url(#rpHud)" stroke="#E0A988" stroke-width="1.5"/><path d="M150 124 L178 98 L160 132 Z" fill="url(#rpHud)" stroke="#E0A988" stroke-width="1.5"/>
+    <ellipse cx="110" cy="122" rx="42" ry="40" fill="url(#rpHud)"/>
+    <path d="M70 108 Q74 84 110 82 Q146 84 150 108 Q140 100 134 110 Q128 98 120 108 Q112 96 104 108 Q96 98 90 110 Q82 100 70 108 Z" fill="#3B2416"/>
+    <g class="rp-oyne"><ellipse cx="94" cy="122" rx="9" ry="10" fill="#fff"/><ellipse cx="126" cy="122" rx="9" ry="10" fill="#fff"/><circle cx="96" cy="123" r="6.5" fill="#5A3418"/><circle cx="128" cy="123" r="6.5" fill="#5A3418"/><circle cx="96" cy="123" r="3.2" fill="#111"/><circle cx="128" cy="123" r="3.2" fill="#111"/><circle cx="98" cy="120" r="1.8" fill="#fff"/><circle cx="130" cy="120" r="1.8" fill="#fff"/></g>
+    <path d="M84 108 q9 -6 18 -1 M118 104 q10 -4 18 3" stroke="#3B2416" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="82" cy="140" r="8" fill="#F29B9B" opacity=".55"/><circle cx="138" cy="140" r="8" fill="#F29B9B" opacity=".55"/>
+    <ellipse cx="111" cy="134" rx="5" ry="4" fill="#E9A58A"/>
+    <path d="M94 146 Q112 162 130 142" stroke="#8C2A1E" stroke-width="3.2" fill="#B33A2A" stroke-linecap="round"/><path d="M100 150 Q112 158 124 148" fill="#fff" opacity=".9"/>
+    <path d="M64 96 Q70 50 104 40 Q140 32 160 18 Q176 8 190 16 Q172 30 160 58 Q150 84 156 96 Z" fill="url(#rpHatt)"/>
+    <g class="rp-tupp"><path d="M160 18 Q182 2 202 18 Q212 30 204 44 Q196 26 176 24 Z" fill="url(#rpHatt)"/></g>
+    <path d="M64 96 Q70 50 104 40" stroke="rgba(255,255,255,.12)" stroke-width="6" fill="none"/>
+    <rect x="56" y="88" width="108" height="22" rx="11" fill="#FFFFFF"/><path d="M60 96 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" stroke="#EEE" stroke-width="2" fill="none"/>
+  </svg>`;
+}
+let rpT=null, rpKlikk=0;
+function rampePlasser(){
+  const r=host.shadowRoot, n=r&&r.querySelector("#rpNisse"), bo=r&&r.querySelector("#rpBoble"); if(!n||!bo) return;
+  const kort=r.querySelector("#kShop")||[...r.querySelectorAll("#main .card")].sort((a,b)=>b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight)[0];
+  const W=innerWidth,H=innerHeight; let b=kort?kort.getBoundingClientRect():{left:W*.6,right:W*.95,top:H*.4,width:W*.35};
+  const w=Math.round(Math.min(b.width*.72,H*.6*220/320,330)), th=w*320/220;
+  const x=Math.round(Math.min(W-w-6,b.left+b.width*.6-w/2)); let y=Math.round(b.top-(218/320)*th+6); y=Math.max(6,y);
+  n.style.width=w+"px"; n.style.left=x+"px"; n.style.top=y+"px";
+  const bw=Math.min(360,W*.36), bh=bo.offsetHeight||150;
+  if(x-bw-24>8){ bo.classList.remove("ned"); bo.style.left=Math.round(x-bw-18)+"px"; bo.style.top=Math.round(Math.min(H-bh-10,Math.max(b.top-10,y+th*.2)))+"px"; }
+  else { bo.classList.add("ned"); bo.style.left=Math.round(Math.max(8,Math.min(W-bw-8,x+w/2-bw/2)))+"px"; bo.style.top=Math.round(Math.max(8,y-bh-26))+"px"; }
+  bo.style.width=bw+"px";
+}
+function rampeStart(on){ clearInterval(rpT); rpT=null; if(!on) return;
+  setTimeout(()=>{ rampePlasser(); const r=host.shadowRoot, n=r&&r.querySelector("#rpNisse"); if(n) n.onclick=e=>{ e.stopPropagation(); n.classList.remove("hopp"); void n.offsetWidth; n.classList.add("hopp"); rpKlikk++;
+    const bo=r.querySelector("#rpBoble"); const t=[["Hihi! 🤭 Du fant meg, Oliver!","Nå må jeg gjemme meg igjen før de voksne våkner…"],["Psst, Oliver! 🤫","Ikke si til noen hvor jeg er. Jeg har fortsatt dopapir igjen…"],["Oliver, Oliver! 😆","Visste du at rampenisser elsker pepperkaker? Spar en til meg!"]][(rpKlikk-1)%3];
+    if(bo) bo.innerHTML=`<b>${t[0]}</b><br>${t[1]}<small>Hilsen Rampenissen 🎅</small>`; setTimeout(rampePlasser,50); }; },300);
+  rpT=setInterval(rampePlasser,3000); }
+addEventListener("resize",()=>{ if(rpT) rampePlasser(); });
 
 let alvT=null, alvRO=null;
 const ALV_HATT=["#D7182A","#1F7A4D","#D7182A","#2D6FD6","#1F7A4D"], ALV_KL=["#1F7A4D","#D7182A","#2D7A3A","#C8102E","#2E8B57"];
@@ -3582,7 +3681,7 @@ function alvPlasser(){
 }
 function alvStart(on){ clearInterval(alvT); alvT=null; if(!on) return; setTimeout(alvPlasser,300); alvT=setInterval(alvPlasser,3000); }
 addEventListener("resize",()=>{ if(alvT) alvPlasser(); });
-function setTheme(t){ theme=t; const jv={jul:"jr",nisse:"jn",gull:"jg",fest:"jf"}[t], jul=!!jv; host.classList.toggle("jul",jul); ["jr","jn","jg","jf"].forEach(c=>host.classList.toggle(c,c===jv)); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",jul?"dark":t); try{ julPynt(jul,jv); }catch(e){} try{ alvStart(jv==="jf"); }catch(e){} try{ localStorage.setItem("panel-theme",t); }catch(e){} }
+function setTheme(t){ theme=t; const jv={jul:"jr",nisse:"jn",gull:"jg",fest:"jf",rampe:"jx"}[t], jul=!!jv; host.classList.toggle("jul",jul); ["jr","jn","jg","jf","jx"].forEach(c=>host.classList.toggle(c,c===jv)); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",jul?"dark":t); try{ julPynt(jul,jv); }catch(e){} try{ alvStart(jv==="jf"); }catch(e){} try{ rampeStart(jv==="jx"); }catch(e){} try{ localStorage.setItem("panel-theme",t); }catch(e){} }
 try{ setTheme(localStorage.getItem("panel-theme")||"dark"); }catch(e){ setTheme("dark"); }
 let clockT=null, skyStarted=false;
 function show(k){
