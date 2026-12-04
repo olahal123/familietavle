@@ -486,10 +486,13 @@ dialog::backdrop{background:rgba(6,10,24,.5);-webkit-backdrop-filter:blur(6px);b
 /* ── Rampenisse ── */
 :host(.jul.jx),:host(.jul.jx[data-theme="dark"]){--bg:#2A0B12;--bg-glow1:rgba(255,90,60,.30);--bg-glow2:rgba(40,140,80,.30);--panel:rgba(70,14,24,.55);--line:rgba(255,255,255,.18);--brass:#F5C451;--muted:#E6C2BC}
 :host(.jul.jx) .card{border:1.5px solid rgba(255,255,255,.22)!important}
-:host(.jul.jx) .kjv>*:nth-child(1){transform:rotate(-1.2deg)}
-:host(.jul.jx) .kjv>*:nth-child(3){transform:rotate(1deg)}
-:host(.jul.jx) .kmid>*:nth-child(1){transform:rotate(1.4deg)}
-:host(.jul.jx) .clock{display:inline-block;transform:rotate(-5deg);animation:rpklokke 6s ease-in-out infinite}
+/*rn*/:host(.jx) .juldek .rp-boble::after{display:none}
+.juldek .rn-haug{position:absolute;width:0;height:0}
+.juldek .rn-haug span{position:absolute;left:calc(var(--fx)*var(--bw,400px));top:calc(var(--dy)*1px*var(--s,1));font-size:calc(var(--z)*1px*var(--s,1));transform:translate(-50%,-50%) rotate(var(--r));filter:drop-shadow(0 4px 4px rgba(0,0,0,.45));line-height:1}
+.juldek .rn-godt{position:absolute;transform:rotate(var(--r));filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+.juldek .rn-liste{position:absolute;font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive;font-weight:800;color:#E8192C;font-size:clamp(20px,3.6vh,30px);line-height:1.35;background:rgba(255,255,255,.92);padding:10px 18px;border-radius:8px;transform:rotate(-4deg);box-shadow:0 10px 18px -6px rgba(0,0,0,.6)}
+.juldek .rp-nisse .rn-arm-h{transform-origin:0% 0%;animation:rnspis 2.6s ease-in-out infinite}
+@keyframes rnspis{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-14deg)}80%{transform:rotate(0)}90%{transform:rotate(-14deg)}}
 @keyframes rpklokke{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(3deg)}}
 .juldek .rp-dop{position:absolute;inset:0;width:100%;height:100%}
 .juldek .rp-dop path.p{fill:none;stroke:#FBFBF6;stroke-width:18;stroke-linecap:butt;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
@@ -3283,7 +3286,7 @@ function openPicker(){
   html+=`<button class="opt ${dash==="kjokken"?"sel":""}" data-action="dash" data-k="kjokken"><span class="oi">${ic("pot")}</span><span><b>Kjøkken</b><small>Veggpanel: dagen, middag, handleforslag, lys, kvern og gulvvask</small></span>${dash==="kjokken"?`<span class="end">${ic("check")}</span>`:""}</button>`;
   html+=`<button class="opt ${dash==="tavle"?"sel":""}" data-action="dash" data-k="tavle"><span class="oi">${ic("star")}</span><span><b>Familietavle</b><small>TV: dagen, Olivers ukeplan, kalender og vær</small></span>${dash==="tavle"?`<span class="end">${ic("check")}</span>`:""}</button>`;
   for(const f of ORDER) if(byFloor[f]){ html+=`<div class="grp">${label[f]}</div>`+byFloor[f].map(r=>{ const on=r.devs.filter(d=>isLight(d)&&d.state.onoff).length; return `<button class="opt ${dash===r.slug?"sel":""}" data-action="dash" data-k="${r.slug}"><span class="oi">${ic(roomIcon(r.name))}</span><span><b>${esc(r.name)}</b><small>${r.devs.length} enheter${on?`, ${on} lys på`:""}</small></span>${dash===r.slug?`<span class="end">${ic("check")}</span>`:""}</button>`; }).join(""); }
-  sheet("Velg dashbord", html+wxPreviewHtml()+`<div class="grp">Utseende</div>`+[["dark","moon","Mørkt","Best på veggen, blender ikke om kvelden"],["jul","star","Jul – julerød 🎄","Gran og julekuler, juletre, snø og julelys"],["nisse","star","Jul – nisse og polkagris 🎅","Polkagriskanter, nisse og godteri"],["gull","star","Jul – gull og stjerner ✨","Svart og gull med glitrende stjerner"],["fest","star","Jul – julekveld 🎅🛷","Nissen flyr over skjermen, snømenn, julekuler, måne og snø"],["rampe","star","Rampenissen 😜","Rampenissen har tatt over skjermen – med beskjed til Oliver"],["light","sun","Lyst",""],["auto","cloudsun","Følg systemet",""]].map(([k,i,l,s])=>`<button class="opt ${theme===k?"sel":""}" data-action="theme" data-t="${k}"><span class="oi">${ic(i)}</span><span><b>${l}</b>${s?`<small>${s}</small>`:""}</span>${theme===k?`<span class="end">${ic("check")}</span>`:""}</button>`).join("")+`<p style="color:var(--muted);font-size:.86rem;padding:12px 12px 0;margin:0">Valgene huskes på denne skjermen, så hvert nettbrett kan vise sitt eget rom.</p>`);
+  sheet("Velg dashbord", html+wxPreviewHtml()+`<div class="grp">Utseende</div>`+[["dark","moon","Mørkt","Best på veggen, blender ikke om kvelden"],["jul","star","Jul – julerød 🎄","Gran og julekuler, juletre, snø og julelys"],["nisse","star","Jul – nisse og polkagris 🎅","Polkagriskanter, nisse og godteri"],["gull","star","Jul – gull og stjerner ✨","Svart og gull med glitrende stjerner"],["fest","star","Jul – julekveld 🎅🛷","Nissen flyr over skjermen, snømenn, julekuler, måne og snø"],["rampe","star","Rampenissen 😜","Godteri-tyven – med beskjed til Oliver"],["light","sun","Lyst",""],["auto","cloudsun","Følg systemet",""]].map(([k,i,l,s])=>`<button class="opt ${theme===k?"sel":""}" data-action="theme" data-t="${k}"><span class="oi">${ic(i)}</span><span><b>${l}</b>${s?`<small>${s}</small>`:""}</span>${theme===k?`<span class="end">${ic("check")}</span>`:""}</button>`).join("")+`<p style="color:var(--muted);font-size:.86rem;padding:12px 12px 0;margin:0">Valgene huskes på denne skjermen, så hvert nettbrett kan vise sitt eget rom.</p>`);
 }
 function openAlerts(){
   const iss=issues();
@@ -3588,63 +3591,61 @@ function julPynt(on,v){ const r=host.shadowRoot; if(!r) return; ["julsno","julgi
   }
 
   if(v==="jx"){
-    dh+=`<svg class="rp-dop" preserveAspectRatio="none" viewBox="0 0 1000 1000"><path class="p" d="M-10 40 Q120 190 260 60 Q390 210 520 50"/><path class="h" d="M-10 40 Q120 190 260 60 Q390 210 520 50"/><path class="p" d="M560 45 Q700 220 830 60 Q930 170 1010 70"/><path class="h" d="M560 45 Q700 220 830 60 Q930 170 1010 70"/><path class="p" d="M300 70 Q320 400 270 620 Q250 760 300 960"/><path class="h" d="M300 70 Q320 400 270 620 Q250 760 300 960"/></svg>`;
-    dh+=`<div class="rp-rull" style="left:2vw;top:9vh;transform:rotate(-20deg)"></div><div class="rp-rull" style="left:46vw;top:94vh;transform:rotate(12deg)"></div>`;
-    dh+=`<div class="rp-skrift" style="left:3vw;bottom:5vh">Rampenissen var her! 😜</div>`;
-    for(let i=0;i<10;i++) dh+=`<div class="rp-spor" style="left:${(28+i*5.6+(i%2)*1.6).toFixed(1)}vw;top:${(90-i*5.2+(i%2)*2.5).toFixed(1)}vh;transform:rotate(${62-i*3}deg)"></div>`;
-    dh+=`<div class="rp-boble" id="rpBoble"><b>God morgen, Oliver! 😜</b><br>I natt snek jeg meg inn i kjøkkenskjermen og pyntet med dopapir. Klokka ble visst litt skjev også… Fant du fotsporene mine?<small>Hilsen Rampenissen 🎅</small></div>`;
+    const gd=[["🍬",-.36,40,-20,44],["🍭",-.26,95,15,52],["🍫",-.16,22,-8,48],["🍬",-.04,70,40,42],["🍪",.08,30,0,50],["🍬",.2,95,-35,44],["🍭",.3,20,20,48],["🍫",-.31,-25,10,46],["🍬",-.2,-60,-15,44],["🍪",-.08,-20,8,48],["🍬",.04,-55,30,44],["🍭",.17,-30,-10,48],["🍫",.27,-70,25,42],["🍬",-.38,-90,-30,40],["🍪",-.25,-120,12,44],["🍬",-.1,-110,-5,42],["🍫",.06,-130,14,44],["🍬",.22,-115,-25,40],["🍬",.33,-95,5,42],["🍫",.12,60,-18,40]];
+    dh+=`<div class="rn-haug" id="rnHaug">${gd.map(([e,fx,dy,r,z])=>`<span style="--fx:${fx};--dy:${dy};--r:${r}deg;--z:${z}">${e}</span>`).join("")}</div>`;
+    dh+=[["🍬",3,96,20,34],["🍭",24,32,-15,34],["🍬",44,14,-10,30],["🍫",55,72,15,36],["🍬",30,62,25,30]].map(([e,x,y,r,z])=>`<div class="rn-godt" style="left:${x}vw;top:${y}vh;--r:${r}deg;font-size:${z}px">${e}</div>`).join("");
+    dh+=`<div class="rn-liste" id="rnListe"><u>HANDLELISTE:</u><br>✔ Sjokolade ×100<br>✔ Mer godteri<br>✔ Pepperkaker</div>`;
+    dh+=`<div class="rp-boble" id="rpBoble"><b>Oliver… 🍫</b><br>Jeg har kanskje spist <i>litt</i> godteri i natt. Bare 47 biter. Ikke si det til mamma og pappa!<small>Hilsen Rampenissen 🎅</small></div>`;
     dh+=`<div class="rp-nisse" id="rpNisse" role="button" aria-label="Rampenissen">${rampeSvg()}</div>`;
   }
   dk.innerHTML=dh; r.appendChild(sn); if(v!=="jr") r.appendChild(g); r.appendChild(dk); }
 
-function rampeSvg(){
-  const pj=`<pattern id="rpPj" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><rect width="26" height="26" fill="#FBFAF4"/>
-    <circle cx="4" cy="20" r="1" fill="#6FA8DC"/><circle cx="20" cy="4" r="1" fill="#6FA8DC"/><circle cx="22" cy="18" r="1" fill="#6FA8DC"/><circle cx="9" cy="3" r=".9" fill="#6FA8DC"/>
-    <circle cx="9" cy="10" r="2" fill="#E9CFA6" stroke="#B08B5A" stroke-width=".5"/><circle cx="15" cy="10" r="2" fill="#E9CFA6" stroke="#B08B5A" stroke-width=".5"/>
-    <circle cx="12" cy="13" r="4.2" fill="#F1DDBA" stroke="#B08B5A" stroke-width=".6"/><path d="M7.6 11 Q12 4.5 16.4 11 Z" fill="#E0323B"/>
-    <circle cx="10.6" cy="13" r=".6" fill="#222"/><circle cx="13.4" cy="13" r=".6" fill="#222"/><circle cx="12" cy="14.6" r=".8" fill="#222"/><path d="M10 17.6 l2 -1 l2 1 l-2 1 Z" fill="#E0323B"/></pattern>`;
-  return `<svg viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg"><defs>${pj}
-    <radialGradient id="rpHud" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#FBE0CB"/><stop offset="1" stop-color="#EDBFA0"/></radialGradient>
-    <linearGradient id="rpHatt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B3261E"/><stop offset="1" stop-color="#7E1612"/></linearGradient></defs>
-    <g class="rp-bein-v"><path d="M88 218 L84 292" stroke="url(#rpPj)" stroke-width="30" stroke-linecap="round"/><path d="M88 218 L84 292" stroke="rgba(0,0,0,.08)" stroke-width="30" stroke-linecap="round"/><ellipse cx="82" cy="302" rx="16" ry="9" fill="#FBFAF4" stroke="#DDD8C8"/></g>
-    <g class="rp-bein-h"><path d="M132 218 L136 292" stroke="url(#rpPj)" stroke-width="30" stroke-linecap="round"/><ellipse cx="138" cy="302" rx="16" ry="9" fill="#FBFAF4" stroke="#DDD8C8"/></g>
-    <path d="M66 156 Q110 146 154 156 L166 222 Q110 232 54 222 Z" fill="url(#rpPj)" stroke="#E2DCCB" stroke-width="1.5"/>
-    <path d="M110 154 L110 226" stroke="#E2DCCB" stroke-width="2"/>
-    <path d="M86 152 L110 172 L96 176 Z M134 152 L110 172 L124 176 Z" fill="url(#rpPj)" stroke="#E2DCCB" stroke-width="1.4"/>
-    <path d="M100 152 L110 166 L120 152 Z" fill="#FFFFFF"/>
-    <g class="rp-arm-v"><path d="M70 164 Q46 150 34 112" stroke="url(#rpPj)" stroke-width="24" fill="none" stroke-linecap="round"/><circle cx="33" cy="104" r="11" fill="url(#rpHud)"/><path d="M27 94 l-3 -7 M33 92 l0 -8 M39 94 l3 -7" stroke="#EDBFA0" stroke-width="4" stroke-linecap="round"/></g>
-    <g><path d="M150 164 Q178 180 186 212" stroke="url(#rpPj)" stroke-width="24" fill="none" stroke-linecap="round"/><g class="rp-tusj"><rect x="178" y="214" width="10" height="44" rx="3" fill="#D7182A" transform="rotate(-28 183 236)"/><rect x="178" y="214" width="10" height="10" rx="2" fill="#FFF" transform="rotate(-28 183 236)"/></g><circle cx="186" cy="216" r="11" fill="url(#rpHud)"/></g>
-    <path d="M70 124 L42 98 L60 132 Z" fill="url(#rpHud)" stroke="#E0A988" stroke-width="1.5"/><path d="M150 124 L178 98 L160 132 Z" fill="url(#rpHud)" stroke="#E0A988" stroke-width="1.5"/>
-    <ellipse cx="110" cy="122" rx="42" ry="40" fill="url(#rpHud)"/>
-    <path d="M70 108 Q74 84 110 82 Q146 84 150 108 Q140 100 134 110 Q128 98 120 108 Q112 96 104 108 Q96 98 90 110 Q82 100 70 108 Z" fill="#3B2416"/>
-    <g class="rp-oyne"><ellipse cx="94" cy="122" rx="9" ry="10" fill="#fff"/><ellipse cx="126" cy="122" rx="9" ry="10" fill="#fff"/><circle cx="96" cy="123" r="6.5" fill="#5A3418"/><circle cx="128" cy="123" r="6.5" fill="#5A3418"/><circle cx="96" cy="123" r="3.2" fill="#111"/><circle cx="128" cy="123" r="3.2" fill="#111"/><circle cx="98" cy="120" r="1.8" fill="#fff"/><circle cx="130" cy="120" r="1.8" fill="#fff"/></g>
-    <path d="M84 108 q9 -6 18 -1 M118 104 q10 -4 18 3" stroke="#3B2416" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <circle cx="82" cy="140" r="8" fill="#F29B9B" opacity=".55"/><circle cx="138" cy="140" r="8" fill="#F29B9B" opacity=".55"/>
-    <ellipse cx="111" cy="134" rx="5" ry="4" fill="#E9A58A"/>
-    <path d="M94 146 Q112 162 130 142" stroke="#8C2A1E" stroke-width="3.2" fill="#B33A2A" stroke-linecap="round"/><path d="M100 150 Q112 158 124 148" fill="#fff" opacity=".9"/>
-    <path d="M64 96 Q70 50 104 40 Q140 32 160 18 Q176 8 190 16 Q172 30 160 58 Q150 84 156 96 Z" fill="url(#rpHatt)"/>
-    <g class="rp-tupp"><path d="M160 18 Q182 2 202 18 Q212 30 204 44 Q196 26 176 24 Z" fill="url(#rpHatt)"/></g>
-    <path d="M64 96 Q70 50 104 40" stroke="rgba(255,255,255,.12)" stroke-width="6" fill="none"/>
-    <rect x="56" y="88" width="108" height="22" rx="11" fill="#FFFFFF"/><path d="M60 96 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" stroke="#EEE" stroke-width="2" fill="none"/>
-  </svg>`;
-}
+const RN=(()=>{
+  const pj=id=>`<pattern id="${id}" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(-6)"><rect width="30" height="30" fill="#FBFAF4"/><circle cx="4" cy="24" r="1.1" fill="#7FB0E0"/><circle cx="24" cy="5" r="1.1" fill="#7FB0E0"/><circle cx="26" cy="22" r="1" fill="#7FB0E0"/><circle cx="10" cy="3" r="1" fill="#7FB0E0"/><circle cx="17" cy="27" r="1" fill="#7FB0E0"/><circle cx="10.5" cy="11.5" r="2.3" fill="#E9CFA6" stroke="#A98454" stroke-width=".6"/><circle cx="17.5" cy="11.5" r="2.3" fill="#E9CFA6" stroke="#A98454" stroke-width=".6"/><ellipse cx="14" cy="15" rx="5" ry="4.6" fill="#F3E2C2" stroke="#A98454" stroke-width=".7"/><path d="M8.8 13 Q14 5.5 19.2 13 Z" fill="#E0323B"/><circle cx="12.3" cy="15" r=".7" fill="#222"/><circle cx="15.7" cy="15" r=".7" fill="#222"/><circle cx="14" cy="16.9" r=".9" fill="#222"/><path d="M11.6 20.4 l2.4 -1.2 l2.4 1.2 l-2.4 1.2 Z" fill="#E0323B"/></pattern>`;
+  const rad=d=>d*Math.PI/180;
+  const limb=(x,y,l1,a1,l2,a2,w,f,cls)=>{ const x1=x+Math.sin(rad(a1))*l1,y1=y+Math.cos(rad(a1))*l1,x2=x1+Math.sin(rad(a2))*l2,y2=y1+Math.cos(rad(a2))*l2; return {x2,y2,a2,svg:`<path d="M${x} ${y} L${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${f}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}; };
+  const hand=(x,y,a)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${-a})"><ellipse cx="0" cy="6" rx="8.5" ry="10.5" fill="#F6D7C0" stroke="#D9A88A" stroke-width="1.2"/><ellipse cx="-7" cy="3" rx="3.5" ry="5.5" fill="#F6D7C0" stroke="#D9A88A" stroke-width="1.1" transform="rotate(25 -7 3)"/></g>`;
+  const foot=(x,y,a)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${-a})"><ellipse cx="3" cy="6" rx="13" ry="8" fill="#FBFAF4" stroke="#D8D2C0" stroke-width="1.4"/></g>`;
+  const head=()=>`<g><path d="M-27 2 L-52 -16 L-30 18 Z" fill="#F6D7C0" stroke="#D9A88A" stroke-width="1.5"/><path d="M-30 4 L-45 -8 L-31 12 Z" fill="#EDB59A"/><path d="M27 2 L52 -16 L30 18 Z" fill="#F6D7C0" stroke="#D9A88A" stroke-width="1.5"/><path d="M30 4 L45 -8 L31 12 Z" fill="#EDB59A"/>
+    <ellipse cx="0" cy="4" rx="29" ry="31" fill="#F8DCC6"/>
+    <path d="M-29 -2 Q-30 -28 0 -30 Q30 -28 29 -2 Q24 -12 18 -6 Q14 -16 8 -8 Q2 -18 -4 -8 Q-10 -18 -14 -6 Q-20 -14 -29 -2 Z" fill="#3A2214"/><path d="M-29 -2 Q-34 10 -28 18 Q-27 6 -25 0 Z M29 -2 Q34 10 28 18 Q27 6 25 0 Z" fill="#3A2214"/>
+    <g class="rp-oyne"><ellipse cx="-11" cy="3" rx="7.5" ry="8.5" fill="#fff"/><ellipse cx="11" cy="3" rx="7.5" ry="8.5" fill="#fff"/><circle cx="-10" cy="4" r="5.6" fill="#4A2A14"/><circle cx="12" cy="4" r="5.6" fill="#4A2A14"/><circle cx="-10" cy="4" r="2.8" fill="#111"/><circle cx="12" cy="4" r="2.8" fill="#111"/><circle cx="-8.5" cy="1.5" r="1.7" fill="#fff"/><circle cx="13.5" cy="1.5" r="1.7" fill="#fff"/></g>
+    <path d="M-18 -4 q7 -5 14 -1 M4 -7 q8 -3 15 3" stroke="#3A2214" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="-17" cy="15" r="6" fill="#F08F8F" opacity=".55"/><circle cx="17" cy="15" r="6" fill="#F08F8F" opacity=".55"/><ellipse cx="1" cy="12" rx="4" ry="3.2" fill="#ECB295"/>
+    <path d="M-13 18 Q0 36 13 18 Z" fill="#9C2B22"/><path d="M-9 20 Q0 26 9 20" fill="#fff"/>
+    <path d="M-16 26 q4 4 8 1 M10 27 q4 2 7 -2" stroke="#5B3A1E" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M-32 -18 Q-28 -64 4 -80 Q34 -98 52 -132 Q62 -150 74 -140 Q66 -126 62 -104 Q56 -66 34 -18 Z" fill="#9E241D"/><path d="M-20 -30 Q-12 -62 10 -76" stroke="rgba(255,255,255,.10)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <g class="rp-tupp"><path d="M52 -132 Q62 -150 74 -140 Q66 -126 62 -104" fill="#86190F"/></g>
+    <rect x="-36" y="-28" width="74" height="20" rx="10" fill="#FFFFFF"/><path d="M-32 -20 q6 -4 12 0 t12 0 t12 0 t12 0 t12 0" stroke="#ECECEC" stroke-width="2" fill="none"/></g>`;
+  function svg(){
+    const P="url(#rnPj)";
+    const aL=limb(-30,-112,62,-40,58,-120,22,P), aR=limb(30,-112,62,40,58,130,22,P);
+    const lL=limb(-15,6,74,-8,72,0,26,P), lR=limb(15,6,74,10,72,-4,26,P);
+    const torso=`<path d="M-34 -118 Q0 -126 34 -118 Q40 -60 46 10 Q0 18 -46 10 Q-40 -60 -34 -118 Z" fill="${P}" stroke="#DCD5C2" stroke-width="1.6"/><path d="M0 -118 V12" stroke="#DCD5C2" stroke-width="2"/><circle cx="0" cy="-90" r="2" fill="#E8E2D0"/><circle cx="0" cy="-60" r="2" fill="#E8E2D0"/><circle cx="0" cy="-30" r="2" fill="#E8E2D0"/><path d="M-22 -124 L0 -100 L-12 -94 Z M22 -124 L0 -100 L12 -94 Z" fill="${P}" stroke="#DCD5C2" stroke-width="1.4"/><path d="M-10 -124 L0 -106 L10 -124 Z" fill="#FFFFFF"/><ellipse cx="-14" cy="-40" rx="7" ry="5" fill="#6B3F1C" opacity=".55"/>`;
+    const legs=`<g class="rp-bein-v">${lL.svg}${foot(lL.x2,lL.y2,lL.a2)}</g><g class="rp-bein-h">${lR.svg}${foot(lR.x2,lR.y2,lR.a2)}</g><path d="M-42 8 Q0 16 42 8 L40 22 Q0 28 -40 22 Z" fill="${P}" stroke="#DCD5C2" stroke-width="1.2"/>`;
+    const arms=`<g class="rn-arm-v">${aL.svg}${hand(aL.x2,aL.y2,aL.a2)}<text x="${(aL.x2-30).toFixed(0)}" y="${(aL.y2+4).toFixed(0)}" font-size="34">🍭</text></g><g class="rn-arm-h">${aR.svg}${hand(aR.x2,aR.y2,aR.a2)}<text x="${(aR.x2-8).toFixed(0)}" y="${(aR.y2+10).toFixed(0)}" font-size="36">🍫</text></g>`;
+    return `<svg viewBox="-120 -310 240 480" xmlns="http://www.w3.org/2000/svg"><defs>${pj("rnPj")}</defs>${legs}${torso}<g transform="translate(0 -158) rotate(-6)">${head()}</g>${arms}</svg>`;
+  }
+  return {svg};
+})();
+function rampeSvg(){ return RN.svg(); }
 let rpT=null, rpKlikk=0;
 function rampePlasser(){
   const r=host.shadowRoot, n=r&&r.querySelector("#rpNisse"), bo=r&&r.querySelector("#rpBoble"); if(!n||!bo) return;
-  const kort=r.querySelector("#kShop")||[...r.querySelectorAll("#main .card")].sort((a,b)=>b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight)[0];
-  const W=innerWidth,H=innerHeight; let b=kort?kort.getBoundingClientRect():{left:W*.6,right:W*.95,top:H*.4,width:W*.35};
-  const w=Math.round(Math.min(b.width*.72,H*.6*220/320,330)), th=w*320/220;
-  const x=Math.round(Math.min(W-w-6,b.left+b.width*.6-w/2)); let y=Math.round(b.top-(218/320)*th+6); y=Math.max(6,y);
-  n.style.width=w+"px"; n.style.left=x+"px"; n.style.top=y+"px";
-  const bw=Math.min(360,W*.36), bh=bo.offsetHeight||150;
-  if(x-bw-24>8){ bo.classList.remove("ned"); bo.style.left=Math.round(x-bw-18)+"px"; bo.style.top=Math.round(Math.min(H-bh-10,Math.max(b.top-10,y+th*.2)))+"px"; }
-  else { bo.classList.add("ned"); bo.style.left=Math.round(Math.max(8,Math.min(W-bw-8,x+w/2-bw/2)))+"px"; bo.style.top=Math.round(Math.max(8,y-bh-26))+"px"; }
-  bo.style.width=bw+"px";
+  const W=innerWidth,H=innerHeight, kort=r.querySelector("#kShop")||[...r.querySelectorAll("#main .card")].sort((a,b)=>b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight)[0];
+  const b=kort?kort.getBoundingClientRect():{left:W*.62,right:W*.97,top:H*.32,bottom:H*.98,width:W*.35,height:H*.66};
+  const s=Math.max(.6,Math.min(1.15,b.height/540,b.width/380)), w=240*s, h=480*s;
+  const hx=b.left+b.width*.55, hy=b.bottom-230*s;
+  n.style.width=w+"px"; n.style.left=Math.round(hx-w/2)+"px"; n.style.top=Math.round(hy-310*s)+"px";
+  const hg=r.querySelector("#rnHaug"); if(hg){ hg.style.left=Math.round(hx)+"px"; hg.style.top=Math.round(b.bottom-40*s)+"px"; hg.style.setProperty("--s",s); hg.style.setProperty("--bw",b.width+"px"); }
+  const bw=Math.round(Math.min(420,W*.4)); bo.style.width=bw+"px"; bo.style.left=Math.round(Math.max(10,W*.07))+"px"; bo.style.top=Math.round(Math.max(8,H*.05))+"px";
+  const li=r.querySelector("#rnListe"), lk=r.querySelector("#kLight")||r.querySelector("#kPlan");
+  if(li&&lk){ const q=lk.getBoundingClientRect(); li.style.left=Math.round(Math.max(6,Math.min(W-li.offsetWidth-6,q.left+q.width/2-li.offsetWidth/2)))+"px"; li.style.top=Math.round(Math.max(6,q.top+q.height/2-li.offsetHeight/2))+"px"; }
 }
 function rampeStart(on){ clearInterval(rpT); rpT=null; if(!on) return;
   setTimeout(()=>{ rampePlasser(); const r=host.shadowRoot, n=r&&r.querySelector("#rpNisse"); if(n) n.onclick=e=>{ e.stopPropagation(); n.classList.remove("hopp"); void n.offsetWidth; n.classList.add("hopp"); rpKlikk++;
-    const bo=r.querySelector("#rpBoble"); const t=[["Hihi! 🤭 Du fant meg, Oliver!","Nå må jeg gjemme meg igjen før de voksne våkner…"],["Psst, Oliver! 🤫","Ikke si til noen hvor jeg er. Jeg har fortsatt dopapir igjen…"],["Oliver, Oliver! 😆","Visste du at rampenisser elsker pepperkaker? Spar en til meg!"]][(rpKlikk-1)%3];
-    if(bo) bo.innerHTML=`<b>${t[0]}</b><br>${t[1]}<small>Hilsen Rampenissen 🎅</small>`; setTimeout(rampePlasser,50); }; },300);
+    const bo=r.querySelector("#rpBoble"); const t=[["Hihi! 🤭 Du fant meg, Oliver!","Vil du ha en sjokoladebit? Jeg har… eh… spist alle sammen."],["Psst, Oliver! 🤫","Hvis noen spør hvor godteriet ble av, så var det IKKE meg."],["Oliver! 😋","Rampenisser kan spise 100 pepperkaker på én natt. Det er helt sant!"]][(rpKlikk-1)%3];
+    if(bo) bo.innerHTML=`<b>${t[0]}</b><br>${t[1]}<small>Hilsen Rampenissen 🎅</small>`; }; },300);
   rpT=setInterval(rampePlasser,3000); }
 addEventListener("resize",()=>{ if(rpT) rampePlasser(); });
 
