@@ -510,13 +510,52 @@ dialog::backdrop{background:rgba(6,10,24,.5);-webkit-backdrop-filter:blur(6px);b
   50.01%,100%{transform:translate(-50vw,16vh);opacity:0}}
 @keyframes julbob{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
 .juldek .slede .gn{animation:julblink .9s ease-in-out infinite}
-.juldek .snomann{position:absolute;bottom:0;width:clamp(70px,12vh,120px);filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
-.juldek .snomann.v{left:.6vw}.juldek .snomann.h{right:.6vw;width:clamp(56px,9vh,95px)}
-.juldek .snomann svg{width:100%;height:auto;display:block}
-.juldek .snomann.v svg{animation:julvink 5s ease-in-out infinite;transform-origin:50% 100%}
-@keyframes julvink{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-4deg)}90%{transform:rotate(4deg)}95%{transform:rotate(-2deg)}}
+.juldek .snomann{position:absolute;bottom:-3vh;width:clamp(115px,20vh,190px);filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.juldek .snomann.v{left:-2.5vw}.juldek .snomann.h{right:-2.5vw;width:clamp(100px,17vh,165px)}
+.juldek .snomann svg{width:100%;height:auto;display:block;overflow:visible}
+.juldek .snomann svg *{transform-box:fill-box}
+.juldek .snomann .sm-kropp{transform-origin:50% 100%;animation:smhopp 6s ease-in-out infinite}
+.juldek .snomann.h .sm-kropp{animation:smtreff 14s ease-in-out infinite}
+.juldek .snomann .sm-arm-h{transform-origin:0% 100%;animation:smvink 2.2s ease-in-out infinite}
+.juldek .snomann.v .sm-arm-h{animation:smkast 14s ease-in-out infinite}
+.juldek .snomann.v .sm-ball{animation:smball 14s linear infinite}
+.juldek .snomann .sm-arm-v{transform-origin:100% 100%;animation:smvink2 3.4s ease-in-out infinite}
+.juldek .snomann .sm-hode{transform-origin:50% 100%;animation:smhode 5s ease-in-out infinite}
+.juldek .snomann .sm-oyne{transform-origin:50% 50%;animation:smblunk 4.2s infinite}
+.juldek .snomann.h .sm-oyne{animation-delay:1.7s}
+.juldek .snomann .sm-hatt{transform-origin:20% 100%;animation:smhatt 9s ease-in-out infinite}
+@keyframes smhopp{0%,62%,100%{transform:translateY(0) scale(1,1)}66%{transform:translateY(0) scale(1.06,.92)}72%{transform:translateY(-16%) scale(.96,1.05)}78%{transform:translateY(0) scale(1.05,.94)}82%{transform:translateY(-6%)}86%{transform:translateY(0)}}
+@keyframes smtreff{0%,17%,26%,100%{transform:rotate(0)}18%{transform:rotate(-9deg) translateX(-3%)}20%{transform:rotate(6deg)}22%{transform:rotate(-3deg)}24%{transform:rotate(1deg)}}
+@keyframes smvink{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}
+@keyframes smvink2{0%,100%{transform:rotate(0)}50%{transform:rotate(10deg)}}
+@keyframes smkast{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(30deg)}96%{transform:rotate(-40deg)}98%{transform:rotate(-10deg)}}
+@keyframes smball{0%,95.9%{opacity:1}96%,99.9%{opacity:0}100%{opacity:1}}
+@keyframes smhode{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}60%{transform:rotate(4deg)}}
+@keyframes smblunk{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes smhatt{0%,70%,100%{transform:translateY(0) rotate(0)}76%{transform:translateY(-22%) rotate(-12deg)}84%{transform:translateY(-22%) rotate(-12deg)}90%{transform:translateY(0) rotate(0)}}
+.juldek .snoball{position:absolute;left:clamp(90px,15vh,160px);bottom:clamp(90px,15vh,150px);width:calc(100vw - clamp(190px,33vh,330px));height:0;animation:sbx 14s linear infinite;opacity:0}
+.juldek .snoball i{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#DDE7F7);box-shadow:0 2px 4px rgba(0,0,0,.35);animation:sby 14s linear infinite}
+@keyframes sbx{0%,95.9%{opacity:0;transform:translateX(0)}96%{opacity:1;transform:translateX(0)}99.6%{opacity:1;transform:translateX(100%)}100%{opacity:0;transform:translateX(100%)}}
+@keyframes sby{0%,96%{transform:translate(0,0)}97.8%{transform:translate(0,-26vh)}99.6%{transform:translate(0,0)}100%{transform:translate(0,0)}}
+.juldek .snoball{animation-delay:0s}.juldek .snomann.h .sm-kropp{animation-delay:-1.95s}
+/* Julealver på infoboksene */
+.juldek .alvlag{position:absolute;inset:0}
+.juldek .alv{position:absolute;width:var(--aw,54px);transition:left .6s ease,top .6s ease,opacity .5s}
+.juldek .alv svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
+.juldek .alv svg *{transform-box:fill-box}
+.juldek .alv .al-bein-v{transform-origin:50% 0;animation:alsving 1.3s ease-in-out infinite alternate}
+.juldek .alv .al-bein-h{transform-origin:50% 0;animation:alsving 1.3s ease-in-out -.65s infinite alternate}
+.juldek .alv .al-oyne{transform-origin:50% 50%;animation:smblunk 3.6s infinite}
+.juldek .alv .al-arm{transform-origin:50% 0;animation:alvink 1.8s ease-in-out infinite}
+.juldek .alv .al-bjelle{transform-origin:50% 0;animation:alsving 0.7s ease-in-out infinite alternate}
+.juldek .alv.henger svg{transform-origin:50% 0;animation:alpendel 3s ease-in-out infinite alternate}
+.juldek .alv.titter svg{animation:altitt 7s ease-in-out infinite}
+@keyframes alsving{from{transform:rotate(-16deg)}to{transform:rotate(18deg)}}
+@keyframes alvink{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-50deg)}80%{transform:rotate(-20deg)}90%{transform:rotate(-50deg)}}
+@keyframes alpendel{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes altitt{0%,100%{transform:translateY(55%)}12%,55%{transform:translateY(0)}62%{transform:translateY(0) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}80%{transform:translateY(55%)}}
 :host(.jf) .julsno i{background:#fff;box-shadow:0 0 4px rgba(255,255,255,.8)}
-@media (prefers-reduced-motion:reduce){.juldek .slede{animation:none;opacity:1;transform:translate(55vw,10vh)}.juldek .heng,.juldek .tw,.juldek .slede svg,.juldek .snomann svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.juldek .slede{animation:none;opacity:1;transform:translate(55vw,10vh)}.juldek .heng,.juldek .tw,.juldek .slede svg,.juldek .snomann *,.juldek .snoball,.juldek .snoball i,.juldek .alv *{animation:none!important}.juldek .snoball{display:none}}
 
 @media (prefers-color-scheme: dark){
   :host(:not([data-theme="light"])){
@@ -3486,11 +3525,64 @@ function julPynt(on,v){ const r=host.shadowRoot; if(!r) return; ["julsno","julgi
       <path d="M321 22 q4 -16 22 -10 q4 4 0 8 Z" fill="#D7182A"/><path d="M321 22 q11 -4 22 -2" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="345" cy="12" r="4" fill="#fff"/>
     </svg>`;
     dh+=`<div class="slede">${svg}</div>`;
-    const sm=(hat)=>`<svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="146" rx="46" ry="6" fill="rgba(255,255,255,.7)"/><circle cx="50" cy="112" r="34" fill="#F7FAFF"/><circle cx="50" cy="66" r="25" fill="#FFFFFF"/><circle cx="50" cy="32" r="19" fill="#FFFFFF"/><g fill="none" stroke="#5B3A1E" stroke-width="3" stroke-linecap="round"><path d="M26 64 L4 50 M8 52 l-6 -8 M74 64 L96 46 M92 48 l3 -9"/></g><circle cx="50" cy="62" r="3" fill="#222"/><circle cx="50" cy="74" r="3" fill="#222"/><circle cx="50" cy="104" r="3" fill="#222"/><circle cx="43" cy="28" r="2.6" fill="#222"/><circle cx="57" cy="28" r="2.6" fill="#222"/><path d="M50 33 l14 4 l-14 2 Z" fill="#F07A1A"/><path d="M42 40 q8 5 16 0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M30 47 q20 10 40 0 l2 7 q-22 10 -44 0 Z" fill="#D7182A"/><path d="M60 52 l6 22 l-9 0 l-3 -18 Z" fill="#D7182A"/>${hat?'<rect x="34" y="8" width="32" height="6" rx="2" fill="#222"/><rect x="39" y="-14" width="22" height="24" rx="2" fill="#222"/><rect x="39" y="2" width="22" height="5" fill="#D7182A"/>':'<path d="M33 18 q17 -26 34 0 Z" fill="#2D6FD6"/><circle cx="50" cy="-2" r="6" fill="#fff"/><path d="M31 18 h38" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'}</svg>`;
-    dh+=`<div class="snomann v">${sm(true)}</div><div class="snomann h">${sm(false)}</div>`;
+    const sm=(hat,id)=>`<svg viewBox="-30 -30 160 190" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="154" rx="54" ry="8" fill="rgba(255,255,255,.75)"/>
+      <g class="sm-kropp">
+      <circle cx="50" cy="114" r="36" fill="#F4F8FF"/><path d="M22 128 q28 14 56 0" stroke="#D5E0F2" stroke-width="4" fill="none"/>
+      <circle cx="50" cy="66" r="26" fill="#FFFFFF"/>
+      <circle cx="50" cy="104" r="3.2" fill="#222"/><circle cx="50" cy="118" r="3.2" fill="#222"/><circle cx="50" cy="62" r="3" fill="#222"/><circle cx="50" cy="75" r="3" fill="#222"/>
+      <g class="sm-arm-v"><path d="M27 64 L2 48 M8 52 l-8 -6 M6 50 l-2 -10" stroke="#5B3A1E" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+      <g class="sm-arm-h"><path d="M73 64 L98 42 M93 46 l4 -10 M95 44 l9 -2" stroke="#5B3A1E" stroke-width="3.4" fill="none" stroke-linecap="round"/>${id==="v"?'<circle class="sm-ball" cx="101" cy="38" r="6" fill="#fff" stroke="#D5E0F2"/>':''}</g>
+      <g class="sm-hode">
+        <circle cx="50" cy="30" r="20" fill="#FFFFFF"/>
+        <circle cx="38" cy="36" r="4" fill="#FFB3B3" opacity=".7"/><circle cx="62" cy="36" r="4" fill="#FFB3B3" opacity=".7"/>
+        <g class="sm-oyne"><circle cx="43" cy="26" r="2.8" fill="#222"/><circle cx="57" cy="26" r="2.8" fill="#222"/><circle cx="44" cy="25" r=".9" fill="#fff"/><circle cx="58" cy="25" r=".9" fill="#fff"/></g>
+        <path d="M50 31 l18 4 l-18 3 Z" fill="#F07A1A"/>
+        <path d="M41 39 q9 7 18 0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <g class="sm-hatt">${hat
+          ?'<rect x="32" y="8" width="36" height="6" rx="2" fill="#222"/><rect x="38" y="-16" width="24" height="26" rx="2" fill="#222"/><rect x="38" y="2" width="24" height="5" fill="#D7182A"/><circle cx="58" cy="4" r="3" fill="#1F7A4D"/><circle cx="61" cy="2" r="2" fill="#D7182A"/>'
+          :'<path d="M31 17 q19 -30 38 0 Z" fill="#2D6FD6"/><path d="M33 15 q17 -10 34 0" stroke="#fff" stroke-width="2" stroke-dasharray="3 3" fill="none"/><circle cx="50" cy="-12" r="7" fill="#fff"/><path d="M29 17 h42" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'}</g>
+      </g>
+      <path d="M28 48 q22 12 44 0 l2 8 q-24 12 -48 0 Z" fill="${hat?"#D7182A":"#1F7A4D"}"/><path d="M62 54 l8 26 l-10 1 l-4 -22 Z" fill="${hat?"#D7182A":"#1F7A4D"}"/><path d="M28 50 h46" stroke="#fff" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/>
+      </g></svg>`;
+    dh+=`<div class="snomann v">${sm(true,"v")}</div><div class="snomann h">${sm(false,"h")}</div><div class="snoball"><i></i></div><div class="alvlag"></div>`;
   }
   dk.innerHTML=dh; r.appendChild(sn); if(v!=="jr") r.appendChild(g); r.appendChild(dk); }
-function setTheme(t){ theme=t; const jv={jul:"jr",nisse:"jn",gull:"jg",fest:"jf"}[t], jul=!!jv; host.classList.toggle("jul",jul); ["jr","jn","jg","jf"].forEach(c=>host.classList.toggle(c,c===jv)); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",jul?"dark":t); try{ julPynt(jul,jv); }catch(e){} try{ localStorage.setItem("panel-theme",t); }catch(e){} }
+
+let alvT=null, alvRO=null;
+const ALV_HATT=["#D7182A","#1F7A4D","#D7182A","#2D6FD6","#1F7A4D"], ALV_KL=["#1F7A4D","#D7182A","#2D7A3A","#C8102E","#2E8B57"];
+function alvSvg(type,i){
+  const h=ALV_HATT[i%5], k=ALV_KL[i%5], hud=["#F2C9A0","#E8B48A","#C68A5E","#F5D3B5","#D9A57A"][i%5];
+  const hode=(cx,cy)=>`<path d="M${cx-12} ${cy-6} Q${cx-4} ${cy-34} ${cx+20} ${cy-30} Q${cx+8} ${cy-20} ${cx+12} ${cy-6} Z" fill="${h}"/><g class="al-bjelle"><circle cx="${cx+21}" cy="${cy-29}" r="3.4" fill="#F5C451"/></g><path d="M${cx-13} ${cy-6} h26" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <path d="M${cx-11} ${cy+1} l-8 -5 l4 9 Z M${cx+11} ${cy+1} l8 -5 l-4 9 Z" fill="${hud}"/><circle cx="${cx}" cy="${cy+3}" r="11" fill="${hud}"/>
+    <g class="al-oyne"><circle cx="${cx-4}" cy="${cy+1}" r="1.6" fill="#222"/><circle cx="${cx+4}" cy="${cy+1}" r="1.6" fill="#222"/></g><circle cx="${cx}" cy="${cy+5}" r="1.8" fill="#E8826A"/><path d="M${cx-4} ${cy+8} q4 3 8 0" stroke="#7A2E1E" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="${cx-7}" cy="${cy+6}" r="2" fill="#FF9C9C" opacity=".6"/><circle cx="${cx+7}" cy="${cy+6}" r="2" fill="#FF9C9C" opacity=".6"/>`;
+  const bein=(x,cls,y0)=>`<g class="${cls}"><rect x="${x-3}" y="${y0}" width="6" height="18" fill="#fff"/><rect x="${x-3}" y="${y0+3}" width="6" height="3.5" fill="#D7182A"/><rect x="${x-3}" y="${y0+10}" width="6" height="3.5" fill="#D7182A"/><path d="M${x-4} ${y0+17} h9 q6 0 7 -6 q2 4 -1 8 h-15 Z" fill="#5B3A1E"/></g>`;
+  if(type==="sitter") return `<svg viewBox="0 0 60 96" xmlns="http://www.w3.org/2000/svg">${bein(24,"al-bein-v",62)}${bein(36,"al-bein-h",62)}<path d="M17 64 L21 42 h18 L43 64 Z" fill="${k}"/><path d="M17 64 l5 6 l4 -6 l4 6 l4 -6 l4 6 l5 -6 Z" fill="${k}"/><rect x="19" y="54" width="22" height="4" fill="#3A2414"/><rect x="28" y="53.5" width="5" height="5" fill="#F5C451"/><path d="M21 46 q-8 6 -6 16" stroke="${k}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="15" cy="63" r="3" fill="${hud}"/><g class="al-arm" style="transform-origin:40px 46px"><path d="M39 46 q8 -2 12 -12" stroke="${k}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="51" cy="33" r="3" fill="${hud}"/></g>${hode(30,30)}</svg>`;
+  if(type==="henger") return `<svg viewBox="0 0 60 104" xmlns="http://www.w3.org/2000/svg"><path d="M20 4 L22 40 M40 4 L38 40" stroke="${k}" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="4" r="3.2" fill="${hud}"/><circle cx="40" cy="4" r="3.2" fill="${hud}"/>${hode(30,28)}<path d="M19 66 L22 42 h16 L41 66 Z" fill="${k}"/><path d="M19 66 l5 6 l3 -6 l3 6 l3 -6 l3 6 l5 -6 Z" fill="${k}"/><rect x="21" y="57" width="18" height="4" fill="#3A2414"/>${bein(25,"al-bein-v",68)}${bein(35,"al-bein-h",68)}</svg>`;
+  return `<svg viewBox="0 0 60 54" xmlns="http://www.w3.org/2000/svg">${hode(30,34)}<circle cx="16" cy="50" r="3.4" fill="${hud}"/><circle cx="44" cy="50" r="3.4" fill="${hud}"/><path d="M14 54 v-6 M46 54 v-6" stroke="${k}" stroke-width="6"/></svg>`;
+}
+function alvPlasser(){
+  const r=host.shadowRoot, lag=r&&r.querySelector(".juldek .alvlag"); if(!lag) return;
+  const cards=[...r.querySelectorAll("#main .card")].map(c=>({c,b:c.getBoundingClientRect()})).filter(o=>o.b.width>150&&o.b.height>90&&o.b.top>40&&o.b.top<innerHeight-60);
+  const plan=[], typer=["sitter","titter","henger","sitter","titter"];
+  cards.sort((a,b)=>b.b.width*b.b.height-a.b.width*a.b.height).slice(0,5).forEach((o,i)=>{
+    let t=typer[i]; const b=o.b;
+    const alle=[...r.querySelectorAll("#main .card,#main .modes")].map(e=>e.getBoundingClientRect());
+    if(t==="henger"&&(b.bottom>innerHeight-120||alle.some(q=>q.top>b.bottom-2&&q.top<b.bottom+95&&q.left<b.right&&q.right>b.left))) t="sitter";
+    const fx=[.8,.22,.5,.62,.4][i];
+    plan.push({t,i,b,fx});
+  });
+  const want=plan.map(p=>p.t+p.i).join("|");
+  if(lag.dataset.k!==want){ lag.dataset.k=want; lag.innerHTML=plan.map(p=>`<div class="alv ${p.t}" style="--aw:${p.t==="titter"?48:52}px">${alvSvg(p.t,p.i)}</div>`).join(""); }
+  const els=lag.querySelectorAll(".alv");
+  plan.forEach((p,n)=>{ const el=els[n]; if(!el) return; const w=p.t==="titter"?48:52, sc=w/60, b=p.b;
+    const x=Math.max(b.left+8,Math.min(b.right-w-8,b.left+b.width*p.fx-w/2));
+    const y=p.t==="sitter"?b.top-62*sc+2:p.t==="titter"?b.top-50*sc:b.bottom-4*sc;
+    el.style.left=Math.round(x)+"px"; el.style.top=Math.round(y)+"px"; });
+}
+function alvStart(on){ clearInterval(alvT); alvT=null; if(!on) return; setTimeout(alvPlasser,300); alvT=setInterval(alvPlasser,3000); }
+addEventListener("resize",()=>{ if(alvT) alvPlasser(); });
+function setTheme(t){ theme=t; const jv={jul:"jr",nisse:"jn",gull:"jg",fest:"jf"}[t], jul=!!jv; host.classList.toggle("jul",jul); ["jr","jn","jg","jf"].forEach(c=>host.classList.toggle(c,c===jv)); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",jul?"dark":t); try{ julPynt(jul,jv); }catch(e){} try{ alvStart(jv==="jf"); }catch(e){} try{ localStorage.setItem("panel-theme",t); }catch(e){} }
 try{ setTheme(localStorage.getItem("panel-theme")||"dark"); }catch(e){ setTheme("dark"); }
 let clockT=null, skyStarted=false;
 function show(k){
