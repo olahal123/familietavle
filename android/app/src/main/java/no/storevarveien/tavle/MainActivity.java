@@ -195,7 +195,7 @@ public class MainActivity extends Activity {
         box.addView(home);
 
         AlertDialog.Builder b = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Familietavle – innstillinger")
+                .setTitle("Familietavle – innstillinger" + appVersjon())
                 .setView(box)
                 .setCancelable(!first)
                 .setPositiveButton("Lagre", (d, w) -> {
@@ -212,5 +212,13 @@ public class MainActivity extends Activity {
         AlertDialog dlg = b.create();
         dlg.setOnDismissListener(d -> { setupOpen = false; hideSystemUi(); });
         dlg.show();
+    }
+
+    private String appVersjon() {
+        try {
+            return " (v" + getPackageManager().getPackageInfo(getPackageName(), 0).versionName + ")";
+        } catch (Exception e) {
+            return "";
+        }
     }
 }
