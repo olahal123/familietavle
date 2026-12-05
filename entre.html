@@ -3054,7 +3054,7 @@ function renderKjShop(T){
   const GR=[["m","Til middagene"],["b","Tomt eller lite"],["","Forslag"]];
   const groups=GR.map(([k,l])=>({l,items:sugg.filter(h=>(h.g==="m"||h.g==="b"?h.g:"")===k)})).filter(g=>g.items.length);
   const li=(h,isOn)=>`<li><button class="kitem ${isOn?"on":""}" data-action="shop" data-t="${esc(h.t)}" aria-pressed="${isOn}">${esc(h.t)}</button></li>`;
-  const onRow=on.length?`<div class="kon"><span class="kgh">På handlelista</span>${on.map(h=>`<button class="kitem on inl" data-action="shop" data-t="${esc(h.t)}" aria-pressed="true">${esc(h.t)}</button>`).join("")}</div>`:"";
+  const onRow=on.length?`<div class="kon"><span class="kgh">På handlelista${T&&+T.hv>0?` <span style="opacity:.75;text-transform:none;letter-spacing:0">· 🛒 ${+T.hv} i vogna</span>`:""}</span>${on.map(h=>`<button class="kitem on inl" data-action="shop" data-t="${esc(h.t)}" aria-pressed="true">${esc(h.t)}</button>`).join("")}</div>`:"";
   el.innerHTML=`${onRow}${groups.length?`<div class="kshopl">${groups.map(g=>`<div class="kgh">${esc(g.l)}</div><ul>${g.items.map(h=>li(h,false)).join("")}</ul>`).join("")}</div>`:(on.length?"":`<div class="muted">Lista er tom. Skriv inn en vare over.</div>`)}`;
 }
 let kjShopBusy=Promise.resolve();
