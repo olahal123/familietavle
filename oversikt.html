@@ -428,6 +428,19 @@ body.in-room .room-hd{margin-top:10px}
 .rsec>h3 .ic{font-size:15px}
 .tile.grp .gcount{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;margin-left:4px;border-radius:10px;font-size:.72rem;font-weight:800;background:color-mix(in srgb,currentColor 18%,transparent);vertical-align:2px}
 .ghint{margin:6px 2px 0;font-size:.78rem;color:var(--muted)}
+
+/* Fase 3 */
+.room[data-slide]{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.room .rlvl{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--c-light);border-radius:0 3px 3px 0;opacity:.85;pointer-events:none;transition:width .25s;z-index:1}
+.room.dragging .rlvl{height:100%;opacity:.22;transition:none;border-radius:0}
+.scene.confirm{outline:2px solid var(--acc);outline-offset:2px;animation:pulseC 1s ease-in-out infinite}
+.scene.confirm small{color:var(--ink);font-weight:700}
+@keyframes pulseC{50%{transform:scale(.97)}}
+.toast.undo{pointer-events:auto;display:flex;align-items:center;gap:14px}
+.toast button{background:none;border:0;color:var(--c-light);font:inherit;font-weight:800;padding:4px 2px;cursor:pointer;text-decoration:underline}
+.cgrid.one{grid-template-columns:1fr}
+.cgrid.one .cchart{max-height:210px}
+.cmore{margin-top:12px;width:100%;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1814,11 +1827,15 @@ function sensorTile(d){
   if(s.alarm_tamper===true){ items.push("Sabotasje"); acc="var(--c-alert)"; }
   return `<button class="stile glass tapable" data-action="open" data-id="${d.id}" style="--acc:${acc}"><span class="ib">${ic(devIcon(d))}</span><div style="min-width:0"><b>${esc(val||"–")}</b><small>${esc(clean(d.name))}${items.length?" – "+esc(items.join(", ")):""}</small></div></button>`;
 }
+const grpNames={};
 function roomCard(r){
   const lights=r.devs.filter(isLight), on=lights.filter(d=>d.state.onoff);
+  const rgid=lights.length?"grp:"+lights.map(d=>d.id).join(","):""; if(rgid) grpNames[rgid]="Lys i "+r.name;
+  const rlvl=on.length?on.reduce((a,d)=>a+(typeof d.state.dim==="number"?d.state.dim:1),0)/on.length:0;
   const t=roomTemp(r.devs), motion=r.devs.some(d=>d.state.alarm_motion===true);
   const iss=new Set(issues().map(i=>i.d.id)), alert=r.devs.some(d=>iss.has(d.id)), wr=roomWarnings(r.devs);
-  return `<div class="room ${on.length?"lit":"glass"} ${wr.length?"warn":""}">
+  return `<div class="room ${on.length?"lit":"glass"} ${wr.length?"warn":""}" ${rgid?`data-id="${rgid}" data-slide="dim"`:""}>
+    ${rgid?`<span class="lvl rlvl" style="width:${(rlvl*100).toFixed(1)}%"></span>`:""}
     <button class="open" data-action="tab" data-key="${esc(r.key)}" aria-label="Åpne ${esc(r.name)}"></button>
     <span class="bigic" aria-hidden="true">${ic(roomIcon(r.name))}</span>
     ${lights.length?`<button class="qt" data-action="room-lights" data-key="${esc(r.key)}" aria-label="${on.length?"Slå av":"Slå på"} lys i ${esc(r.name)}">${ic("bulb")}</button>`:""}
@@ -1894,11 +1911,12 @@ function render(){
   // Scener
   const modeDev = re=>find(d=>re.test(d.name));
   const scenes = [
-    ["Hjemme","home","var(--c-light)","linear-gradient(135deg,#EF6C0F,#C2410C)",modeDev(/hjemme\s*modus/i)],
-    ["Natt","moon","var(--c-night)","linear-gradient(135deg,#818CF8,#5B3FD9)",modeDev(/natt\s*modus/i)],
-    ["Borte","away","var(--c-ok)","linear-gradient(135deg,#0CA678,#1864AB)",modeDev(/borte\s*modus/i)]
+    ["Hjemme","home","var(--c-light)","linear-gradient(135deg,#EF6C0F,#C2410C)",modeDev(/hjemme\s*modus/i),"Vanlig hverdag"],
+    ["Natt","moon","var(--c-night)","linear-gradient(135deg,#818CF8,#5B3FD9)",modeDev(/natt\s*modus/i),"Nattvask · stille i gangen"],
+    ["Borte","away","var(--c-ok)","linear-gradient(135deg,#0CA678,#1864AB)",modeDev(/borte\s*modus/i),"Kan starte Saros"]
   ].filter(s=>s[4]);
-  $("scenes").innerHTML = scenes.map(([l,i,a,g,d])=>`<button class="scene glass ${d.state.onoff?"active":""}" style="--acc:${a};--grad:${g}" data-action="mode" data-id="${d.id}" aria-pressed="${!!d.state.onoff}"><span class="ib">${ic(i)}</span><span><b>${l}</b><small>${d.state.onoff?"Aktiv":"Trykk for å velge"}</small></span></button>`).join("")
+  const pend=pendingMode&&pendingMode.until>Date.now()?pendingMode.id:null;
+  $("scenes").innerHTML = scenes.map(([l,i,a,g,d,sub])=>`<button class="scene glass ${d.state.onoff?"active":""} ${pend===d.id?"confirm":""}" style="--acc:${a};--grad:${g}" data-action="mode" data-id="${d.id}" data-sure="${l==="Hjemme"?"":"1"}" aria-pressed="${!!d.state.onoff}"><span class="ib">${ic(i)}</span><span><b>${l}</b><small>${d.state.onoff?"Aktiv nå":pend===d.id?"Trykk igjen for å bekrefte":sub}</small></span></button>`).join("")
     + `<button class="scene glass" style="--acc:var(--c-alert)" data-action="all-off"><span class="ib">${ic("power")}</span><span><b>Alle lys av</b><small>${lightsOn} lys er på</small></span></button>`;
 
   // Faner
@@ -2118,7 +2136,7 @@ function fillDash(){
 function fillList(){
   if(sheetList==="alerts") return fillAlerts();
   if(sheetList==="dash") return fillDash();
-  if(String(sheetList).startsWith("grp:")){ const ls=grpDevs(sheetList); const n=ls.length?grpBase(ls[0].name):"Lys";
+  if(String(sheetList).startsWith("grp:")){ const ls=grpDevs(sheetList); const n=grpNames[sheetList]||(ls.length?grpBase(ls[0].name):"Lys");
     $("sheetIn").innerHTML = `<div class="grab"></div><div class="sh" style="--acc:var(--c-light)"><span class="ib">${ic("bulb")}</span><div><b id="shTitle">${esc(n.charAt(0).toUpperCase()+n.slice(1))}</b><small>${ls.filter(d=>d.state.onoff).length} av ${ls.length} på</small></div><button class="x" data-close aria-label="Lukk">×</button></div><div class="sbody"><div class="tiles">${ls.map(tile).join("")}</div><p class="hint" style="margin:10px 0 0">Trykk for av/på, dra sidelengs for lysstyrke. Hold inne for farge og flere valg.</p></div>`; return; }
   const [title,icon,acc,list]=LISTS[sheetList]();
   const rows=list.map(d=>{ const w=where(d), v=(d.type==="sensor"||!status(d))?primary(d).v:status(d); return `<div class="row click" data-action="open" data-id="${d.id}" role="button" tabindex="0" style="--acc:${acc}"><span class="ib">${ic(devIcon(d))}</span><div class="tx"><b>${esc(clean(d.name))}</b><small>${esc(w.room||w.floorRaw||"Hele huset")}</small></div><span class="val">${esc(v)}</span></div>`; }).join("");
@@ -2219,7 +2237,7 @@ let sl=null, suppressClick=false;
 const slideLabel=(cap,v)=>cap==="dim"?(v<0.02?"Av":Math.round(v*100)+" %"):cap==="volume_set"?"Volum "+Math.round(v*100)+" %":Math.round(v*100)+" % oppe";
 function swallowClick(){ suppressClick=true; setTimeout(()=>suppressClick=false,450); }
 document.addEventListener("pointerdown", e=>{
-  const t=e.target.closest(".tile"); if(!t || e.target.closest(".tstep") || (e.pointerType==="mouse" && e.button!==0)) return;
+  const t=e.target.closest(".tile,.room[data-slide]"); if(!t || e.target.closest(".tstep") || (e.pointerType==="mouse" && e.button!==0)) return;
   sl={t,id:t.dataset.id,cap:t.dataset.slide||"",x0:e.clientX,y0:e.clientY,moved:false,long:false,pid:e.pointerId,v:null};
   sl.timer=setTimeout(()=>{ if(sl && !sl.moved){ sl.long=true; openSheet(sl.id); } },550);
 });
@@ -2236,7 +2254,7 @@ document.addEventListener("pointermove", e=>{
   const r=sl.t.getBoundingClientRect();
   sl.v=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
   const f=sl.t.querySelector(".lvl"); if(f) f.style.width=(sl.v*100)+"%";
-  const ts=sl.t.querySelector(".ts"); if(ts) ts.textContent=slideLabel(sl.cap,sl.v);
+  const ts=sl.t.querySelector(".ts,.rl"); if(ts) ts.textContent=slideLabel(sl.cap,sl.v);
 });
 function endSlide(){
   if(!sl) return; clearTimeout(sl.timer); const s=sl; sl=null;
@@ -2250,10 +2268,10 @@ function endSlide(){
 }
 document.addEventListener("pointerup", endSlide);
 document.addEventListener("pointercancel", endSlide);
-document.addEventListener("contextmenu", e=>{ if(e.target.closest(".tile")) e.preventDefault(); });
+document.addEventListener("contextmenu", e=>{ if(e.target.closest(".tile,.room[data-slide]")) e.preventDefault(); });
 
 document.addEventListener("click", e=>{
-  if(suppressClick && e.target.closest(".tile")){ suppressClick=false; e.preventDefault(); return; }
+  if(suppressClick && e.target.closest(".tile,.room")){ suppressClick=false; e.preventDefault(); return; }
   const b = e.target.closest("[data-action],[data-close]"); if(!b) return;
   if(b.hasAttribute("data-close")){ b.closest("dialog").close(); return; }
   const d = b.dataset.id && byId(b.dataset.id);
@@ -2268,14 +2286,18 @@ document.addEventListener("click", e=>{
     case "lock": toggleDev(d); break;
     case "press": (async()=>{ if(b.dataset.confirm && !(await ask(b.dataset.confirm))) return; setCap(d.id,"button",true); toast(`${clean(d.name)}: kjørt`); })(); break;
     case "mode": {
+      if(d.state.onoff){ toast(`${b.querySelector("b").textContent} er allerede aktiv`); break; }
+      if(b.dataset.sure && !(pendingMode && pendingMode.id===d.id && pendingMode.until>Date.now())){ pendingMode={id:d.id,until:Date.now()+4000}; render(); setTimeout(()=>{ if(pendingMode&&pendingMode.until<=Date.now()){ pendingMode=null; render(); } },4100); break; }
+      pendingMode=null;
       const map={ [d.id]:{onoff:true} };
       devices.filter(x=>/(hjemme|natt|borte)\s*modus/i.test(x.name) && x.id!==d.id && x.state.onoff).forEach(x=>map[x.id]={onoff:false});
       setMany(map); toast(`${b.querySelector("b").textContent} er valgt`); break; }
     case "all-off": {
       const on = devices.filter(x=>isLight(x)&&x.state.onoff);
       if(!on.length) return toast("Alle lys er allerede av");
-      (async()=>{ if(!(await ask(`Slå av ${on.length} lys i hele huset og ute?`))) return;
-        const map={}; on.forEach(x=>map[x.id]={onoff:false}); setMany(map); toast(`${on.length} lys slått av`); })(); break; }
+      const map={}, back={}; on.forEach(x=>{ map[x.id]={onoff:false}; back[x.id]=typeof x.state.dim==="number"?{onoff:true,dim:x.state.dim}:{onoff:true}; });
+      setMany(map); toast(`${on.length} lys slått av`, ()=>{ setMany(back); toast(`${on.length} lys slått på igjen`); }); break; }
+    case "cost-more": costMore=!costMore; render(); break;
     case "mcp-retry": mcpConnect(); break;
     case "tab": { const was=view; view=b.dataset.key; render(); if(view!=="overview") window.scrollTo({top:0,behavior:"auto"}); else if(was!=="overview") window.scrollTo({top:0,behavior:"auto"}); const sel=$("tabs").querySelector('[aria-selected="true"]'); if(sel) sel.scrollIntoView({inline:"center",block:"nearest",behavior:"auto"}); break; }
     case "room-lights": e.stopPropagation(); roomLights(b.dataset.key); break;
@@ -2289,7 +2311,9 @@ $("sheet").addEventListener("close", ()=>{ sheetList=null; sheetFromList=false; 
 document.querySelectorAll("dialog").forEach(dl=>dl.addEventListener("click", e=>{ if(e.target===dl) dl.close(); }));
 $("connectBtn").addEventListener("click", connect);
 $("demoBtn").addEventListener("click", ()=>{ clearInterval(pollTimer); mode="demo"; devices=structuredClone(SNAPSHOT); lastUpdate=new Date(); render(); $("setDlg").close(); toast("Viser demo-data"); });
-let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2600); }
+let tt; function toast(m,undo){ const t=$("toast"); t.textContent=m; t.classList.toggle("undo",!!undo);
+  if(undo){ const u=document.createElement("button"); u.textContent="Angre"; u.onclick=()=>{ t.classList.remove("show","undo"); clearTimeout(tt); undo(); }; t.appendChild(u); }
+  t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show","undo"),undo?7000:2600); }
 
 /* ═════════════ Start ═════════════ */
 
@@ -2506,7 +2530,7 @@ function costModel(){
   return {months, daily, ytd, ytdKWh, avg, cm, yearProj, unit, y, actual};
 }
 
-const BOOT_T=Date.now();
+const BOOT_T=Date.now(); let pendingMode=null, costMore=false;
 function costSection(){
   const M=costModel();
   if(!M) return (mode==="mcp"||mode==="live") ? `<section><div class="sec-h"><h2>Strømkost ${new Date().getFullYear()}</h2></div><div class="panel glass cost-empty">${Date.now()-BOOT_T>45000?"Fikk ikke hentet forbruk fra Tibber akkurat nå – prøver igjen automatisk.":"Henter forbruk fra Tibber …"}</div></section>` : "";
@@ -2564,11 +2588,12 @@ function costSection(){
         ${kpi("Snitt per måned",M.avg!=null?kr(M.avg):"–","Hele måneder")}
         ${kpi("Prognose hele året",kr(M.yearProj),"Snitt for resten")}
       </div>
-      <div class="cgrid"><div><h4>Per måned</h4>${chart}
+      <div class="cgrid ${costMore?"":"one"}"><div><h4>Per måned</h4>${chart}
         <div class="clegend">${M.actual?`<span><i class="cb-act"></i>Faktisk (Tibber)</span><span><i class="cb-npl"></i>Beregnet med Norgespris + nettleie</span>`:`<span><i class="cb-el"></i>Strøm (Norgespris + påslag)</span><span><i class="cb-gr"></i>Nettleie energi</span><span><i class="cb-cap"></i>Kapasitet + Tibber-abonnement</span>`}<span><i class="cb-proj"></i>Prognose</span></div></div>
-        <div><h4>Akkumulert</h4>${acc}</div></div>
-      <div class="ctable"><table><thead><tr><th>Måned</th><th>kWh</th>${M.actual?`<th>Faktisk (Tibber)</th><th>Snitt</th><th>Med Norgespris*</th><th>Forskjell</th>`:`<th>Strøm</th><th>Nettleie</th><th>Kapasitet</th><th>Sum</th><th>Snitt</th>`}</tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="cnote">Det du faktisk betaler: Tibber-faktura + Lede-faktura (der Norgespris-fradraget kommer). Strøm ${num(ENERGY.price*100,0)} øre/kWh (Norgespris) + Tibber-påslag ${num(ENERGY.markup*100,1)} øre, nettleie ${num(ENERGY.grid*100,2)} øre/kWh inkl. avgifter og mva, kapasitetsledd og Tibber-abonnement ${COST.fee} kr (49 kr − 10 kr rabatt). * = anslått kapasitetsledd (10–15 kW). Grid Rewards fra Tibber er ikke trukket fra.</p>
+        ${costMore?`<div><h4>Akkumulert</h4>${acc}</div>`:""}</div>
+      ${costMore?`<div class="ctable"><table><thead><tr><th>Måned</th><th>kWh</th>${M.actual?`<th>Faktisk (Tibber)</th><th>Snitt</th><th>Med Norgespris*</th><th>Forskjell</th>`:`<th>Strøm</th><th>Nettleie</th><th>Kapasitet</th><th>Sum</th><th>Snitt</th>`}</tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="cnote">Det du faktisk betaler: Tibber-faktura + Lede-faktura (der Norgespris-fradraget kommer). Strøm ${num(ENERGY.price*100,0)} øre/kWh (Norgespris) + Tibber-påslag ${num(ENERGY.markup*100,1)} øre, nettleie ${num(ENERGY.grid*100,2)} øre/kWh inkl. avgifter og mva, kapasitetsledd og Tibber-abonnement ${COST.fee} kr (49 kr − 10 kr rabatt). * = anslått kapasitetsledd (10–15 kW). Grid Rewards fra Tibber er ikke trukket fra.</p>`:""}
+      <button class="cmore" data-action="cost-more" aria-expanded="${costMore}">${costMore?"Vis mindre":"Vis mer: akkumulert og tabell"}</button>
     </div></section>`;
 }
 
