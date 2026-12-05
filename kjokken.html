@@ -64,6 +64,7 @@ button{cursor:pointer}
 .wrap{max-width:1240px;margin:0 auto;padding:22px 20px 70px}
 .glass{background:var(--glass);border:1px solid var(--glass-brd);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
 
+
 /* ═════════════ Header ═════════════ */
 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
 .hd .date{margin:0;color:var(--muted);font-weight:500;font-size:.95rem}
@@ -89,6 +90,8 @@ button{cursor:pointer}
 /* ═════════════ Status-chips ═════════════ */
 .status{display:flex;gap:10px;overflow-x:auto;padding:18px 2px 6px;margin:0 -2px;scrollbar-width:none}
 .status::-webkit-scrollbar{display:none}
+.status button.st{width:auto}
+.st.warn{border-color:color-mix(in srgb,var(--c-alert) 55%,transparent)}
 .st{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;flex:none}
 .st .ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:#fff;background:var(--acc)}
 .st small{display:block;color:var(--muted);font-size:.74rem;line-height:1.1}
@@ -395,6 +398,36 @@ dialog::backdrop{background:rgba(6,10,24,.5);-webkit-backdrop-filter:blur(6px);b
   .room-hd h2{font-size:1.6rem}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ═════════════ Brukervennlighet (hovedside og rom) ═════════════ */
+body.in-room .hd .date,body.in-room .hd h1,body.in-room .hd .wx,body.in-room #status,body.in-room #scenes{display:none}
+body.in-room .hd{justify-content:flex-end;min-height:0}
+body.in-room .hd>div:first-child{display:none}
+body.in-room .hd .conn{display:none}
+body.in-room .tabs{padding-top:10px}
+body.in-room .tabs{background:linear-gradient(180deg,var(--bg1) 0%,color-mix(in srgb,var(--bg1) 88%,transparent) 70%,transparent 100%);margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+body.in-room .room-hd{margin-top:10px}
+@media (max-width:620px){ body.in-room .hd .iconbtn{width:44px;height:44px;border-radius:15px;font-size:19px} body.in-room .tabs{padding-top:8px} body.in-room .room-hd h2{font-size:1.8rem} }
+/* Etasjer på oversikten */
+.floor-h{margin:16px 2px 10px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:10px}
+.floor-h::after{content:"";flex:1;height:1px;background:var(--glass-brd)}
+.floor-h:first-of-type{margin-top:4px}
+/* Rolige romkort: lys på = varm kant, ikke oransje flate */
+.room.lit{background:var(--glass);color:var(--ink);border-color:color-mix(in srgb,var(--c-light) 55%,transparent);box-shadow:var(--shadow),inset 0 0 0 1px color-mix(in srgb,var(--c-light) 25%,transparent),0 0 26px -12px var(--c-light);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+.room.lit .rl{color:var(--muted)}
+.room.lit .qt{background:var(--c-light);color:#1A1205;box-shadow:0 0 16px -2px color-mix(in srgb,var(--c-light) 70%,transparent)}
+.room.lit .bigic{opacity:.10;color:var(--c-light)}
+.room .rn{font-size:.97rem;line-height:1.2;padding-right:48px;overflow-wrap:break-word}
+@media (max-width:620px){ .room .qt{top:auto;bottom:10px;right:10px;width:34px;height:34px;font-size:16px} .room .rn{padding-right:0;font-size:.88rem} .room .rl,.room .rw{padding-right:36px} }
+.room.warn{border-color:color-mix(in srgb,var(--c-alert) 70%,transparent);box-shadow:var(--shadow),0 0 0 1px color-mix(in srgb,var(--c-alert) 45%,transparent)}
+.room .rw{position:relative;display:flex;align-items:center;gap:5px;margin-top:5px;font-size:.78rem;font-weight:700;color:var(--c-alert);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .rw .ic{font-size:13px}
+/* Seksjoner og lysgrupper i rom */
+.rsec{margin-top:18px}
+.rsec>h3{margin:0 2px 10px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px}
+.rsec>h3 .ic{font-size:15px}
+.tile.grp .gcount{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;margin-left:4px;border-radius:10px;font-size:.72rem;font-weight:800;background:color-mix(in srgb,currentColor 18%,transparent);vertical-align:2px}
+.ghint{margin:6px 2px 0;font-size:.78rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1425,7 +1458,10 @@ const ORDER = ["første etasje","andre etasje","kjeller","ute"];
 const OUTSIDE = ["ute","garasje"];
 const num = (v,d=1)=>Number(v).toLocaleString("nb-NO",{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const clean = s=>String(s||"").trim().replace(/\s+/g," ");
+const clean = s=>{ let t=String(s||"").replace(/\s+/g," ").trim();
+  t=t.replace(/\s*\((?:Hjemme)\)\s*$/i,"").replace(/\s*—\s*undefined\s*$/i,"").replace(/^Hjemme\s*\((Indoor|Outdoor)\)\s*—\s*/i,"").replace(/^Hjemme\s*—\s*/i,"").replace(/[:\-–—]\s*$/,"").trim();
+  t=t.replace(/^Hjemme\s*\(Indoor\)$/i,"Inneklima").replace(/^Hjemme\s*\(Outdoor\)$/i,"Ute").replace(/\bTHERMOSTAT\b/g,"Termostat").replace(/^Window Alarm Sensor$/i,"Vindu").replace(/^Motion Sensor( 2)? Alarm$/i,"Bevegelsessensor").replace(/^Intelligent Smoke Alarm$/i,"Røykvarsler");
+  return t||String(s||"").trim(); };
 const $ = id=>document.getElementById(id);
 const where = d=>{ const p=String(d.zone||"").split(">").map(clean); return { floor:(p[1]||"").toLowerCase(), floorRaw:p[1]||"", room:p[2]||"" }; };
 const has = (d,k)=>d.state && d.state[k]!==undefined && d.state[k]!==null;
@@ -1665,6 +1701,34 @@ function status(d){
 }
 
 /* ═════════════ Rom ═════════════ */
+/* Samme navn i samme rom: behold den enheten som faktisk svarer (dobbeltregistreringer) */
+function uniqDevs(list){
+  const m=new Map(), score=d=>{ const s=d.state||{}; return (s.online===false?0:4)+((s.meter_signal_strength||0)>0?2:0)+(typeof s.measure_battery==="number"?1:0)+(s.alarm_contact===true?8:0); };
+  list.forEach(d=>{ const k=(d.zone||where(d).room||"")+"|"+clean(d.name).toLowerCase()+"|"+d.type; const o=m.get(k); if(!o||score(d)>score(o)) m.set(k,d); });
+  return list.filter(d=>[...m.values()].includes(d));
+}
+const grpBase=n=>clean(n).replace(/\s*#?\d+$/,"").trim();
+function grpDevs(gid){ return String(gid).slice(4).split(",").map(byId).filter(Boolean); }
+function groupTile(name, ls){
+  const gid="grp:"+ls.map(d=>d.id).join(","), on=ls.filter(d=>d.state.onoff), dimm=ls.some(d=>typeof d.state.dim==="number");
+  const lvl=on.length? on.reduce((a,d)=>a+(typeof d.state.dim==="number"?d.state.dim:1),0)/on.length : 0;
+  const st=on.length? `${on.length===ls.length?"Alle på":on.length+" av "+ls.length+" på"}${dimm?" · "+Math.round(lvl*100)+" %":""}` : `Alle av`;
+  return `<div class="tile grp ${on.length?"on":""} ${dimm?"slide":""}" data-cat="light" data-id="${gid}" ${dimm?'data-slide="dim"':""}>
+    ${dimm?`<span class="lvl" style="width:${(lvl*100).toFixed(1)}%"></span>`:""}
+    <button class="tile-main" data-action="tile-toggle" data-id="${gid}" aria-label="${esc(name)}, ${ls.length} lys: ${esc(st)}">
+      <span class="ib">${ic(devIcon(ls[0]))}</span>
+      <span><span class="tn">${esc(name)}<span class="gcount">${ls.length}</span></span><span class="ts">${esc(st)}</span></span>
+    </button></div>`;
+}
+function roomWarnings(devs){
+  const w=[];
+  uniqDevs(devs.filter(d=>d.state&&d.state.alarm_contact===true)).forEach(d=>w.push(["window",clean(d.name)+" åpen"]));
+  devs.filter(d=>d.state&&d.state.alarm_fire===true).forEach(d=>w.push(["smoke","Røyk!"]));
+  devs.filter(d=>d.state&&d.state.alarm_water===true).forEach(d=>w.push(["drop","Vannlekkasje"]));
+  devs.filter(d=>d.type==="lock"&&d.state.locked===false).forEach(d=>w.push(["unlock","Ulåst"]));
+  devs.filter(d=>["thermostat","airconditioning"].includes(d.type)&&has(d,"target_temperature")&&has(d,"measure_temperature")&&d.state.measure_temperature-d.state.target_temperature>=1.5).forEach(d=>w.push(["thermo",`${num(d.state.measure_temperature)}° (mål ${num(d.state.target_temperature)}°)`]));
+  return w;
+}
 function roomKey(d){
   const w = where(d); if(!w.floor) return null;
   if(OUTSIDE.includes(w.floor)) return "ute";
@@ -1753,8 +1817,8 @@ function sensorTile(d){
 function roomCard(r){
   const lights=r.devs.filter(isLight), on=lights.filter(d=>d.state.onoff);
   const t=roomTemp(r.devs), motion=r.devs.some(d=>d.state.alarm_motion===true);
-  const iss=new Set(issues().map(i=>i.d.id)), alert=r.devs.some(d=>iss.has(d.id));
-  return `<div class="room ${on.length?"lit":"glass"}">
+  const iss=new Set(issues().map(i=>i.d.id)), alert=r.devs.some(d=>iss.has(d.id)), wr=roomWarnings(r.devs);
+  return `<div class="room ${on.length?"lit":"glass"} ${wr.length?"warn":""}">
     <button class="open" data-action="tab" data-key="${esc(r.key)}" aria-label="Åpne ${esc(r.name)}"></button>
     <span class="bigic" aria-hidden="true">${ic(roomIcon(r.name))}</span>
     ${lights.length?`<button class="qt" data-action="room-lights" data-key="${esc(r.key)}" aria-label="${on.length?"Slå av":"Slå på"} lys i ${esc(r.name)}">${ic("bulb")}</button>`:""}
@@ -1762,6 +1826,7 @@ function roomCard(r){
     <div>
       <div class="rt">${t!=null?num(t)+"°":"&nbsp;"}</div>
       <div class="rl">${motion?'<i class="mdot" title="Bevegelse"></i>':""}${alert?'<i class="adot" title="Trenger tilsyn"></i>':""}${lights.length?(on.length?`${on.length} av ${lights.length} lys på`:"Lys av"):`${r.devs.length} enheter`}</div>
+      ${wr.length?`<div class="rw">${ic(wr[0][0])}${esc(wr[0][1])}${wr.length>1?` +${wr.length-1}`:""}</div>`:""}
     </div>
   </div>`;
 }
@@ -1814,13 +1879,17 @@ function render(){
   const total = pulse ? pulse.state.measure_power : devices.reduce((a,d)=>a+(d.state.measure_power||0),0);
   const waste = find(d=>has(d,"next_pickup_date"));
   const secIss = iss.filter(i=>["Ulåst","Røykvarsler offline","Brannalarm","Vannlekkasje"].includes(i.t));
+  const openC = uniqDevs(devices.filter(d=>d.state&&d.state.alarm_contact===true));
+  const heatDev = devices.filter(d=>["thermostat","airconditioning"].includes(d.type)&&has(d,"target_temperature")&&has(d,"measure_temperature")&&d.state.measure_temperature-d.state.target_temperature>=1.5);
   $("status").innerHTML = [
     ["bulb","var(--c-light)","Lys",`${lightsOn} på`,"lights"],
+    ...(openC.length?[["window","var(--c-alert)","Åpne",openC.length===1?clean(openC[0].name):`${openC.length} dører/vinduer`,"contacts","warn"]]:[]),
+    ...heatDev.slice(0,2).map(d=>["thermo","var(--c-alert)",where(d).room||clean(d.name),`${num(d.state.measure_temperature)}° (mål ${num(d.state.target_temperature)}°)`,"dev:"+d.id,"warn"]),
     ["thermo","var(--c-heat)","Inne",avg!=null?`${num(avg)}° snitt`:"–","temps"],
     ["shield",secIss.length?"var(--c-alert)":"var(--c-ok)","Sikkerhet",secIss.length?`${secIss.length} å se på`:"Alt i orden","security"],
     ["bolt","var(--c-energy)","Strøm",`${num(total/1000,1)} kW`,pulse?"dev:"+pulse.id:"lights"],
     ...(waste?[["trash","var(--c-ok)","Søppel",waste.state.next_pickup_date,"dev:"+waste.id]]:[])
-  ].map(([i,a,l,v,k])=>`<button class="st glass tapable" style="--acc:${a}" data-action="list" data-list="${esc(k)}"><span class="ib">${ic(i)}</span><div><small>${l}</small><b>${esc(v)}</b></div></button>`).join("");
+  ].map(([i,a,l,v,k,w])=>`<button class="st glass tapable ${w||""}" style="--acc:${a}" data-action="list" data-list="${esc(k)}"><span class="ib">${ic(i)}</span><div><small>${l}</small><b>${esc(v)}</b></div></button>`).join("");
 
   // Scener
   const modeDev = re=>find(d=>re.test(d.name));
@@ -1837,6 +1906,7 @@ function render(){
   $("tabs").innerHTML = `<button class="tab" role="tab" aria-selected="${view==="overview"}" data-action="tab" data-key="overview">${ic("home")}Oversikt</button>`
     + rs.map(r=>{ const lit=r.devs.some(d=>isLight(d)&&d.state.onoff); return `<button class="tab" role="tab" aria-selected="${view===r.key}" data-action="tab" data-key="${esc(r.key)}">${ic(roomIcon(r.name))}${esc(r.name)}${lit?'<i class="dot" aria-hidden="true"></i>':""}</button>`; }).join("");
 
+  document.body.classList.toggle("in-room", view!=="overview");
   $("view").innerHTML = view==="overview" ? overview(rs, iss, pulse, total) : roomView(rs.find(r=>r.key===view));
   $("dashBtn").innerHTML = ic("grid");
   if(wall && wall.on()) wall.update();
@@ -1846,7 +1916,11 @@ function render(){
 
 function overview(rs, iss, pulse, total){
   let html = "";
-  html += `<section><div class="sec-h"><h2>Rom</h2></div><div class="rooms">${rs.map(roomCard).join("")}</div></section>`;
+  const FL={"første etasje":"1. etasje","andre etasje":"2. etasje","kjeller":"Kjeller","ute":"Ute og garasje"};
+  const vis=rs.filter(r=>!(/^Øvrig/i.test(r.name) && !r.devs.some(isLight) && !roomWarnings(r.devs).length));
+  const groups=ORDER.map(f=>[f,vis.filter(r=>r.floor===f)]).filter(([f,l])=>l.length);
+  const rest=vis.filter(r=>!ORDER.includes(r.floor));
+  html += `<section><div class="sec-h"><h2>Rom</h2></div>${groups.map(([f,l])=>`${f==="ute"&&l.length===1?`<div class="floor-h">Ute</div>`:`<div class="floor-h">${esc(FL[f]||f)}</div>`}<div class="rooms">${l.map(roomCard).join("")}</div>`).join("")}${rest.length?`<div class="rooms">${rest.map(roomCard).join("")}</div>`:""}</section>`;
 
   // Strøm (Norgespris + Lede)
   const E = energyNow(total);
@@ -1865,7 +1939,7 @@ function overview(rs, iss, pulse, total){
       ${en.peak?`<circle cx="${mx.toFixed(1)}" cy="${(my).toFixed(1)}" r="5" fill="var(--c-light)"/>`:""}
     </svg><div class="gc"><b>${num(E.proj,1)}</b><small>kW denne timen</small><small>Nå ${num(total/1000,1)} kW</small></div></div>
     ${E.warn?`<div class="price"><span class="tag" style="--acc:var(--c-alert)">Over ${E.step.lim} kW denne timen gir trinn ${E.pstep.from}–${E.pstep.lim} kW (+${kr(E.pstep.kr-E.step.kr)})</span></div>`:""}
-    ${en.peak?`<div class="row"><span class="ib">${ic("bolt")}</span><div class="tx"><b>Månedstopp ${num(en.peak.kw,1)} kW</b><small>${esc(when)}${en.cap3!=null&&en.peakDays>=3?` · snitt 3 høyeste dager ${num(en.cap3,1)} kW`:""}</small></div><span class="val">${E.step.from}–${E.step.lim===Infinity?"":E.step.lim} kW<br><small style="font-weight:500;color:var(--muted)">${kr(E.step.kr)}/mnd</small></span></div>`:`<div class="row"><span class="ib">${ic("bolt")}</span><div class="tx"><b>Månedstopp</b><small>Henter timeforbruk …</small></div></div>`}
+    ${en.peak?`<div class="row"><span class="ib">${ic("bolt")}</span><div class="tx"><b>Månedstopp ${num(en.peak.kw,1)} kW</b><small>${esc(when)}${en.cap3!=null&&en.peakDays>=3?` · snitt 3 høyeste dager ${num(en.cap3,1)} kW`:""}</small></div><span class="val">${E.step.from}–${E.step.lim===Infinity?"":E.step.lim} kW<br><small style="font-weight:500;color:var(--muted)">${kr(E.step.kr)}/mnd</small></span></div>`:`<div class="row"><span class="ib">${ic("bolt")}</span><div class="tx"><b>Månedstopp</b><small>${en.fetchedAt?"Ingen timedata fra Homey ennå":"Henter timeforbruk …"}</small></div></div>`}
     ${E.month!=null?`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:.93rem">Forbruk i ${mname}</b><span class="val">${num(E.month,0)} av ${num(ENERGY.cap,0)} kWh</span></div><div class="ebar"><i style="width:${Math.min(100,E.month/ENERGY.cap*100).toFixed(1)}%"></i></div></div>`:""}
     <div class="row"><span class="ib">${ic("power")}</span><div class="tx"><b>Kostnad i dag</b><small>${num(E.unit*100,0)} øre/kWh: Norgespris + nettleie</small></div><span class="val">${E.today!=null?kr(E.today*E.unit):"–"}</span></div>
     ${E.month!=null?`<div class="row"><span class="ib">${ic("bolt")}</span><div class="tx"><b>Så langt i ${mname}</b><small>Strøm, nettleie og kapasitetsledd</small></div><span class="val">${kr(E.month*E.unit+E.step.kr)}</span></div>`:""}
@@ -1874,13 +1948,13 @@ function overview(rs, iss, pulse, total){
   // Sikkerhet
   const alarm=find(d=>has(d,"homely_alarm_state")), lock=find(d=>d.type==="lock"), gd=find(d=>d.type==="garagedoor"), gbtn=find(d=>d.type==="button"&&/garasje/i.test(d.name));
   const smokes=devices.filter(d=>d.state&&"alarm_fire" in d.state), smokeOk=smokes.filter(d=>d.state.online!==false&&!d.state.alarm_fire).length;
-  const open=devices.filter(d=>d.state&&d.state.alarm_contact===true);
+  const open=uniqDevs(devices.filter(d=>d.state&&d.state.alarm_contact===true));
   const sec = `<div class="panel glass" style="--acc:var(--c-ok)"><h3>${ic("shield")}Sikkerhet</h3>
     ${alarm?`<div class="row click" data-action="open" data-id="${alarm.id}" role="button" tabindex="0" style="--acc:${alarm.state.homely_alarm_state==="DISARMED"?"var(--muted)":"var(--c-ok)"}"><span class="ib">${ic("shield")}</span><div class="tx"><b>Alarm</b><small>${esc(alarm.state.homely_alarm_state_descr||alarm.state.homely_alarm_state)}</small></div></div>`:""}
     ${lock?`<div class="row click" data-action="open" data-id="${lock.id}" role="button" tabindex="0" style="--acc:${lock.state.locked?"var(--c-ok)":"var(--c-alert)"}"><span class="ib">${ic(lock.state.locked?"lock":"unlock")}</span><div class="tx"><b>Inngangsdør</b><small>${lock.state.locked?"Låst":"Ulåst"}</small></div><button class="pbtn ${lock.state.locked?"":"hot"}" data-action="lock" data-id="${lock.id}">${lock.state.locked?"Lås opp":"Lås nå"}</button></div>`:""}
     ${gd?`<div class="row click" data-action="open" data-id="${gd.id}" role="button" tabindex="0" style="--acc:${gd.state.garagedoor_closed?"var(--c-ok)":"var(--c-alert)"}"><span class="ib">${ic("garage")}</span><div class="tx"><b>Garasjeport</b><small>${gd.state.garagedoor_closed?"Lukket":"Åpen"}</small></div>${gbtn?`<button class="pbtn" data-action="press" data-id="${gbtn.id}" data-confirm="${gd.state.garagedoor_closed?"Åpne":"Lukke"} garasjeporten?">${gd.state.garagedoor_closed?"Åpne":"Lukk"}</button>`:""}</div>`:""}
     <div class="row click" data-action="list" data-list="smoke" role="button" tabindex="0" style="--acc:${smokeOk===smokes.length?"var(--c-ok)":"var(--c-alert)"}"><span class="ib">${ic("smoke")}</span><div class="tx"><b>Røykvarslere</b><small>${smokeOk} av ${smokes.length} i orden</small></div></div>
-    <div class="row click" data-action="list" data-list="contacts" role="button" tabindex="0" style="--acc:${open.length?"var(--c-alert)":"var(--c-ok)"}"><span class="ib">${ic("window")}</span><div class="tx"><b>Dører og vinduer</b><small>${open.length?`${open.length} åpne`:"Alle lukket"}</small></div></div></div>`;
+    <div class="row click" data-action="list" data-list="contacts" role="button" tabindex="0" style="--acc:${open.length?"var(--c-alert)":"var(--c-ok)"}"><span class="ib">${ic("window")}</span><div class="tx"><b>Dører og vinduer</b><small>${open.length?`${open.length} åpne: ${esc(open.map(d=>clean(d.name)).join(", "))}`:"Alle lukket"}</small></div></div></div>`;
 
   // Klima
   const clim = devices.filter(d=>["thermostat","airconditioning"].includes(d.type)&&has(d,"target_temperature"));
@@ -1892,15 +1966,30 @@ function overview(rs, iss, pulse, total){
 
 function roomView(r){
   const controls = r.devs.filter(d=>d.type!=="sensor" && !has(d,"next_pickup_date"));
-  const sensors = r.devs.filter(d=>d.type==="sensor" || has(d,"next_pickup_date"));
+  const sensors = uniqDevs(r.devs.filter(d=>d.type==="sensor" || has(d,"next_pickup_date")));
   const t = roomTemp(r.devs), hum = r.devs.find(d=>has(d,"measure_humidity") && r.floor!=="ute");
-  const rank = {light:0,thermostat:1,airconditioning:1,heatpump:2,heater:2,speaker:3,tv:3,curtain:4,lock:5,button:6};
-  controls.sort((a,b)=>(rank[a.type]??8)-(rank[b.type]??8) || a.name.localeCompare(b.name,"nb",{numeric:true}));
-  const anyOn = r.devs.some(d=>isLight(d)&&d.state.onoff), anyL = r.devs.some(isLight);
-  return `<div class="room-hd"><div><h2>${ic(roomIcon(r.name))}${esc(r.name)}</h2><p>${t!=null?num(t)+"°":""}${hum?`, ${Math.round(hum.state.measure_humidity)} % fukt`:""}${anyL?`, ${r.devs.filter(d=>isLight(d)&&d.state.onoff).length} lys på`:""}</p></div>
+  const byName=(a,b)=>clean(a.name).localeCompare(clean(b.name),"nb",{numeric:true});
+  const HEAT=["thermostat","airconditioning","heatpump","heater","boiler"], MEDIA=["speaker","tv"];
+  const isHeatBtn=d=>d.type==="button" && /varmepumpe|varme|termostat/i.test(d.name);
+  const lights=controls.filter(isLight).sort(byName);
+  const heat=controls.filter(d=>HEAT.includes(d.type)||isHeatBtn(d)).sort((a,b)=>(a.type==="button")-(b.type==="button")||byName(a,b));
+  const media=controls.filter(d=>MEDIA.includes(d.type)).sort(byName);
+  const other=controls.filter(d=>!isLight(d)&&!HEAT.includes(d.type)&&!isHeatBtn(d)&&!MEDIA.includes(d.type)).sort(byName);
+  // Lysgrupper: lys med samme navn (eller samme navn + nummer) blir én flis
+  const gm=new Map(); lights.forEach(d=>{ const k=grpBase(d.name).toLowerCase(); if(!gm.has(k)) gm.set(k,[]); gm.get(k).push(d); });
+  const lt=[]; let grouped=false;
+  [...gm.values()].forEach(ls=>{ if(ls.length>=2){ grouped=true; const n=grpBase(ls[0].name); lt.push([n,groupTile(n.charAt(0).toUpperCase()+n.slice(1),ls)]); } else lt.push([clean(ls[0].name),tile(ls[0])]); });
+  lt.sort((a,b)=>a[0].localeCompare(b[0],"nb",{numeric:true}));
+  const anyOn = r.devs.some(d=>isLight(d)&&d.state.onoff), anyL = r.devs.some(isLight), nOn=r.devs.filter(d=>isLight(d)&&d.state.onoff).length;
+  const wr=roomWarnings(r.devs);
+  const sec=(title,icon,html)=>html?`<section class="rsec"><h3>${ic(icon)}${title}</h3>${html}</section>`:"";
+  return `<div class="room-hd"><div><h2>${ic(roomIcon(r.name))}${esc(r.name)}</h2><p>${[t!=null?num(t)+"°":"",hum?`${Math.round(hum.state.measure_humidity)} % fukt`:"",anyL?`${nOn} lys på`:""].filter(Boolean).join(" · ")}</p>${wr.length?`<p style="color:var(--c-alert);font-weight:700;margin-top:6px">${wr.map(w=>esc(w[1])).join(" · ")}</p>`:""}</div>
     ${anyL?`<button class="pbtn ${anyOn?"go":""}" data-action="room-lights" data-key="${esc(r.key)}">${anyOn?"Slå av alle lys":"Slå på alle lys"}</button>`:""}</div>
-    ${controls.length?`<section style="margin-top:16px"><div class="tiles">${controls.map(tile).join("")}</div></section>`:""}
-    ${sensors.length?`<section><div class="sec-h"><h2>Sensorer</h2></div><div class="stiles">${sensors.map(sensorTile).join("")}</div></section>`:""}`;
+    ${sec("Lys","bulb",lt.length?`<div class="tiles">${lt.map(x=>x[1]).join("")}</div>${grouped?'<p class="ghint">Grupper med tall: trykk for av/på, dra sidelengs for lysstyrke, hold inne for å styre hvert lys.</p>':""}`:"")}
+    ${sec("Varme og klima","flame",heat.length?`<div class="tiles">${heat.map(tile).join("")}</div>`:"")}
+    ${sec("Musikk og TV","speaker",media.length?`<div class="tiles">${media.map(tile).join("")}</div>`:"")}
+    ${sec("Annet","grid",other.length?`<div class="tiles">${other.map(tile).join("")}</div>`:"")}
+    ${sensors.length?`<section class="rsec"><h3>${ic("thermo")}Sensorer</h3><div class="stiles">${sensors.sort((a,b)=>{const v=d=>{const s=d.state||{};return (s.alarm_contact===true||s.alarm_fire===true)?0:1;};return v(a)-v(b)||byName(a,b);}).map(sensorTile).join("")}</div></section>`:""}`;
 }
 
 /* ═════════════ Detaljark ═════════════ */
@@ -2013,8 +2102,8 @@ const LISTS={
   weather:()=>{ const w=weatherSources(); return ["Vær","cloudsun","var(--c-energy)",[w.out,w.wind,w.rain,find(d=>has(d,"weather_description")&&where(d).floor==="ute")||find(d=>has(d,"weather_description"))].filter(Boolean)]; },
   contacts:()=>["Dører og vinduer","window","var(--c-ok)",devices.filter(d=>d.state&&"alarm_contact" in d.state&&d.state.alarm_contact!==null)]
 };
-function openSheet(id){ sheetFromList = !!sheetList && $("sheet").open; if(!sheetFromList) sheetList=null; sheetId=id; fillSheet(); if(!$("sheet").open) $("sheet").showModal(); }
-function openList(key){ if(!LISTS[key] && key!=="alerts" && key!=="dash") return; sheetList=key; sheetId=null; sheetFromList=false; fillSheet(); if(!$("sheet").open) $("sheet").showModal(); }
+function openSheet(id){ if(String(id).startsWith("grp:")) return openList(id); sheetFromList = !!sheetList && $("sheet").open; if(!sheetFromList) sheetList=null; sheetId=id; fillSheet(); if(!$("sheet").open) $("sheet").showModal(); }
+function openList(key){ if(!LISTS[key] && key!=="alerts" && key!=="dash" && !String(key).startsWith("grp:")) return; sheetList=key; sheetId=null; sheetFromList=false; fillSheet(); if(!$("sheet").open) $("sheet").showModal(); }
 function fillAlerts(){
   const iss=issues();
   const rows=iss.map(i=>`<div class="row click" data-action="open" data-id="${i.d.id}" role="button" tabindex="0" style="--acc:${i.crit?"var(--c-alert)":"var(--c-light)"}"><span class="ib">${ic(i.icon)}</span><div class="tx"><b>${esc(i.t)}</b><small>${esc(clean(i.d.name))}, ${esc(i.place)}</small></div></div>`).join("");
@@ -2029,6 +2118,8 @@ function fillDash(){
 function fillList(){
   if(sheetList==="alerts") return fillAlerts();
   if(sheetList==="dash") return fillDash();
+  if(String(sheetList).startsWith("grp:")){ const ls=grpDevs(sheetList); const n=ls.length?grpBase(ls[0].name):"Lys";
+    $("sheetIn").innerHTML = `<div class="grab"></div><div class="sh" style="--acc:var(--c-light)"><span class="ib">${ic("bulb")}</span><div><b id="shTitle">${esc(n.charAt(0).toUpperCase()+n.slice(1))}</b><small>${ls.filter(d=>d.state.onoff).length} av ${ls.length} på</small></div><button class="x" data-close aria-label="Lukk">×</button></div><div class="sbody"><div class="tiles">${ls.map(tile).join("")}</div><p class="hint" style="margin:10px 0 0">Trykk for av/på, dra sidelengs for lysstyrke. Hold inne for farge og flere valg.</p></div>`; return; }
   const [title,icon,acc,list]=LISTS[sheetList]();
   const rows=list.map(d=>{ const w=where(d), v=(d.type==="sensor"||!status(d))?primary(d).v:status(d); return `<div class="row click" data-action="open" data-id="${d.id}" role="button" tabindex="0" style="--acc:${acc}"><span class="ib">${ic(devIcon(d))}</span><div class="tx"><b>${esc(clean(d.name))}</b><small>${esc(w.room||w.floorRaw||"Hele huset")}</small></div><span class="val">${esc(v)}</span></div>`; }).join("");
   $("sheetIn").innerHTML = `<div class="grab"></div><div class="sh" style="--acc:${acc}"><span class="ib">${ic(icon)}</span><div><b id="shTitle">${esc(title)}</b><small>${list.length} enheter</small></div><button class="x" data-close aria-label="Lukk">×</button></div><div class="sbody"><div class="kvl">${rows||'<p class="hint">Ingenting å vise.</p>'}</div></div>`;
@@ -2151,6 +2242,7 @@ function endSlide(){
   if(!sl) return; clearTimeout(sl.timer); const s=sl; sl=null;
   if(s.moved){
     dragging=false; s.t.classList.remove("dragging"); swallowClick();
+    if(String(s.id).startsWith("grp:")){ if(s.v==null) return; const v=Math.round(s.v*100)/100, map={}; grpDevs(s.id).forEach(x=>{ map[x.id]= v<0.02 ? {onoff:false} : (typeof x.state.dim==="number" ? {onoff:true,dim:v} : {onoff:true}); }); setMany(map); return; }
     const d=byId(s.id), v=Math.round(s.v*100)/100; if(!d || s.v==null) return;
     if(s.cap==="dim"){ if(v<0.02){ if(d.state.onoff) setCap(d.id,"onoff",false); else render(); } else setMany({ [d.id]: d.state.onoff ? {dim:v} : {onoff:true, dim:v} }); }
     else setCap(d.id,s.cap,v);
@@ -2166,7 +2258,7 @@ document.addEventListener("click", e=>{
   if(b.hasAttribute("data-close")){ b.closest("dialog").close(); return; }
   const d = b.dataset.id && byId(b.dataset.id);
   switch(b.dataset.action){
-    case "tile-toggle": toggleDev(d); break;
+    case "tile-toggle": { const gid=b.dataset.id||""; if(gid.startsWith("grp:")){ const ls=grpDevs(gid), any=ls.some(x=>x.state.onoff), map={}; ls.forEach(x=>{ if(!!x.state.onoff===any) map[x.id]={onoff:!any}; }); setMany(map); break; } toggleDev(d); break; }
     case "open": if(d) openSheet(d.id); break;
     case "dashboards": openList("dash"); break;
     case "setview": $("sheet").close(); setView(b.dataset.k); break;
@@ -2185,7 +2277,7 @@ document.addEventListener("click", e=>{
       (async()=>{ if(!(await ask(`Slå av ${on.length} lys i hele huset og ute?`))) return;
         const map={}; on.forEach(x=>map[x.id]={onoff:false}); setMany(map); toast(`${on.length} lys slått av`); })(); break; }
     case "mcp-retry": mcpConnect(); break;
-    case "tab": view=b.dataset.key; render(); window.scrollTo({top:$("tabs").offsetTop-8,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); break;
+    case "tab": { const was=view; view=b.dataset.key; render(); if(view!=="overview") window.scrollTo({top:0,behavior:"auto"}); else if(was!=="overview") window.scrollTo({top:0,behavior:"auto"}); const sel=$("tabs").querySelector('[aria-selected="true"]'); if(sel) sel.scrollIntoView({inline:"center",block:"nearest",behavior:"auto"}); break; }
     case "room-lights": e.stopPropagation(); roomLights(b.dataset.key); break;
     case "settings": $("hUrl").value=conn.url||""; $("hKey").value=""; $("connMsg").textContent = mcp ? "Her er siden koblet til Homey gjennom Homey-koblingen din i Claude, så du trenger ingen API-nøkkel." : (mode==="live"?"Tilkoblet nå.":""); $("setDlg").showModal(); break;
   }
@@ -2414,9 +2506,10 @@ function costModel(){
   return {months, daily, ytd, ytdKWh, avg, cm, yearProj, unit, y, actual};
 }
 
+const BOOT_T=Date.now();
 function costSection(){
   const M=costModel();
-  if(!M) return (mode==="mcp"||mode==="live") ? `<section><div class="sec-h"><h2>Strømkost ${new Date().getFullYear()}</h2></div><div class="panel glass cost-empty">Henter forbruk fra Tibber …</div></section>` : "";
+  if(!M) return (mode==="mcp"||mode==="live") ? `<section><div class="sec-h"><h2>Strømkost ${new Date().getFullYear()}</h2></div><div class="panel glass cost-empty">${Date.now()-BOOT_T>45000?"Fikk ikke hentet forbruk fra Tibber akkurat nå – prøver igjen automatisk.":"Henter forbruk fra Tibber …"}</div></section>` : "";
   const kr=v=>num(Math.round(v),0)+" kr", now=new Date();
   const {months, daily, cm}=M;
   // Månedsstolper
