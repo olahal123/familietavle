@@ -32,8 +32,8 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
 
     private static final String BASE = "https://olahal123.github.io/familietavle/";
-    private static final String[] VIEWS = {"index.html", "entre.html", "bad.html", "kjokken.html"};
-    private static final String[] VIEW_NAMES = {"Familietavle (TV)", "Entré", "Bad", "Kjøkken"};
+    private static final String[] VIEWS = {"index.html", "entre.html", "bad.html", "kjokken.html", "oversikt.html"};
+    private static final String[] VIEW_NAMES = {"Familietavle (TV)", "Entré", "Bad", "Kjøkken", "Oversikt (hele huset)"};
     private static final long RELOAD_AFTER_MS = 3 * 60 * 60 * 1000L;
 
     private WebView web;
