@@ -441,6 +441,23 @@ body.in-room .room-hd{margin-top:10px}
 .cgrid.one{grid-template-columns:1fr}
 .cgrid.one .cchart{max-height:210px}
 .cmore{margin-top:12px;width:100%;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+
+/* Strøm nå + effektvakt i toppen */
+.hpow{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:20px;min-height:64px;max-width:460px;min-width:0}
+.hpow[hidden]{display:none}
+.hp-top{display:flex;align-items:center;gap:10px;flex:none}
+.hp-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(76,201,240,.16);color:#4CC9F0;font-size:18px;flex:none}
+.hpow small{display:block;color:var(--muted);font-size:.78rem;font-weight:600}
+.hpow b{font-family:var(--display);font-size:1.6rem;font-weight:800;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hpow b i{font-style:normal;font-size:.95rem;font-weight:600;color:var(--muted)}
+.hpow.hi .hp-ic{background:rgba(255,179,71,.18);color:#FFB347}
+.hpow.max .hp-ic,.hpow.act .hp-ic{background:rgba(255,107,107,.18);color:#FF6B6B}
+.hpow.act{border-color:rgba(255,107,107,.45)}
+.hp-av{min-width:0;padding-left:14px;border-left:1px solid rgba(255,255,255,.12)}
+.hp-av small{color:#FF8A8A}
+.hp-av span{display:block;font-size:.88rem;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.in-room .hpow{display:none}
+@media (max-width:620px){ .hd-r{flex-wrap:wrap} .hd-r>.wx{flex:1 1 0;min-width:0} .hpow{order:9;flex:1 1 100%;max-width:none;padding:8px 12px;min-height:52px} .hpow b{font-size:1.3rem} .hp-ic{width:32px;height:32px} }
 </style>
 </head>
 <body>
@@ -457,6 +474,7 @@ body.in-room .room-hd{margin-top:10px}
       <button class="iconbtn glass" data-action="dashboards" aria-label="Velg dashbord" id="dashBtn"></button>
       <button class="iconbtn glass bellbtn" data-action="list" data-list="alerts" aria-label="Varsler" id="bellBtn"></button>
       <button class="iconbtn glass" data-action="settings" aria-label="Tilkobling og innstillinger" id="setBtn"></button>
+      <div class="hpow glass" id="hpow" hidden></div>
     </div>
   </header>
 
@@ -1849,8 +1867,21 @@ function roomCard(r){
 }
 
 /* ═════════════ Render ═════════════ */
+const HP_PULSE="ab6ae83a-a361-42d5-a9ea-3adfa718ba11";
+const HP_AV=[["varme_toalett_pauset_av_flow","Varme toalett 1. etg"],["varme2_pauset_av_flow","Varme stue 2. etg"],["tesla_pauset_av_flow","Billader skrudd ned"],["vvb_pauset_av_flow","Varmtvannsbereder"]];
+function renderHPow(){
+  const el=$("hpow"); if(!el) return;
+  const p=byId(HP_PULSE)||find(d=>/pulse/i.test(d.name)&&d.state&&typeof d.state.measure_power==="number");
+  const w=p&&p.state?p.state.measure_power:null;
+  if(typeof w!=="number"){ el.hidden=true; return; }
+  const av=HP_AV.filter(([n])=>{ const v=hv.list.find(x=>x.name===n); return v&&v.value===true; }).map(x=>x[1]);
+  const kw=w/1000; el.hidden=false;
+  el.className="hpow glass"+(kw>=9?" max":kw>=6?" hi":"")+(av.length?" act":"");
+  el.innerHTML=`<div class="hp-top"><span class="hp-ic">${ic("power")}</span><div><small>Strøm nå</small><b>${kw.toLocaleString("nb-NO",{minimumFractionDigits:1,maximumFractionDigits:1})}<i> kW</i></b></div></div>${av.length?`<div class="hp-av"><small>Effektvakta har slått av</small><span>${av.map(esc).join(" · ")}</span></div>`:""}`;
+}
 function render(){
   const now=new Date(), h=now.getHours();
+  try{ renderHPow(); }catch(e){}
   $("date").textContent = now.toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"}).replace(/^./,c=>c.toUpperCase()) + ", " + now.toLocaleTimeString("nb-NO",{hour:"2-digit",minute:"2-digit"});
   $("hello").textContent = (h<5?"God natt":h<10?"God morgen":h<17?"God dag":h<22?"God kveld":"God natt") + ", Ola";
   $("setBtn").innerHTML = ic("sliders"); $("setIc").innerHTML = ic("bolt");
@@ -2608,9 +2639,10 @@ async function refreshVars(){
     hv.list=list.map(v=>({id:v.id,name:v.name,type:v.type,value:v.value}));
   }catch(e){}
   hv.fetchedAt=Date.now(); hv.busy=false;
+  try{ renderHPow(); }catch(e){}
   if(typeof wall!=="undefined" && wall && wall.on()) wall.update();
 }
-setInterval(()=>{ let kj=false; try{ kj=wall&&wall.on()&&wall.current()==="kjokken"; }catch(e){} if((mode==="mcp"||mode==="live") && !document.hidden && Date.now()-hv.fetchedAt>(kj?60000:600000)) refreshVars(); },15000);
+setInterval(()=>{ let kj=false; try{ kj=!(wall&&wall.on())||wall.current()==="kjokken"; }catch(e){ kj=true; } if((mode==="mcp"||mode==="live") && !document.hidden && Date.now()-hv.fetchedAt>(kj?60000:600000)) refreshVars(); },15000);
 async function setVarByName(name,value){
   let v=hv.list.find(x=>x.name===name);
   if((!v||!v.id) && (mode==="mcp"||mode==="live")){ await refreshVars(); v=hv.list.find(x=>x.name===name); }
