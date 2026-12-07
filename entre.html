@@ -621,10 +621,27 @@ body.in-room .hpow{display:none}
 .juldek .snomann svg{width:100%;height:auto;display:block;overflow:visible}
 .juldek .snomann svg *{transform-box:fill-box}
 .juldek .snomann .sm-kropp{transform-origin:50% 100%;animation:smhopp 6s ease-in-out infinite}
-.juldek .snomann.h .sm-kropp{animation:smtreff 14s ease-in-out infinite}
+.juldek .snomann.h .sm-kropp{animation:smhopp 7s ease-in-out -2s infinite}
 .juldek .snomann .sm-arm-h{transform-origin:0% 100%;animation:smvink 2.2s ease-in-out infinite}
-.juldek .snomann.v .sm-arm-h{animation:smkast 14s ease-in-out infinite}
-.juldek .snomann.v .sm-ball{animation:smball 14s linear infinite}
+.juldek .snomann.v .sm-ball{opacity:0}
+.juldek .snomann.v.kast .sm-arm-h{animation:smkast2 .75s ease-in-out}
+.juldek .snomann.h.kast .sm-arm-v{animation:smkast3 .75s ease-in-out}
+.juldek .snomann.au .sm-kropp{animation:smau .7s ease-in-out}
+@keyframes smkast2{0%,100%{transform:rotate(0)}35%{transform:rotate(34deg)}70%{transform:rotate(-46deg)}}
+@keyframes smkast3{0%,100%{transform:rotate(0)}35%{transform:rotate(-30deg)}70%{transform:rotate(44deg)}}
+@keyframes smau{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) translateX(-3%)}55%{transform:rotate(6deg)}80%{transform:rotate(-2deg)}}
+.juldek .snoball{display:none}
+.juldek .snolag{position:absolute;inset:0}
+.juldek .sb-fly{position:absolute;left:0;top:0;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#DCE6F6);box-shadow:0 3px 5px rgba(0,0,0,.35);will-change:transform}
+.juldek .sb-klump{position:absolute;width:var(--z,16px);height:calc(var(--z,16px)*.78);margin:calc(var(--z,16px)*-.6) 0 0 calc(var(--z,16px)*-.5);border-radius:52% 48% 44% 50%/62% 58% 40% 42%;background:radial-gradient(ellipse at 38% 30%,#fff 0 35%,#EAF1FB 60%,#C9D7EC);box-shadow:0 3px 5px rgba(0,0,0,.3),inset -2px -3px 4px rgba(150,175,215,.35);transition:width .35s,height .35s,margin .35s,opacity 2s,left .6s,top .6s}
+.juldek .sb-klump::before,.juldek .sb-klump::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#E3EBF8)}
+.juldek .sb-klump::before{width:42%;height:48%;left:-14%;top:30%}
+.juldek .sb-klump::after{width:36%;height:44%;right:-12%;top:38%}
+.juldek .sb-klump.pop{animation:sbpop .4s ease-out}
+.juldek .sb-klump.smelt{opacity:0}
+@keyframes sbpop{0%{transform:scale(.4,1.4)}55%{transform:scale(1.25,.8)}100%{transform:scale(1)}}
+.juldek .sb-sprut{position:absolute;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.juldek .sb-fly,.juldek .sb-sprut{display:none}}
 .juldek .snomann .sm-arm-v{transform-origin:100% 100%;animation:smvink2 3.4s ease-in-out infinite}
 .juldek .snomann .sm-hode{transform-origin:50% 100%;animation:smhode 5s ease-in-out infinite}
 .juldek .snomann .sm-oyne{transform-origin:50% 50%;animation:smblunk 4.2s infinite}
@@ -644,6 +661,17 @@ body.in-room .hpow{display:none}
 @keyframes sbx{0%,95.9%{opacity:0;transform:translateX(0)}96%{opacity:1;transform:translateX(0)}99.6%{opacity:1;transform:translateX(100%)}100%{opacity:0;transform:translateX(100%)}}
 @keyframes sby{0%,96%{transform:translate(0,0)}97.8%{transform:translate(0,-26vh)}99.6%{transform:translate(0,0)}100%{transform:translate(0,0)}}
 .juldek .snoball{animation-delay:0s}.juldek .snomann.h .sm-kropp{animation-delay:-1.95s}
+
+.juldek .snomann.hattav .sm-hatt{animation:smhattav 1.8s cubic-bezier(.3,.6,.4,1)}
+@keyframes smhattav{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(20%,-120%) rotate(200deg)}60%{transform:translate(35%,-60%) rotate(330deg)}80%{transform:translate(10%,-15%) rotate(370deg)}100%{transform:translate(0,0) rotate(360deg)}}
+.juldek .snomann.jubel .sm-kropp{animation:smjubel 1.2s ease-in-out}
+@keyframes smjubel{0%,100%{transform:translateY(0)}20%{transform:translateY(-14%) rotate(-5deg)}40%{transform:translateY(0)}60%{transform:translateY(-10%) rotate(5deg)}80%{transform:translateY(0)}}
+.juldek .snomann.jubel .sm-arm-v,.juldek .snomann.jubel .sm-arm-h{animation:smvink .3s ease-in-out 4}
+.juldek .alv.truffet svg{animation:alrist 1.1s ease-in-out!important}
+@keyframes alrist{0%,100%{transform:rotate(0) translateX(0)}10%{transform:rotate(-14deg) translateX(-4px)}25%{transform:rotate(12deg) translateX(4px)}40%{transform:rotate(-10deg)}55%{transform:rotate(8deg)}70%{transform:rotate(-4deg)}}
+.juldek .sb-boble{position:absolute;padding:5px 11px;border-radius:14px;background:#fff;color:#1B2A4A;font:800 clamp(13px,2vh,17px)/1.2 "Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.4);animation:sbboble 1.9s ease-out forwards;z-index:3}
+.juldek .sb-boble::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+@keyframes sbboble{0%{opacity:0;transform:translateY(8px) scale(.6)}12%{opacity:1;transform:translateY(0) scale(1.08)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 /* Julealver på infoboksene */
 .juldek .alvlag{position:absolute;inset:0}
 .juldek .alv{position:absolute;width:var(--aw,54px);transition:left .6s ease,top .6s ease,opacity .5s}
@@ -3737,7 +3765,7 @@ function julPynt(on,v){ const r=host.shadowRoot; if(!r) return; ["julsno","julgi
       </g>
       <path d="M28 48 q22 12 44 0 l2 8 q-24 12 -48 0 Z" fill="${hat?"#D7182A":"#1F7A4D"}"/><path d="M62 54 l8 26 l-10 1 l-4 -22 Z" fill="${hat?"#D7182A":"#1F7A4D"}"/><path d="M28 50 h46" stroke="#fff" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/>
       </g></svg>`;
-    dh+=`<div class="snomann v">${sm(true,"v")}</div><div class="snomann h">${sm(false,"h")}</div><div class="snoball"><i></i></div><div class="alvlag"></div>`;
+    dh+=`<div class="snomann v">${sm(true,"v")}</div><div class="snomann h">${sm(false,"h")}</div><div class="snoball"><i></i></div><div class="snolag"></div><div class="alvlag"></div>`;
   }
 
   if(v==="jx"){
@@ -3830,9 +3858,77 @@ function alvPlasser(){
     const y=p.t==="sitter"?b.top-62*sc+2:p.t==="titter"?b.top-50*sc:b.bottom-4*sc;
     el.style.left=Math.round(x)+"px"; el.style.top=Math.round(y)+"px"; });
 }
-function alvStart(on){ clearInterval(alvT); alvT=null; if(!on) return; setTimeout(alvPlasser,300); alvT=setInterval(alvPlasser,3000); }
+
+/* Snøballkrig: snømennene kaster ofte, og snøen fester seg som klumper på boksene */
+let snoT=null; const sno={klumper:[],n:0};
+function snoKort(){ const r=host.shadowRoot; return r?[...r.querySelectorAll("#main .card,#main .modes")]:[]; }
+function snoPos(k){ const kort=snoKort()[k.ci]; if(!kort) return null; const b=kort.getBoundingClientRect(); if(b.width<40) return null; return {x:b.left+b.width*k.fx, y:b.top+(k.topp?2:b.height*k.fy)}; }
+function snoTegn(){ const r=host.shadowRoot, lag=r&&r.querySelector(".juldek .snolag"); if(!lag) return;
+  sno.klumper.forEach(k=>{ const p=snoPos(k); if(!k.el){ k.el=document.createElement("i"); k.el.className="sb-klump pop"; lag.appendChild(k.el); setTimeout(()=>k.el&&k.el.classList.remove("pop"),450); }
+    if(!p){ k.el.style.display="none"; return; } k.el.style.display=""; k.el.style.left=p.x.toFixed(1)+"px"; k.el.style.top=p.y.toFixed(1)+"px"; k.el.style.setProperty("--z",k.z+"px"); }); }
+function snoSprut(lag,x,y){ for(let i=0;i<7;i++){ const d=document.createElement("i"); d.className="sb-sprut"; d.style.left=x+"px"; d.style.top=y+"px"; lag.appendChild(d);
+  const a=-Math.PI*(0.1+Math.random()*0.8), v=18+Math.random()*26; d.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+14}px)`,opacity:0}],{duration:420+Math.random()*200,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>d.remove(); } }
+
+const snoTilf=a=>a[Math.floor(Math.random()*a.length)];
+function snoBoble(lag,x,y,t){ const b=document.createElement("b"); b.className="sb-boble"; b.textContent=t; lag.appendChild(b);
+  const w=b.offsetWidth||60; b.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+"px"; b.style.top=Math.max(6,y-b.offsetHeight)+"px"; setTimeout(()=>b.remove(),1900); }
+function snoAlvTreff(lag,x,y){ const r=host.shadowRoot; const alver=[...r.querySelectorAll(".juldek .alvlag .alv")];
+  for(const a of alver){ const b=a.getBoundingClientRect(); if(x>b.left-26&&x<b.right+26&&y>b.top-20&&y<b.bottom+26){
+    a.classList.remove("truffet"); void a.offsetWidth; a.classList.add("truffet"); setTimeout(()=>a.classList.remove("truffet"),1200);
+    snoBoble(lag,b.left+b.width/2,b.top-4,snoTilf(["Hei!","Ikke meg!","Brrr!","Jeg er på jobb!","Nå blir jeg sur!","Pass deg!"])); return true; } } return false; }
+function snoRas(k,lag){ const p=snoPos(k); sno.klumper=sno.klumper.filter(x=>x!==k); const el=k.el; if(!el) return; if(!p){ el.remove(); return; }
+  el.classList.remove("pop"); el.style.transition="none";
+  el.animate([{transform:"translate(0,0) rotate(0)"},{transform:"translate(6px,-6px) rotate(8deg)",offset:.15},{transform:`translate(${Math.random()<.5?-30:30}px,${innerHeight-p.y+60}px) rotate(${Math.random()<.5?-160:160}deg)`}],{duration:1100,easing:"cubic-bezier(.5,0,.9,.6)"}).onfinish=()=>el.remove();
+  snoBoble(lag,p.x,p.y-k.z,snoTilf(["Rasfare! ❄️","Oi oi oi!","Den ble for tung!","Snøskred!"])); }
+function snoKast(){
+  const r=host.shadowRoot; if(!r||host.hidden||document.hidden) return; const lag=r.querySelector(".juldek .snolag"); if(!lag) return;
+  const fra=Math.random()<.55?"v":"h", sm=r.querySelector(".juldek .snomann."+fra), annen=r.querySelector(".juldek .snomann."+(fra==="v"?"h":"v")); if(!sm) return;
+  const sb=sm.getBoundingClientRect(); let x0=sb.left+sb.width*(fra==="v"?.82:.2), y0=sb.top+sb.height*(fra==="v"?.36:.42);
+  let mål=null, kortI=-1, topp=false, fx=0, fy=0, alv=null;
+  const alver=[...r.querySelectorAll(".juldek .alvlag .alv")];
+  if(alver.length&&Math.random()<.14){ alv=snoTilf(alver); const ab=alv.getBoundingClientRect(), offer=snoTilf([sm,annen].filter(Boolean)), ob=offer.getBoundingClientRect();
+    x0=ab.left+ab.width/2; y0=ab.top+ab.height*.35; mål={x:ob.left+ob.width*.5,y:ob.top+ob.height*.25,sm:offer};
+    snoBoble(lag,x0,ab.top-4,snoTilf(["Hevn! 😈","Nå er det min tur!","Ta den!"])); alv.classList.remove("truffet"); void alv.offsetWidth; alv.classList.add("truffet"); setTimeout(()=>alv.classList.remove("truffet"),1200); }
+  const kort=snoKort().map((e,i)=>({i,b:e.getBoundingClientRect()})).filter(o=>o.b.width>60&&o.b.height>40&&o.b.top>-10&&o.b.bottom<innerHeight+10);
+  if(alv){}
+  else if(annen && Math.random()<.2){ const ab=annen.getBoundingClientRect(); mål={x:ab.left+ab.width*.5,y:ab.top+ab.height*.45,sm:annen}; }
+  else if(kort.length){
+    // Litt oftere de nærmeste boksene, og helst på toppkanten der snøen blir liggende
+    const o=kort[Math.floor(Math.random()*kort.length)]; kortI=o.i; topp=Math.random()<.8;
+    fx=topp?.06+Math.random()*.88:(Math.random()<.5?.006:.994); fy=topp?0:.18+Math.random()*.64;
+    const gammel=sno.klumper.filter(k=>k.ci===kortI&&k.topp===topp&&Math.abs(k.fx-fx)*o.b.width<34&&(topp||Math.abs(k.fy-fy)*o.b.height<30));
+    if(gammel.length&&Math.random()<.75){ fx=gammel[0].fx; fy=gammel[0].fy; }
+    mål={x:o.b.left+o.b.width*fx,y:topp?o.b.top+2:o.b.top+o.b.height*fy};
+  }
+  if(!mål) return;
+  if(!alv&&Math.random()<.12) snoBoble(lag,sb.left+sb.width*.5,sb.top-6,snoTilf(["Pass på!","Fanget? 😏","Neste!","Snøballkrig!"]));
+  if(!alv){ sm.classList.remove("kast"); void sm.offsetWidth; sm.classList.add("kast"); setTimeout(()=>sm.classList.remove("kast"),800); }
+  const ball=document.createElement("i"); ball.className="sb-fly"; lag.appendChild(ball);
+  const dx=mål.x-x0, dy=mål.y-y0, dist=Math.hypot(dx,dy), høy=Math.max(60,Math.min(innerHeight*.35,dist*.32)), steg=16, kf=[];
+  for(let n=0;n<=steg;n++){ const t=n/steg; kf.push({transform:`translate(${(x0+dx*t).toFixed(1)}px,${(y0+dy*t-4*høy*t*(1-t)).toFixed(1)}px) rotate(${t*540}deg) scale(${1+.25*Math.sin(t*Math.PI)})`}); }
+  const dur=Math.max(650,Math.min(1300,dist*1.15));
+  setTimeout(()=>{ ball.animate(kf,{duration:dur,easing:"linear"}).onfinish=()=>{ ball.remove(); snoSprut(lag,mål.x,mål.y);
+    if(mål.sm){ mål.sm.classList.remove("au","hattav"); void mål.sm.offsetWidth; mål.sm.classList.add("au","hattav"); setTimeout(()=>mål.sm.classList.remove("au"),750); setTimeout(()=>mål.sm.classList.remove("hattav"),1900);
+      const hb=mål.sm.getBoundingClientRect(); snoBoble(lag,hb.left+hb.width*.5,hb.top-6,snoTilf(["Au!","Hei!!","Oi, hatten!","Juks!","Det var kaldt!"]));
+      if(alv){ const ab=alv.getBoundingClientRect(); setTimeout(()=>snoBoble(lag,ab.left+ab.width/2,ab.top-4,snoTilf(["Ha! 😆","Alvene vinner!","Bingo!"])),500); return; }
+      setTimeout(()=>{ const kb=sm.getBoundingClientRect(); sm.classList.add("jubel"); setTimeout(()=>sm.classList.remove("jubel"),1300); snoBoble(lag,kb.left+kb.width*.5,kb.top-6,snoTilf(["Treff! 😆","Ha ha!","Bingo!","Midt i blinken!"])); },500); return; }
+    snoAlvTreff(lag,mål.x,mål.y);
+    if(Math.random()<.25) snoBoble(lag,(fra==="v"?sb.left+sb.width*.6:sb.left+sb.width*.4),sb.top-6,snoTilf(["Treff!","Yes!","Ha!","Pang!","Den satt!"]));
+    const nær=sno.klumper.find(k=>k.ci===kortI&&k.topp===topp&&Math.abs(k.fx-fx)<.02&&Math.abs(k.fy-fy)<.02);
+    if(nær){ nær.z=nær.z+6; if(nær.z>44){ snoRas(nær,lag); snoTegn(); return; } nær.t=Date.now(); if(nær.el){ nær.el.classList.remove("pop"); void nær.el.offsetWidth; nær.el.classList.add("pop"); } }
+    else { sno.klumper.push({ci:kortI,fx,fy,topp,z:17+Math.round(Math.random()*5),t:Date.now()});
+      const påKort=sno.klumper.filter(k=>k.ci===kortI); if(påKort.length>7) snoSmelt(påKort[0]);
+      if(sno.klumper.length>40) snoSmelt(sno.klumper[0]); }
+    snoTegn(); }; },260);
+}
+function snoSmelt(k){ sno.klumper=sno.klumper.filter(x=>x!==k); if(k.el){ k.el.classList.add("smelt"); setTimeout(()=>k.el&&k.el.remove(),2100); } }
+function snoStart(on){ clearTimeout(snoT); snoT=null; sno.klumper.forEach(k=>k.el&&k.el.remove()); sno.klumper=[]; if(!on) return;
+  const loop=()=>{ try{ snoKast(); const nå=Date.now(); sno.klumper.filter(k=>nå-k.t>12*60000).forEach(snoSmelt); snoTegn(); }catch(e){} snoT=setTimeout(loop,2200+Math.random()*2600); };
+  snoT=setTimeout(loop,1500); }
+addEventListener("resize",()=>{ if(snoT) snoTegn(); });
+function alvStart(on){ clearInterval(alvT); alvT=null; if(!on) return; setTimeout(alvPlasser,300); alvT=setInterval(()=>{ alvPlasser(); try{ snoTegn(); }catch(e){} },3000); }
 addEventListener("resize",()=>{ if(alvT) alvPlasser(); });
-function setTheme(t){ theme=t; const jv={jul:"jr",nisse:"jn",gull:"jg",fest:"jf",rampe:"jx"}[t], jul=!!jv; host.classList.toggle("jul",jul); ["jr","jn","jg","jf","jx"].forEach(c=>host.classList.toggle(c,c===jv)); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",jul?"dark":t); try{ julPynt(jul,jv); }catch(e){} try{ alvStart(jv==="jf"); }catch(e){} try{ rampeStart(jv==="jx"); }catch(e){} try{ localStorage.setItem("panel-theme",t); }catch(e){} }
+function setTheme(t){ theme=t; const jv={jul:"jr",nisse:"jn",gull:"jg",fest:"jf",rampe:"jx"}[t], jul=!!jv; host.classList.toggle("jul",jul); ["jr","jn","jg","jf","jx"].forEach(c=>host.classList.toggle(c,c===jv)); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",jul?"dark":t); try{ julPynt(jul,jv); }catch(e){} try{ alvStart(jv==="jf"); }catch(e){} try{ snoStart(jv==="jf"); }catch(e){} try{ rampeStart(jv==="jx"); }catch(e){} try{ localStorage.setItem("panel-theme",t); }catch(e){} }
 try{ setTheme(localStorage.getItem("panel-theme")||"dark"); }catch(e){ setTheme("dark"); }
 let clockT=null, skyStarted=false;
 function show(k){
