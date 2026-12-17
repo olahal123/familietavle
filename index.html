@@ -4012,6 +4012,11 @@ function show(k){
   if(location.hash.slice(1)!==dash) history.replaceState(null,"","#"+dash);
   keepAwake();
 }
+/* Frys-vakt: hjerteslag for appen, og ny lasting hvis siden har stått frosset */
+(function(){ let sist=Date.now(); window.__slag=String(sist);
+  setInterval(()=>{ const n=Date.now(); if(n-sist>180000 && !document.hidden){ try{ location.reload(); }catch(e){} return; } sist=n; window.__slag=String(n); },10000);
+  const vekk=()=>{ if(document.hidden||host.hidden) return; try{ renderClock(); renderSun(); }catch(e){} sist=Date.now(); };
+  document.addEventListener("visibilitychange",vekk); addEventListener("focus",vekk); addEventListener("pageshow",vekk); })();
 function hide(){ closeCal(); host.hidden=true; document.documentElement.style.overflow=""; clearInterval(clockT); }
 function update(){ if(host.hidden) return; sync(); render(); }
 function dashboards(){ sync(); return [{k:"entre",name:"Entré",icon:"door",sub:"Veggpanel: garasje, lås, moduser og lys"},{k:"bad",name:"Bad",icon:"bath",sub:"Veggpanel: vær time for time, lukket-status og garasje"},{k:"tavle",name:"Familietavle",icon:"star",sub:"TV: dagen, Olivers ukeplan, kalender og vær"}].concat(rooms().map(r=>({k:r.slug,name:r.name,icon:roomIcon(r.name),sub:`${r.devs.length} enheter`}))); }

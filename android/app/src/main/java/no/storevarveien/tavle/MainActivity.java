@@ -22,6 +22,9 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebViewRenderProcess;
+import android.webkit.WebViewRenderProcessClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -51,6 +54,51 @@ public class MainActivity extends Activity {
                 | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
 
+        lagWeb();
+        hideSystemUi();
+
+        if (prefs.getString("url", "").isEmpty()) showSetup(true);
+        else loadBoard();
+        handler.postDelayed(vakt, VAKT_MS);
+    }
+
+    /* ── Vakt: sjekker at siden lever (hjerteslag), og starter visningen på nytt hvis den henger eller krasjer ── */
+    private static final long VAKT_MS = 60 * 1000L;
+    private String sisteSlag = "";
+    private int likeSlag = 0;
+    private boolean aktiv = false;
+    private long sisteSvar = 0;
+    private final Runnable vakt = new Runnable() {
+        @Override public void run() {
+            try {
+                if (aktiv && !setupOpen && web != null && lastLoad > 0 && System.currentTimeMillis() - lastLoad > 90 * 1000L) {
+                    final long sendt = System.currentTimeMillis();
+                    web.evaluateJavascript("(function(){return String(window.__slag||'')})()", v -> {
+                        sisteSvar = System.currentTimeMillis();
+                        String slag = v == null ? "" : v;
+                        if (slag.isEmpty() || slag.equals("\"\"") || slag.equals("null")) return;
+                        if (slag.equals(sisteSlag)) likeSlag++; else { likeSlag = 0; sisteSlag = slag; }
+                        if (likeSlag >= 3) { likeSlag = 0; loadBoard(); }
+                    });
+                    // Svarer ikke siden på 3 minutter, er tråden låst – bygg visningen på nytt
+                    if (sisteSvar > 0 && sendt - sisteSvar > 3 * VAKT_MS) { sisteSvar = 0; nyWeb(); }
+                    else if (sisteSvar == 0) sisteSvar = sendt;
+                }
+            } catch (Exception ignored) {}
+            handler.postDelayed(this, VAKT_MS);
+        }
+    };
+
+    private void nyWeb() {
+        try {
+            if (web != null) { ((ViewGroup) web.getParent()).removeView(web); web.destroy(); }
+        } catch (Exception ignored) {}
+        lagWeb();
+        hideSystemUi();
+        loadBoard();
+    }
+
+    private void lagWeb() {
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0B1220"));
         WebSettings s = web.getSettings();
@@ -71,6 +119,12 @@ public class MainActivity extends Activity {
                 }
             }
             @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // Visningen krasjet (f.eks. tom for minne) – start den på nytt i stedet for å vise et frosset bilde
+                handler.post(MainActivity.this::nyWeb);
+                return true;
+            }
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri u = req.getUrl();
                 if (u != null && "intent".equals(u.getScheme())) {
@@ -80,11 +134,15 @@ public class MainActivity extends Activity {
                 return false;
             }
         });
+        if (Build.VERSION.SDK_INT >= 29) {
+            web.setWebViewRenderProcessClient(new WebViewRenderProcessClient() {
+                @Override public void onRenderProcessUnresponsive(WebView view, WebViewRenderProcess rp) {
+                    if (rp != null) rp.terminate();   // utløser onRenderProcessGone → ny visning
+                }
+                @Override public void onRenderProcessResponsive(WebView view, WebViewRenderProcess rp) {}
+            });
+        }
         setContentView(web);
-        hideSystemUi();
-
-        if (prefs.getString("url", "").isEmpty()) showSetup(true);
-        else loadBoard();
     }
 
     private void loadBoard() {
@@ -97,6 +155,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        aktiv = true; sisteSvar = 0; likeSlag = 0;
         hideSystemUi();
         web.onResume();
         if (!setupOpen && lastLoad > 0 && System.currentTimeMillis() - lastLoad > RELOAD_AFTER_MS) loadBoard();
@@ -105,6 +164,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        aktiv = false;
         web.onPause();
     }
 
