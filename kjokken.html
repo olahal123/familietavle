@@ -699,8 +699,46 @@ body.in-room .hpow{display:none}
 @keyframes alvink{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-50deg)}80%{transform:rotate(-20deg)}90%{transform:rotate(-50deg)}}
 @keyframes alpendel{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 @keyframes altitt{0%,100%{transform:translateY(55%)}12%,55%{transform:translateY(0)}62%{transform:translateY(0) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}80%{transform:translateY(55%)}}
+.juldek .olflagg{position:absolute;top:2px;left:50%;width:264px;height:64px;margin-left:-132px;pointer-events:none}
+.juldek .olflagg svg{position:absolute;left:0;top:0;width:264px;height:40px;overflow:visible}
+.juldek .olflagg b{position:absolute;width:32px;height:40px;margin-left:-16px;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 0;animation:julsving var(--d,3s) ease-in-out var(--w,0s) infinite alternate}
+.juldek .olflagg b i{display:block;width:100%;height:100%;font-style:normal;animation:olglod 6s ease-in-out var(--g,0s) infinite}
+.juldek .olflagg b span{display:block;width:100%;height:100%;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%);color:#fff;font:900 17px/24px "Segoe Print","Comic Sans MS","Chalkboard SE",cursive;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+@keyframes olglod{0%,78%,100%{filter:brightness(1)}84%{filter:brightness(1.8) drop-shadow(0 0 7px #fff)}}
+.juldek .olflagg b.spinn{animation:olspinn .9s ease-in-out}
+@keyframes olspinn{from{transform:rotateY(0)}to{transform:rotateY(720deg)}}
+.juldek .pkhus,.juldek .pkmann,.juldek .katt{position:absolute;display:none;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 6px 9px rgba(0,0,0,.5))}
+.juldek .pkhus svg,.juldek .pkmann svg,.juldek .katt svg{width:100%;height:auto;display:block;overflow:visible}
+.juldek .pkhus svg *,.juldek .katt svg *{transform-box:fill-box}
+.juldek .pkhus .pk-royk circle{opacity:0;transform-origin:50% 50%;animation:pkroyk 4s ease-out infinite}
+@keyframes pkroyk{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.75}100%{opacity:0;transform:translate(16px,-44px) scale(1.9)}}
+.juldek .pkhus .pk-vin{animation:pkvin 3.4s ease-in-out infinite}
+@keyframes pkvin{0%,100%{fill:#FFD36B}50%{fill:#FFAE3A}}
+.juldek .pkhus .pk-dor{transform-origin:0% 50%;transition:transform .45s ease}
+.juldek .pkhus.apen .pk-dor{transform:scaleX(.12)}
+.juldek .pkmann{transform-origin:50% 100%;animation:pkvink 2.6s ease-in-out infinite}
+@keyframes pkvink{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.juldek .pkmann.lop{animation:none}
+.juldek .katt .k-hale{transform-origin:0% 100%;animation:khale 3s ease-in-out infinite}
+@keyframes khale{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+.juldek .katt .k-pust{transform-origin:50% 100%;animation:kpust 3.2s ease-in-out infinite}
+@keyframes kpust{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.05)}}
+.juldek .katt .k-zzz{font:900 12px "Comic Sans MS",cursive;opacity:0;animation:kzzz 3.6s ease-in-out infinite}
+@keyframes kzzz{0%{opacity:0;transform:translate(0,4px)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-16px)}}
+.juldek .katt .k-apen{display:none}
+.juldek .katt.vaken .k-apen{display:inline}.juldek .katt.vaken .k-lukket,.juldek .katt.vaken .k-zzz{display:none}
+.juldek .katt.vaken .k-pust{animation:khopp .55s ease-out}
+@keyframes khopp{0%,100%{transform:translateY(0)}40%{transform:translateY(-22%) scaleY(1.08)}}
+.juldek .sb-boble.lang{white-space:normal;width:max-content;max-width:min(320px,38vw);text-align:center}
+.juldek .js-konf{position:absolute;left:0;top:0;width:8px;height:12px;border-radius:2px;pointer-events:none}
+.juldek .js-strale{position:absolute;pointer-events:none;background:linear-gradient(rgba(170,255,170,.6),rgba(170,255,170,.06));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);animation:julblink .5s ease-in-out infinite}
+.juldek .snomann.ufohatt .sm-hatt{animation:smufo 4.6s ease-in-out forwards}
+@keyframes smufo{0%{transform:translateY(0)}22%{transform:translateY(-70px) rotate(-12deg)}55%{transform:translateY(-82px) rotate(12deg)}80%{transform:translateY(-70px) rotate(-6deg)}100%{transform:translateY(0)}}
+.juldek .js-liste{position:absolute;left:50%;top:0;padding:10px 20px;background:#FBF3DC;color:#3A2414;border-top:10px solid #C9A36A;border-bottom:10px solid #C9A36A;border-radius:4px;font:800 clamp(14px,2.3vh,19px)/1.55 "Segoe Print","Comic Sans MS","Chalkboard SE",cursive;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.5);pointer-events:none;z-index:4}
+.juldek .js-liste u{text-decoration:none;display:block;text-align:center;font-size:1.15em;color:#C8102E}
+.juldek .js-liste em{position:absolute;right:-18px;bottom:-14px;transform:rotate(-14deg);border:3px solid #1F7A4D;color:#1F7A4D;border-radius:8px;padding:0 8px;font-style:normal;background:rgba(251,243,220,.9);opacity:0}
 :host(.jf) .julsno i{background:#fff;box-shadow:0 0 4px rgba(255,255,255,.8)}
-@media (prefers-reduced-motion:reduce){.juldek .slede{animation:none;opacity:1;transform:translate(55vw,10vh)}.juldek .heng,.juldek .tw,.juldek .slede svg,.juldek .snomann *,.juldek .snoball,.juldek .snoball i,.juldek .alv *{animation:none!important}.juldek .snoball{display:none}}
+@media (prefers-reduced-motion:reduce){.juldek .slede{animation:none;opacity:1;transform:translate(55vw,10vh)}.juldek .heng,.juldek .tw,.juldek .slede svg,.juldek .snomann *,.juldek .snoball,.juldek .snoball i,.juldek .alv *,.juldek .pkhus *,.juldek .katt *,.juldek .olflagg *,.juldek .pkmann{animation:none!important}.juldek .snoball{display:none}}
 
 @media (prefers-color-scheme: dark){
   :host(:not([data-theme="light"])){
@@ -3550,6 +3588,7 @@ function renderLys(){ if(!lysOpen) return; if(lg&&lg.moved&&lg.b.closest("#lysPo
     return `<button class="card light wl ${s.onoff?"on":""}" data-action="lights" data-ids="${d.id}" data-name="${esc(clean(d.name))}"><div class="dfill" style="height:${Math.round(v*100)}%"></div><div class="row"><span class="ico">${ic(devIcon(d))}</span></div><div><div class="name">${esc(clean(d.name))}</div><div class="st">${s.onoff?(typeof s.dim==="number"?Math.round(s.dim*100)+" %":"På"):"Av"}</div></div></button>`; }).join("");
 }
 root.addEventListener("click", async e=>{ const smT=e.target.closest&&e.target.closest(".juldek .snomann"); if(smT){ try{ jsKile(smT); }catch(_){} return; }
+  const fT=e.target.closest&&e.target.closest(".juldek .pkhus,.juldek .pkmann,.juldek .katt,.juldek .olflagg b"); if(fT){ try{ fastTrykk(fT); }catch(_){} return; }
   if(lgSuppress&&Date.now()-lgSuppress<400&&e.target.closest('.wl,.klightw')){ lgSuppress=0; e.preventDefault(); e.stopPropagation(); return; }
   if(e.target.id==="lysPop"){ closeLys(); return; }
   const b=e.target.closest("[data-action],[data-close]"); if(!b) return;
@@ -3776,6 +3815,7 @@ function julPynt(on,v){ const r=host.shadowRoot; if(!r) return; ["julsno","julgi
       </g>
       <path d="M28 48 q22 12 44 0 l2 8 q-24 12 -48 0 Z" fill="${hat?"#D7182A":"#1F7A4D"}"/><path d="M62 54 l8 26 l-10 1 l-4 -22 Z" fill="${hat?"#D7182A":"#1F7A4D"}"/><path d="M28 50 h46" stroke="#fff" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/>
       </g></svg>`;
+    dh+=fastPynt();
     dh+=`<div class="snomann v">${sm(true,"v")}</div><div class="snomann h">${sm(false,"h")}</div><div class="snoball"><i></i></div><div class="snolag"></div><div class="alvlag"></div>`;
   }
 
@@ -3851,14 +3891,17 @@ function alvSvg(type,i){
   return `<svg viewBox="0 0 60 54" xmlns="http://www.w3.org/2000/svg">${hode(30,34)}<circle cx="16" cy="50" r="3.4" fill="${hud}"/><circle cx="44" cy="50" r="3.4" fill="${hud}"/><path d="M14 54 v-6 M46 54 v-6" stroke="${k}" stroke-width="6"/></svg>`;
 }
 function alvPlasser(){
-  const r=host.shadowRoot, lag=r&&r.querySelector(".juldek .alvlag"); if(!lag) return;
+  const r=host.shadowRoot, lag=r&&r.querySelector(".juldek .alvlag"); if(!lag) return; try{ fastPlasser(); }catch(e){}
   const cards=[...r.querySelectorAll("#main .card")].map(c=>({c,b:c.getBoundingClientRect()})).filter(o=>o.b.width>150&&o.b.height>90&&o.b.top>40&&o.b.top<innerHeight-60);
   const plan=[], typer=["sitter","titter","henger","sitter","titter"];
   cards.sort((a,b)=>b.b.width*b.b.height-a.b.width*a.b.height).slice(0,5).forEach((o,i)=>{
     let t=typer[i]; const b=o.b;
     const alle=[...r.querySelectorAll("#main .card,#main .modes")].map(e=>e.getBoundingClientRect());
     if(t==="henger"&&(b.bottom>innerHeight-120||alle.some(q=>q.top>b.bottom-2&&q.top<b.bottom+95&&q.left<b.right&&q.right>b.left))) t="sitter";
-    const fx=[.8,.22,.5,.62,.4][i];
+    let fx=[.8,.22,.5,.62,.4][i];
+    if(t==="henger"){ const hind=[...r.querySelectorAll(".juldek .pkhus,.juldek .pkmann")].map(e=>e.getBoundingClientRect()).filter(q=>q.width>0&&q.top<b.bottom+95);
+      const fri=f=>{ const x=b.left+b.width*f; return !hind.some(q=>q.left<x+34&&q.right>x-34); };
+      if(!fri(fx)){ const alt=[.12,.88,.3,.7].find(fri); if(alt!==undefined) fx=alt; else t="sitter"; } }
     plan.push({t,i,b,fx});
   });
   const want=plan.map(p=>p.t+p.i).join("|");
@@ -3881,8 +3924,8 @@ function snoSprut(lag,x,y){ for(let i=0;i<7;i++){ const d=document.createElement
   const a=-Math.PI*(0.1+Math.random()*0.8), v=18+Math.random()*26; d.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+14}px)`,opacity:0}],{duration:420+Math.random()*200,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>d.remove(); } }
 
 const snoTilf=a=>a[Math.floor(Math.random()*a.length)];
-function snoBoble(lag,x,y,t){ const b=document.createElement("b"); b.className="sb-boble"; b.textContent=t; lag.appendChild(b);
-  const w=b.offsetWidth||60; b.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+"px"; b.style.top=Math.max(6,y-b.offsetHeight)+"px"; setTimeout(()=>b.remove(),1900); }
+function snoBoble(lag,x,y,t,ms){ const b=document.createElement("b"); b.className="sb-boble"; b.textContent=t; if(ms){ b.classList.add("lang"); b.style.animationDuration=ms+"ms"; } lag.appendChild(b);
+  const w=b.offsetWidth||60; b.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+"px"; b.style.top=Math.max(6,y-b.offsetHeight)+"px"; setTimeout(()=>b.remove(),ms||1900); }
 function snoAlvTreff(lag,x,y){ const r=host.shadowRoot; const alver=[...r.querySelectorAll(".juldek .alvlag .alv")];
   for(const a of alver){ const b=a.getBoundingClientRect(); if(x>b.left-26&&x<b.right+26&&y>b.top-20&&y<b.bottom+26){
     a.classList.remove("truffet"); void a.offsetWidth; a.classList.add("truffet"); setTimeout(()=>a.classList.remove("truffet"),1200);
@@ -3934,6 +3977,101 @@ function snoKast(){
 }
 function snoSmelt(k){ sno.klumper=sno.klumper.filter(x=>x!==k); if(k.el){ k.el.classList.add("smelt"); setTimeout(()=>k.el&&k.el.remove(),2100); } }
 
+/* Faste figurer i Julekveld: OLIVER-flagg, pepperkakehus, pepperkakemann og julekatt */
+function fastPynt(){
+  const farge=["#D7182A","#1F7A4D","#F5A623","#2D6FD6","#8E2BD1","#D7182A"];
+  let fl=`<svg viewBox="0 0 264 40"><path d="M0 2 Q132 36 264 2" stroke="#F5C451" stroke-width="2" fill="none"/></svg>`;
+  [..."OLIVER"].forEach((c,i)=>{ const x=22+i*44, t=x/264, y=2+68*t*(1-t)-2; fl+=`<b style="left:${x}px;top:${y.toFixed(1)}px;--c:${farge[i]};--d:${(2.6+(i%3)*.5).toFixed(1)}s;--w:${(-i*.4).toFixed(1)}s;--g:${(i*.14).toFixed(2)}s"><i><span>${c}</span></i></b>`; });
+  const tak=[]; for(let i=1;i<8;i++){ const t=i/8; tak.push([14+96*t,94-78*t],[206-96*t,94-78*t]); }
+  const gk=["#D7182A","#1F7A4D","#F5C451","#2D6FD6","#8E2BD1"];
+  const hus=`<svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+    <defs><pattern id="pkTak" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#9A5527"/><path d="M0 12 q8 -10 16 0" stroke="#F7E7CF" stroke-width="2" fill="none"/></pattern></defs>
+    <ellipse cx="110" cy="172" rx="108" ry="9" fill="#EEF4FF"/>
+    <g class="pk-royk"><circle cx="160" cy="22" r="6" fill="#DDE5F2"/><circle cx="160" cy="22" r="6" fill="#DDE5F2" style="animation-delay:1.3s"/><circle cx="160" cy="22" r="6" fill="#DDE5F2" style="animation-delay:2.6s"/></g>
+    <rect x="150" y="32" width="20" height="40" fill="#A0522D" stroke="#7A3D1B" stroke-width="2"/><rect x="146" y="27" width="28" height="9" rx="4" fill="#fff"/>
+    <rect x="36" y="84" width="148" height="86" fill="#C47A3A" stroke="#8B4A1C" stroke-width="2"/>
+    <path d="M36 92 ${Array(12).fill("q6.17 8 12.33 0").join(" ")}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M18 92 L110 18 L202 92 Z" fill="url(#pkTak)" stroke="#7A3D1B" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M14 94 L110 16 L206 94" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M82 39 L110 16 L138 39 q-7 6 -13 0 q-8 7 -15 0 q-8 7 -15 0 q-6 6 -13 0 Z" fill="#fff"/>
+    ${tak.map(([x,y],i)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${gk[i%5]}" stroke="#fff" stroke-width="1"/>`).join("")}
+    <rect x="70" y="55" width="80" height="25" rx="9" fill="#FFF6E8" stroke="#E8C9A0" stroke-width="1.5"/>
+    <text x="110" y="73" text-anchor="middle" font-family="Segoe Print,Comic Sans MS,Chalkboard SE,cursive" font-weight="900" font-size="15" fill="#D7182A">OLIVER</text>
+    <rect class="pk-vin" x="48" y="104" width="32" height="28" rx="4" fill="#FFD36B" stroke="#fff" stroke-width="3"/><path d="M64 104 v28 M48 118 h32" stroke="#fff" stroke-width="2.5"/>
+    <rect class="pk-vin" x="140" y="104" width="32" height="28" rx="4" fill="#FFD36B" stroke="#fff" stroke-width="3" style="animation-delay:-1.7s"/><path d="M156 104 v28 M140 118 h32" stroke="#fff" stroke-width="2.5"/>
+    <path d="M94 170 v-34 q16 -20 32 0 v34 Z" fill="#3A1F0E"/>
+    <g class="pk-dor"><path d="M94 170 v-34 q16 -20 32 0 v34 Z" fill="#8B4A1C" stroke="#fff" stroke-width="2.5"/><circle cx="119" cy="154" r="2.6" fill="#F5C451"/><path d="M99 140 q11 -13 22 0" stroke="#fff" stroke-width="1.5" fill="none" stroke-dasharray="2 3"/></g>
+    <path d="M86 170 v-28 q0 -8 -7 -8 q-6 0 -6 6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M86 170 v-28 q0 -8 -7 -8 q-6 0 -6 6" stroke="#D7182A" stroke-width="5" fill="none" stroke-dasharray="4 4"/>
+    <path d="M134 170 v-28 q0 -8 7 -8 q6 0 6 6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M134 170 v-28 q0 -8 7 -8 q6 0 6 6" stroke="#D7182A" stroke-width="5" fill="none" stroke-dasharray="4 4"/>
+    ${[44,56,68,152,164,176].map((x,i)=>`<circle cx="${x}" cy="164" r="4.5" fill="${gk[(i+2)%5]}" stroke="#fff" stroke-width="1"/>`).join("")}
+  </svg>`;
+  const mann=`<svg viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg"><defs><mask id="pkBitt"><rect width="60" height="80" fill="#fff"/><circle cx="47" cy="78" r="5.5" fill="#000"/><circle cx="51.5" cy="72.5" r="3.6" fill="#000"/></mask></defs>
+    <path mask="url(#pkBitt)" d="M30 4 a12 12 0 0 1 9 20 l14 4 q5 2 3 7 q-2 4 -7 3 l-9 -2 v10 l10 22 q2 6 -4 8 q-5 1 -7 -4 l-9 -16 l-9 16 q-2 5 -7 4 q-6 -2 -4 -8 l10 -22 v-10 l-9 2 q-5 1 -7 -3 q-2 -5 3 -7 l14 -4 a12 12 0 0 1 9 -20 Z" fill="#C47A3A" stroke="#8B4A1C" stroke-width="1.5"/>
+    <circle cx="26" cy="13" r="1.9" fill="#3A1F0E"/><circle cx="34" cy="13" r="1.9" fill="#3A1F0E"/><path d="M25 18 q5 5 10 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M24 25 l6 3 l6 -3 v6 l-6 -3 l-6 3 Z" fill="#2D6FD6"/><circle cx="30" cy="35" r="2.4" fill="#D7182A"/><circle cx="30" cy="43" r="2.4" fill="#1F7A4D"/>
+    <path d="M9 33 l3 -3 l3 3 l3 -3 M42 30 l3 3 l3 -3 l3 3 M18 67 l3 -3 l3 3 M37 64 l3 3 l3 -3" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+  const katt=`<svg viewBox="0 0 90 56" xmlns="http://www.w3.org/2000/svg">
+    <g class="k-hale"><path d="M70 46 q18 -2 16 -16 q-1 -6 -6 -4" stroke="#E8883A" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+    <g class="k-pust">
+      <ellipse cx="50" cy="41" rx="28" ry="14" fill="#F29B4B"/>
+      <path d="M42 29 q4 6 0 12 M54 28 q4 7 0 14 M65 30 q4 6 0 11" stroke="#D9762E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M13 31 l2 -15 l9 8 Z M35 31 l-2 -15 l-9 8 Z" fill="#F29B4B"/><path d="M16 27 l1 -7 l4 4 Z M32 27 l-1 -7 l-4 4 Z" fill="#FFC9C9"/>
+      <circle cx="24" cy="37" r="13" fill="#F6A65A"/>
+      <g class="k-lukket"><path d="M17 36 q3 2.5 6 0 M26 36 q3 2.5 6 0" stroke="#4A2A14" stroke-width="1.7" fill="none" stroke-linecap="round"/></g>
+      <g class="k-apen"><ellipse cx="20" cy="35" rx="2.8" ry="3.6" fill="#2B9A4A"/><ellipse cx="29" cy="35" rx="2.8" ry="3.6" fill="#2B9A4A"/><ellipse cx="20" cy="35" rx="1" ry="2.8" fill="#111"/><ellipse cx="29" cy="35" rx="1" ry="2.8" fill="#111"/></g>
+      <path d="M23 40 l1.5 1.6 l1.5 -1.6 Z" fill="#E86A7A"/><path d="M14 41 h-9 M14 43 l-8 3 M34 41 h9 M34 43 l8 3" stroke="#fff" stroke-width="1" opacity=".8"/>
+      <ellipse cx="31" cy="51" rx="7" ry="4" fill="#F6A65A"/>
+      <path d="M13 27 q8 -20 27 -12 q-4 2 -7 11 Z" fill="#D7182A"/><path d="M12 27 q11 -5 23 -1" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="41" cy="15" r="3.6" fill="#fff"/>
+    </g>
+    <text class="k-zzz" x="4" y="16" fill="#fff">z</text><text class="k-zzz" x="0" y="10" fill="#fff" style="animation-delay:1.2s;font-size:14px">z</text><text class="k-zzz" x="-4" y="4" fill="#fff" style="animation-delay:2.4s;font-size:16px">Z</text>
+  </svg>`;
+  return `<div class="olflagg">${fl}</div><div class="pkhus">${hus}</div><div class="pkmann">${mann}</div><div class="katt">${katt}</div>`;
+}
+function fastPlasser(){
+  const r=host.shadowRoot; if(!r) return; const hus=r.querySelector(".juldek .pkhus"), mann=r.querySelector(".juldek .pkmann"), katt=r.querySelector(".juldek .katt"), fl=r.querySelector(".juldek .olflagg"); if(!hus) return;
+  const W=innerWidth, H=innerHeight, mx=W/2;
+  const kort=[...r.querySelectorAll("#main .card,#main .modes")].map(e=>e.getBoundingClientRect()).filter(b=>b.width>40&&b.height>20);
+  if(fl) fl.style.display=W<640?"none":"";
+  const midt=kort.filter(b=>b.left<mx&&b.right>mx);
+  const topp=midt.length?Math.max(...midt.map(b=>b.bottom)):H;
+  const kolB=midt.length?Math.min(...midt.map(b=>b.width)):0;
+  const vKant=kort.filter(b=>b.right<mx).reduce((m,b)=>Math.max(m,b.right),0);
+  let w=Math.min(kolB*.62,230,(H-topp-6)*220/180);
+  if(w<110){ hus.style.display="none"; mann.style.display="none"; }
+  else { const hh=w*180/220, hx=mx-w/2+w*.14; hus.style.display="block"; hus.style.width=w+"px"; hus.style.left=Math.round(hx)+"px"; hus.style.top=Math.round(H-hh+4)+"px";
+    const mw=w*.24, mh=mw*80/60; let mxp=hx-mw*.95; if(mxp<vKant+4) mxp=hx+w+2; mann.style.display="block"; mann.style.width=mw+"px"; mann.style.left=Math.round(mxp)+"px"; mann.style.top=Math.round(H-mh-6)+"px"; }
+  if(katt){ const sk=r.querySelector("#kShop"), b=sk?sk.getBoundingClientRect():kort.filter(q=>q.left>mx).sort((a,q)=>a.top-q.top)[0];
+    if(!b||b.width<120||b.top<60){ katt.style.display="none"; }
+    else { const kw=Math.min(84,Math.max(60,b.width*.17)), kh=kw*56/90; katt.style.display="block"; katt.style.width=kw+"px";
+      const alver=[...r.querySelectorAll(".juldek .alvlag .alv")].map(a=>a.getBoundingClientRect());
+      let fx=[.74,.5,.9,.3].find(f=>{ const x=b.left+b.width*f; return !alver.some(a=>a.right>x-kw/2-6&&a.left<x+kw/2+6&&a.bottom>b.top-kh&&a.top<b.top+10); })||.74;
+      katt.style.left=Math.round(b.left+b.width*fx-kw/2)+"px"; katt.style.top=Math.round(b.top-kh+5)+"px"; } }
+}
+function jsKonfetti(lag,x,y,n){ const fg=["#FF4D5E","#F5C451","#5BD39A","#7FB8FF","#C77DFF","#fff"]; for(let i=0;i<(n||26);i++){ const d=document.createElement("i"); d.className="js-konf"; d.style.background=fg[i%fg.length]; lag.appendChild(d);
+  const a=-Math.PI*(.15+Math.random()*.7), v=60+Math.random()*120, dx=Math.cos(a)*v, dy=Math.sin(a)*v;
+  d.animate([{transform:`translate(${x}px,${y}px) rotate(0)`,opacity:1},{transform:`translate(${x+dx}px,${y+dy}px) rotate(${Math.random()*360}deg)`,opacity:1,offset:.35},{transform:`translate(${x+dx*1.4}px,${y+dy+220}px) rotate(${Math.random()*900}deg)`,opacity:0}],{duration:1800+Math.random()*900,easing:"cubic-bezier(.2,.6,.5,1)"}).onfinish=()=>d.remove(); } }
+let fastTeller={hus:0,mann:0,katt:0,flagg:0};
+function fastTrykk(el){ const lag=jsLag(); if(!lag) return; const b=el.getBoundingClientRect();
+  if(el.classList.contains("pkhus")){ if(el.classList.contains("apen")) return; el.classList.add("apen");
+    const t=["Pip! Hei Oliver! 🐭","Velkommen til Olivers pepperkakehus!","Psst… taket smaker best! 😋","Pip pip! Har du med ost? 🧀","Ikke spis døra mi, Oliver!"][fastTeller.hus++%5];
+    const dx=b.left+b.width*.5, dy=b.top+b.height*.8; const m=jsEmoji(lag,"🐭","clamp(22px,3.6vh,32px)");
+    m.animate([{transform:`translate(${dx-14}px,${dy}px) scale(.2)`,opacity:0},{transform:`translate(${dx-14}px,${dy-8}px) scale(1)`,opacity:1,offset:.15},{transform:`translate(${dx-14}px,${dy-8}px) rotate(-10deg)`,offset:.5},{transform:`translate(${dx-14}px,${dy-8}px) rotate(10deg)`,offset:.75},{transform:`translate(${dx-14}px,${dy}px) scale(.2)`,opacity:0}],{duration:3000,easing:"ease-in-out"}).onfinish=()=>{ m.remove(); el.classList.remove("apen"); };
+    snoBoble(lag,dx,dy-14,t,2600); return; }
+  if(el.classList.contains("pkmann")){ if(el.classList.contains("lop")) return; el.classList.add("lop");
+    const t=["Du tar meg ikke, Oliver! 🏃","Hvem har tatt en bit av foten min?! 😱","Løp, løp så fort du kan! 🍪","Jeg er laget av pepperkake og MOT! 💪"][fastTeller.mann++%4];
+    const v=b.left>innerWidth/2?-1:1, L=Math.min(150,innerWidth*.12)*v;
+    el.animate([{transform:"translate(0,0)"},{transform:`translate(${L*.5}px,-14px) rotate(${10*v}deg)`},{transform:`translate(${L}px,0) rotate(0)`},{transform:`translate(${L}px,-10px) scaleX(-1)`},{transform:`translate(${L*.5}px,0) scaleX(-1) rotate(${-10*v}deg)`},{transform:"translate(0,-12px) scaleX(-1)"},{transform:"translate(0,0)"}],{duration:2200,easing:"ease-in-out"}).onfinish=()=>el.classList.remove("lop");
+    snoBoble(lag,b.left+b.width/2,b.top-6,t,2400); return; }
+  if(el.classList.contains("katt")){ if(el.classList.contains("vaken")) return; el.classList.add("vaken");
+    const t=["Mjau! Oliver, du vekket meg! 😾","Mjau… har du tunfisk? 🐟","Purrrr… klø meg bak øret, Oliver 😻","Jeg drømte om en kjempestor julefisk! 🐠","Mjau! Er det jul allerede?"][fastTeller.katt++%5];
+    snoBoble(lag,b.left+b.width/2,b.top-4,t,3000); setTimeout(()=>{ el.classList.remove("vaken"); },3600); return; }
+  const fl=el.closest(".olflagg"); if(fl){ if(fl.dataset.opptatt) return; fl.dataset.opptatt="1"; const alle=[...fl.querySelectorAll("b")];
+    alle.forEach((f,i)=>setTimeout(()=>{ f.classList.remove("spinn"); void f.offsetWidth; f.classList.add("spinn"); setTimeout(()=>f.classList.remove("spinn"),950); },i*110));
+    const fb=fl.getBoundingClientRect(); jsKonfetti(lag,fb.left+fb.width/2,fb.top+30,34);
+    const t=["Hipp hipp hurra for Oliver! 🎉","O-L-I-V-E-R! Det er DEG! 🌟","Oliver er sjefen på kjøkkenet! 👑","Tre ganger hurra for Oliver! 🎊"][fastTeller.flagg++%4];
+    setTimeout(()=>snoBoble(lag,fb.left+fb.width/2,fb.bottom+44,t,2600),300); setTimeout(()=>delete fl.dataset.opptatt,1600); }
+}
+
 /* Julestreker: tilfeldige morsomme innslag hvert halve minutt eller så */
 let jsT=null;
 function jsLag(){ const r=host.shadowRoot; return r&&r.querySelector(".juldek .snolag"); }
@@ -3981,6 +4119,34 @@ const JS={
     p.animate([{transform:`translate(${x0}px,${y}px) rotate(${venstre?-80:80}deg) scaleX(${venstre?1:-1})`},{transform:`translate(${x1}px,${y}px) rotate(${venstre?-80:80}deg) scaleX(${venstre?1:-1})`}],{duration:4200,easing:"linear"}).onfinish=()=>p.remove();
     setTimeout(()=>snoBoble(lag,innerWidth*(venstre?.3:.7),y-30,"Wiiiiiiii! 🐧"),900);
     setTimeout(()=>{ const s=jsSm(venstre?"h":"v"); if(!s) return; const sb=s.getBoundingClientRect(); s.classList.remove("au"); void s.offsetWidth; s.classList.add("au","hattav"); setTimeout(()=>s.classList.remove("au"),750); setTimeout(()=>s.classList.remove("hattav"),1900); snoBoble(lag,sb.left+sb.width/2,sb.top-6,"STRIKE! 🎳"); },3600); },
+  vits(lag){ const k=Math.random()<.5?"v":"h", sm=jsSm(k), an=jsSm(k==="v"?"h":"v"); if(!sm) return; const p=()=>{ const b=sm.getBoundingClientRect(); return [b.left+b.width/2,b.top-6]; };
+    const [q,s]=snoTilf([["Hva sier nissen når han går baklengs?","Oh oh oh! 🎅"],["Hvor har snømenn pengene sine?","I snøbanken! 🏦"],["Hva får du hvis du krysser en snømann og en vampyr?","Frostbitt! 🧛"],["Hva spiser snømenn til frokost?","Snøflak med iskald melk! 🥣"],["Hvorfor er Rudolf så flink på skolen?","Han er et skikkelig lysende hode! 💡"],["Hva sier én snømann til den andre?","Lukter det gulrot her? 🥕"],["Hvorfor gikk pepperkakemannen til legen?","Han følte seg litt smuldrete! 🍪"],["Hva er nissens favorittmusikk?","Rap… pakke-rap! 🎁"]]);
+    snoBoble(lag,...p(),"Oliver! Vil du høre en vits? 😄",2400);
+    setTimeout(()=>snoBoble(lag,...p(),q,4200),2500);
+    setTimeout(()=>{ snoBoble(lag,...p(),s,4000); sm.classList.add("jubel"); setTimeout(()=>sm.classList.remove("jubel"),1300); },6900);
+    if(an) setTimeout(()=>{ const ab=an.getBoundingClientRect(); an.classList.add("jubel"); setTimeout(()=>an.classList.remove("jubel"),1300); snoBoble(lag,ab.left+ab.width/2,ab.top-6,snoTilf(["HAHAHA! 😂","Den var god! 🤣","Hi hi hi! 😆","Øh… den var dårlig 🙄"]),2600); },9200); },
+  ufo(lag){ const sm=jsSm(Math.random()<.5?"v":"h"); if(!sm) return; const b=sm.getBoundingClientRect(), cx=b.left+b.width/2, hy=b.top+b.height*.12, uy=Math.max(40,hy-190), fraV=cx>innerWidth/2;
+    const u=jsEmoji(lag,"🛸","clamp(46px,8vh,72px)"), ux=Math.max(10,Math.min(innerWidth-90,cx-36)), x0=fraV?-120:innerWidth+40;
+    const a=u.animate([{transform:`translate(${x0}px,${uy}px)`},{transform:`translate(${ux}px,${uy}px)`,offset:.22},{transform:`translate(${ux}px,${uy+8}px)`,offset:.5},{transform:`translate(${ux}px,${uy}px)`,offset:.78},{transform:`translate(${fraV?innerWidth+60:-140}px,${uy-60}px)`}],{duration:9000,easing:"ease-in-out"});
+    let st=null; setTimeout(()=>{ st=document.createElement("i"); st.className="js-strale"; st.style.left=(ux-19)+"px"; st.style.top=(uy+48)+"px"; st.style.width="110px"; st.style.height=Math.max(60,hy-uy-20)+"px"; lag.appendChild(st);
+      sm.classList.remove("ufohatt"); void sm.offsetWidth; sm.classList.add("ufohatt"); },2100);
+    setTimeout(()=>snoBoble(lag,cx,b.top-40,"Hei! Hatten min! 😱",2400),2700);
+    setTimeout(()=>snoBoble(lag,cx,uy-4,"Bip bop! Hilsen til Oliver fra Mars! 👽",3000),4200);
+    setTimeout(()=>{ if(st) st.remove(); snoBoble(lag,cx,uy-4,"Bip! Feil størrelse. 🤷",2200); },6600);
+    setTimeout(()=>sm.classList.remove("ufohatt"),7200); a.onfinish=()=>u.remove(); },
+  liste(lag){ const d=document.createElement("div"); d.className="js-liste";
+    d.innerHTML=`<u>📜 Nissens liste</u>Oliver ……… ✅ SNILL<br>Snømennene ……… 🤔 tja…<br>Rudolf ……… 🤧 forkjølet<br>Katten ……… 😴 sover<em>GODKJENT!</em>`; lag.appendChild(d);
+    const a=d.animate([{transform:"translate(-50%,-110%)"},{transform:"translate(-50%,62px)",offset:.1},{transform:"translate(-50%,62px)",offset:.9},{transform:"translate(-50%,-110%)"}],{duration:8000,easing:"ease-in-out"});
+    setTimeout(()=>{ const e=d.querySelector("em"); if(e) e.animate([{opacity:0,transform:"rotate(-14deg) scale(3)"},{opacity:1,transform:"rotate(-14deg) scale(1)"}],{duration:350,easing:"ease-in",fill:"forwards"}); const db=d.getBoundingClientRect(); jsKonfetti(lag,db.right,db.bottom,18); },2600);
+    const sm=jsSm("h"); if(sm) setTimeout(()=>{ const sb=sm.getBoundingClientRect(); snoBoble(lag,sb.left+sb.width/2,sb.top-6,"Tja?! Hva mener du med TJA?! 😤",2600); },4200);
+    a.onfinish=()=>d.remove(); },
+  disco(lag){ const sm=[jsSm("v"),jsSm("h")].filter(Boolean); if(!sm.length) return; let n=0;
+    const dans=setInterval(()=>{ sm.forEach(s=>{ s.classList.remove("jubel"); void s.offsetWidth; s.classList.add("jubel"); });
+      sm.forEach(s=>{ const b=s.getBoundingClientRect(), x=b.left+b.width*(.2+Math.random()*.6), y=b.top+b.height*.3, e=jsEmoji(lag,snoTilf(["🎵","🎶","✨"]),"clamp(20px,3.4vh,30px)");
+        e.animate([{transform:`translate(${x}px,${y}px) scale(.4)`,opacity:0},{transform:`translate(${x+10}px,${y-30}px) scale(1)`,opacity:1,offset:.3},{transform:`translate(${x-10}px,${y-90}px)`,opacity:0}],{duration:1600,easing:"ease-out"}).onfinish=()=>e.remove(); });
+      if(++n>=5){ clearInterval(dans); sm.forEach(s=>setTimeout(()=>s.classList.remove("jubel"),1300)); } },1300);
+    const b0=sm[0].getBoundingClientRect(); snoBoble(lag,b0.left+b0.width/2,b0.top-6,"Disco-tid! 🕺",2400);
+    if(sm[1]) setTimeout(()=>{ const b1=sm[1].getBoundingClientRect(); snoBoble(lag,b1.left+b1.width/2,b1.top-6,"Oliver, dans med oss! 💃",2600); },2600); },
   alvdett(lag){ const r=host.shadowRoot, alver=r?[...r.querySelectorAll(".juldek .alvlag .alv")]:[]; if(!alver.length) return; const a=snoTilf(alver), b=a.getBoundingClientRect();
     a.classList.remove("dett"); void a.offsetWidth; a.classList.add("dett"); setTimeout(()=>a.classList.remove("dett"),2700);
     snoBoble(lag,b.left+b.width/2,b.top-4,snoTilf(["Oioioi! Glatt!","Hjeeelp!","Huff, isete!"]));
@@ -3992,7 +4158,7 @@ function jsStart(on){ clearTimeout(jsT); jsT=null; if(!on) return; let sist="";
   const loop=()=>{ let n; do{ n=snoTilf(Object.keys(JS)); }while(n===sist&&Object.keys(JS).length>1); sist=n; jsKjor(n); jsT=setTimeout(loop,18000+Math.random()*22000); };
   jsT=setTimeout(loop,9000); }
 function jsKile(sm){ const lag=jsLag(); if(!lag) return; const b=sm.getBoundingClientRect(); sm.classList.remove("kile"); void sm.offsetWidth; sm.classList.add("kile"); setTimeout(()=>sm.classList.remove("kile"),950);
-  snoBoble(lag,b.left+b.width/2,b.top-6,snoTilf(["Hihi! Det kiler! 😆","Hahaha! Stopp!","Ikke på magen!","Hei Oliver! 👋","Kald finger! 🥶","Trykk igjen da!"])); }
+  snoBoble(lag,b.left+b.width/2,b.top-6,snoTilf(["Hihi! Det kiler! 😆","Hahaha! Stopp!","Ikke på magen!","Hei Oliver! 👋","Kald finger! 🥶","Trykk igjen da!","Oliver, du er rå! 😎","Kiling er juks, Oliver! 🤭"])); }
 function snoStart(on){ clearTimeout(snoT); snoT=null; sno.klumper.forEach(k=>k.el&&k.el.remove()); sno.klumper=[]; if(!on) return;
   const loop=()=>{ try{ snoKast(); const nå=Date.now(); sno.klumper.filter(k=>nå-k.t>12*60000).forEach(snoSmelt); snoTegn(); }catch(e){} snoT=setTimeout(loop,2200+Math.random()*2600); };
   snoT=setTimeout(loop,1500); }
