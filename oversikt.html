@@ -4375,6 +4375,53 @@ const ring=(()=>{
   return { show, close };
 })();
 window.ringTest=ring;
+/* ═════════════ Velkommen hjem-popup (entré) ═════════════ */
+const velkommen=(()=>{
+  let ids=null, seen=null, busy=false, closeT=null;
+  const el=document.createElement("div"); el.id="vkPop"; el.hidden=true;
+  el.innerHTML=`<style>
+#vkPop{position:fixed;inset:0;z-index:99998;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,rgba(40,70,160,.82),rgba(4,8,18,.9));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-family:inherit;color:#fff;text-align:center}
+#vkPop[hidden]{display:none}
+#vkPop .vk-in{position:relative;z-index:2;padding:4vh 4vw;animation:vkIn .5s cubic-bezier(.2,1.4,.4,1)}
+#vkPop .vk-hand{font-size:clamp(90px,20vh,190px);line-height:1;display:inline-block;transform-origin:70% 85%;animation:vkWave 1s ease-in-out 4}
+#vkPop h1{margin:2vh 0 1vh;font-size:clamp(2.2rem,7.5vh,5rem);font-weight:900;letter-spacing:-.01em;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+#vkPop h1 .vk-n{display:inline-block;color:#FFD84D}
+#vkPop h1 .vk-n i{display:inline-block;font-style:normal;animation:vkHopp .6s ease-out both}
+#vkPop .vk-sub{font-size:clamp(1.1rem,3vh,1.7rem);opacity:.85}
+#vkPop .vk-tip{margin-top:3vh;font-size:clamp(.95rem,2.2vh,1.2rem);opacity:.6}
+#vkPop .vk-k{position:absolute;top:-30px;width:12px;height:18px;border-radius:3px;z-index:1;animation:vkFall linear forwards}
+@keyframes vkIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes vkWave{0%,100%{transform:rotate(0)}20%{transform:rotate(22deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(18deg)}80%{transform:rotate(-6deg)}}
+@keyframes vkHopp{0%{transform:translateY(40px) scale(.4);opacity:0}60%{transform:translateY(-14px) scale(1.15);opacity:1}100%{transform:none}}
+@keyframes vkFall{to{transform:translateY(115vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){#vkPop *{animation:none!important}}
+</style><div class="vk-in"><span class="vk-hand">👋</span><h1>Velkommen hjem, <span class="vk-n" id="vkN"></span>!</h1><div class="vk-sub" id="vkS"></div><div class="vk-tip">Trykk for å lukke</div></div>`;
+  document.body.appendChild(el);
+  const close=()=>{ el.hidden=true; clearTimeout(closeT); el.querySelectorAll(".vk-k").forEach(k=>k.remove()); };
+  el.addEventListener("click",close);
+  const active=()=>{ try{ return wall&&wall.on()&&wall.current()==="entre"; }catch(e){ return false; } };
+  const hils=()=>{ const h=new Date().getHours(); return h<10?"God morgen! ☀️":h<17?"Håper du har hatt en fin dag! 🎒":h<21?"God kveld! 🌙":"Sent ute i kveld! 🌜"; };
+  function pling(){ try{ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; const c=new A(); [523,659,784,1047].forEach((f,i)=>{ const o=c.createOscillator(), g=c.createGain(); o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(0,c.currentTime+i*.13); g.gain.linearRampToValueAtTime(.18,c.currentTime+i*.13+.02); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+i*.13+.5); o.connect(g).connect(c.destination); o.start(c.currentTime+i*.13); o.stop(c.currentTime+i*.13+.55); }); setTimeout(()=>{ try{ c.close(); }catch(e){} },1600); }catch(e){} }
+  function show(navn){
+    const n=String(navn||"").trim()||"hjem"; el.querySelector("#vkN").innerHTML=[...n].map((c,i)=>`<i style="animation-delay:${.35+i*.08}s">${esc(c)}</i>`).join("");
+    el.querySelector("#vkS").textContent=hils();
+    const fg=["#FF4D5E","#FFD84D","#5BD39A","#7FB8FF","#C77DFF","#fff"];
+    for(let i=0;i<70;i++){ const k=document.createElement("i"); k.className="vk-k"; k.style.left=Math.random()*100+"vw"; k.style.background=fg[i%fg.length]; k.style.animationDuration=(2.6+Math.random()*2.6)+"s"; k.style.animationDelay=(Math.random()*1.8)+"s"; if(i%3===0) k.style.borderRadius="50%"; el.appendChild(k); }
+    el.hidden=false; pling(); clearTimeout(closeT); closeT=setTimeout(close,15000);
+  }
+  async function poll(){
+    if(busy || mode!=="live" || !active()) return; busy=true;
+    try{
+      if(!ids){ const o=Object.values(await api("/api/manager/logic/variable/")||{}); const t=o.find(x=>x.name==="velkommen_teller"), nv=o.find(x=>x.name==="velkommen_navn"); if(t){ ids={t:t.id,n:nv?nv.id:null}; seen=t.value; } }
+      else { const v=await api(`/api/manager/logic/variable/${ids.t}`); const c=v&&typeof v.value==="number"?v.value:null;
+        if(c!=null){ if(seen!=null && c>seen){ let navn=""; if(ids.n){ try{ const nv=await api(`/api/manager/logic/variable/${ids.n}`); navn=nv&&nv.value||""; }catch(e){} } show(navn); } seen=c; } }
+    }catch(e){ if(e&&e.status===404) ids=null; }
+    busy=false;
+  }
+  setInterval(()=>{ if(!document.hidden) poll(); },5000);
+  return { show, close };
+})();
+window.vkTest=velkommen;
 function setView(k){
   if(!k || k==="oversikt" || !wall){ if(wall) wall.hide(); try{ localStorage.setItem("app-view","oversikt"); }catch(e){} history.replaceState(null,"","#oversikt"); render(); return; }
   try{ localStorage.setItem("app-view",k); }catch(e){}
