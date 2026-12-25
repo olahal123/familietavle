@@ -2351,7 +2351,7 @@ function ask(msg){
 }
 async function toggleDev(d){
   if(d.type==="speaker") return setCap(d.id,"speaker_playing",!d.state.speaker_playing);
-  if(d.type==="lock"){ if(d.state.locked && !(await ask("Låse opp inngangsdøra?"))) return; setCap(d.id,"locked",!d.state.locked); return toast(d.state.locked?"Døra er låst":"Døra er låst opp"); }
+  if(d.type==="lock"){ setCap(d.id,"locked",!d.state.locked); return toast(d.state.locked?"Døra er låst":"Døra er låst opp"); }
   setCap(d.id,"onoff",!d.state.onoff);
 }
 function roomLights(key){
@@ -3632,7 +3632,7 @@ root.addEventListener("click", async e=>{ const smT=e.target.closest&&e.target.c
     case "waste": openWaste(); break;
     case "retry": B.retry(); break;
     case "garage": pressGarage(); break;
-    case "lock": { const d=find(x=>x.type==="lock"); if(!d) return; if(d.state.locked&&!(await ask("Låse opp inngangsdøra?"))) return; setCap(d.id,"locked",!d.state.locked); toast(d.state.locked?"Døra er låst":"Døra er låst opp"); break; }
+    case "lock": { const d=find(x=>x.type==="lock"); if(!d) return; setCap(d.id,"locked",!d.state.locked); toast(d.state.locked?"Døra er låst":"Døra er låst opp"); break; }
     case "mode": { const map={[b.dataset.id]:{onoff:true}}; devices.filter(x=>/(hjemme|natt|borte)\s*modus/i.test(x.name)&&x.id!==b.dataset.id&&x.state.onoff).forEach(x=>map[x.id]={onoff:false}); setMany(map); break; }
     case "lights": { const ls=b.dataset.ids.split(",").map(byId).filter(Boolean); const any=ls.some(d=>d.state.onoff); const map={}; ls.forEach(d=>{ if(!!d.state.onoff===any) map[d.id]={onoff:!any}; }); setMany(map); break; }
     case "temp": { const d=byId(b.dataset.id); setCap(d.id,"target_temperature",Math.min(35,Math.max(5,Math.round(((d.state.target_temperature||20)+Number(b.dataset.d))*2)/2))); break; }
