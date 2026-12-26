@@ -867,6 +867,7 @@ button.card:active{transform:scale(.98)}
 .tavle .tag.f{background:rgba(111,107,232,.22);color:#8F8BFF}
 .tavle .tag.fb,.kjv .tag.fb{background:rgba(218,41,28,.22);color:#FF6B5E}
 .tavle .tag.w,.kjv .tag.w{background:rgba(47,181,138,.22);color:#2FB58A}
+.tavle .tag.p,.kjv .tag.p{background:rgba(226,59,46,.2);color:#F2685E}
 .tavle .tag.m{background:rgba(232,112,92,.22);color:#F0907C}
 #tWaste .wnext{padding:2px 0 8px}
 #tWaste .wtyp{font-size:clamp(1.3rem,3.2vh,2rem);font-weight:700;line-height:1.15;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -3362,6 +3363,7 @@ function renderKjokken(){
   const dagRader=(iso,d,nesteWs)=>{ const r=[]; if(d.o) r.push([d.o.fra,`<span class="tag o">Oliver</span>Skole ${esc(d.o.fra)}–${esc(d.o.til)}`]);
     d.ev.forEach(e=>{ const fb=/^⚽/.test(e.t); r.push([e.tm||"",fb?`<span class="tag fb">Fotball</span>${esc(e.t.replace(/^⚽️?\s*/,""))}`:esc(e.t)]); });
     d.ws.forEach(t=>r.push(["",`<span class="tag w">Søppel</span>${esc(t)} hentes`]));
+    if(d.post) r.push(["",`<span class="tag p">Post</span>Posten kommer`]);
     (nesteWs||[]).forEach(t=>r.push(["",`<span class="tag w">Søppel</span>${esc(t)} – sett ut i kveld`]));
     return r.sort((x,y)=>(x[0]||"99").localeCompare(y[0]||"99")); };
   let agenda="", n=0;
@@ -3411,12 +3413,16 @@ function wasteDates(){
     out.push({dt:ymdL(d),t:names[k]}); }
   return out;
 }
+function postDate(){ const d=find(x=>has(x,"posten_sensor")); if(!d) return null; const now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(typeof d.state.meter_posten_sensor==="number"&&d.state.meter_posten_sensor>=0&&d.state.meter_posten_sensor<60) return ymdL(new Date(t0.getTime()+d.state.meter_posten_sensor*864e5+3*36e5));
+  const m=String(d.state.posten_sensor||"").match(/(\d{1,2})\.\s*([a-zæøå]{3})/i); if(!m) return null;
+  let x=new Date(now.getFullYear(),MND[m[2].toLowerCase()]??0,+m[1]); if(x<t0&&(t0-x)/864e5>180) x.setFullYear(x.getFullYear()+1); return x<t0?null:ymdL(x); }
 function tavleDay(iso,T,W){
   const ev=(T&&T.kal||[]).filter(e=>e[0].slice(0,10)<=iso&&(e[1]||e[0]).slice(0,10)>=iso).map(e=>({tm:e[0].slice(0,10)===iso&&e[0].length>10?e[0].slice(11,16):"",t:e[2],end:e[1]}));
   const o=T&&T.o&&(T.o.d||[]).find(x=>x.dt===iso);
   const ws=W.filter(x=>x.dt===iso).map(x=>x.t);
   const mm=(T&&Array.isArray(T.mid)?T.mid:[]).find(x=>x&&x[0]===iso);
-  return {ev,o,ws,mid:mm?String(mm[1]||""):""};
+  return {ev,o,ws,mid:mm?String(mm[1]||""):"",post:postDate()===iso};
 }
 function buildTavle(){
   $("main").innerHTML=`<div class="tavle tv2">
@@ -3439,6 +3445,7 @@ function renderTavle(){
     if(a.o) rows.push({tm:a.o.fra,h:`<span class="tag o">Oliver</span>Skole ${esc(a.o.fra)}–${esc(a.o.til)}`,end:isToday?a.o.til:""});
     a.ev.forEach(e=>{ const fb=/^⚽/.test(e.t); rows.push({tm:e.tm||"Hele dagen",h:fb?`<span class="tag fb">Fotball</span>${esc(e.t.replace(/^⚽\uFE0F?\s*/,""))}`:`<span class="tag f">Familie</span>${esc(e.t)}`,end:isToday&&e.end&&e.end.length>10&&e.end.slice(0,10)===iso?e.end.slice(11,16):""})});
     a.ws.forEach(t=>rows.push({tm:"",h:`<span class="tag w">Søppel</span>${esc(t)} ${isToday?"hentes i dag":"– sett ut i kveld"}`}));
+    if(a.post) rows.push({tm:"",h:`<span class="tag p">Post</span>Posten kommer${isToday?" i dag":""}`});
     rows.sort((x,y)=>(x.tm||"").localeCompare(y.tm||""));
     const husk=a.o?a.o.husk:[];
     const midH=a.mid?`<span class="tag m">Middag</span>${esc(a.mid)}`:"";
@@ -3483,6 +3490,7 @@ function renderTavle(){
     if(x.o){ const flag=x.o.husk.find(h=>/svøm|FRIST|uteskole|tur|forestilling/i.test(h)); if(flag) it.push(`<span class="tag o">Oliver</span>${esc(flag)}`); }
     x.ev.forEach(e=>it.push(`<span class="tag f">${esc(e.tm||"Hele dagen")}</span>${esc(e.t)}`));
     x.ws.forEach(t=>it.push(`<span class="tag w">Søppel</span>${esc(t)}`));
+    if(x.post) it.push(`<span class="tag p">Post</span>Posten kommer`);
     if(x.mid) it.push(`<span class="tag m">Middag</span>${esc(x.mid)}`);
     days.push(`<div class="day"><div class="dh"><span>${capF(d.toLocaleDateString("nb-NO",{weekday:"long"}))}</span><small>${d.getDate()}.${d.getMonth()+1}</small></div>${it.length?it.map(h=>`<div class="it">${h}</div>`).join(""):`<div class="it muted">–</div>`}</div>`); }
   const age=T&&T.u?(now-new Date(T.u))/36e5:null;
