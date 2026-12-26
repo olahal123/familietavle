@@ -1199,6 +1199,10 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 .opt small{color:var(--muted)}
 .opt .end{margin-left:auto;font-weight:600;color:var(--muted);text-align:right}
 .grp{font-size:.8rem;color:var(--muted);padding:14px 12px 4px;font-weight:600}
+.ifgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:4px 0 8px}.ifgrid div{background:var(--panel-2);border-radius:14px;padding:9px 12px;min-width:0}.ifgrid small{display:block;color:var(--muted);font-size:.74rem}.ifgrid b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ifgrid .warn b{color:var(--coral)}
+.ifacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px}
+.iftemp{display:flex;align-items:center;gap:10px;padding:8px 10px}.iftemp b{font-family:var(--serif);font-size:1.5rem;min-width:70px;text-align:center}.iftemp button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:1.3rem}.iftemp span{color:var(--muted);flex:1}
+
 .ask{width:min(420px,92vw);margin:auto;border-radius:28px;background:var(--bg);border:1px solid var(--line);padding:26px}
 .ask p{margin:0 0 22px;font-family:var(--serif);font-size:1.8rem;line-height:1.1}
 .ask .btns{display:flex;gap:10px;justify-content:flex-end}
@@ -3585,6 +3589,67 @@ async function pressGarage(){
   if(ok===false){ garageMove=null; render(); return; }
   toast(closed?"Åpner garasjeporten":"Lukker garasjeporten"); B.refreshSoon(20000);
 }
+/* ═══════════ Hold inne på bil / robotstøvsuger = alle funksjoner ═══════════ */
+let hp=null, hpSuppress=0, infoOpen=null;
+root.addEventListener("pointerdown",e=>{
+  const b=e.target.closest('button[data-action="carheat"],button[data-action="vac"]'); if(!b||(e.pointerType==="mouse"&&e.button!==0)) return;
+  hp={b,x:e.clientX,y:e.clientY,t:setTimeout(()=>{ if(hp&&hp.b===b){ hpSuppress=Date.now(); hp=null; if(navigator.vibrate) try{navigator.vibrate(20)}catch(_){} openInfo(b.dataset.action==="vac"?"vac":"car"); } },550)};
+});
+root.addEventListener("pointermove",e=>{ if(hp&&(Math.abs(e.clientX-hp.x)>12||Math.abs(e.clientY-hp.y)>12)){ clearTimeout(hp.t); hp=null; } });
+["pointerup","pointercancel"].forEach(ev=>root.addEventListener(ev,()=>{ if(hp){ clearTimeout(hp.t); hp=null; } }));
+root.addEventListener("contextmenu",e=>{ if(e.target.closest('[data-action="carheat"],[data-action="vac"]')) e.preventDefault(); });
+const fN=(v,d=0)=>typeof v==="number"?num(v,d):"–";
+function ifo(k,v,warn){ return `<div class="${warn?"warn":""}"><small>${esc(k)}</small><b>${esc(String(v))}</b></div>`; }
+function iopt(icon,title,sub,act,sel){ return `<button class="opt ${sel?"sel":""}" ${act}><span class="oi">${ic(icon)}</span><span><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span></button>`; }
+function openInfo(kind){ infoOpen=kind; if(kind==="vac") return infoVac(); return infoCar(); }
+function infoCar(){
+  const car=devices.find(d=>d.state&&("car_doors_locked" in d.state)), cl=devices.find(d=>d.state&&("climate_preconditioning" in d.state)), bt=devices.find(d=>d.state&&("measure_soc_level" in d.state));
+  if(!car&&!cl) return toast("Fant ikke bilen i Homey");
+  const c=car?car.state:{}, k=cl?cl.state:{}, a=bt?bt.state:{};
+  const ladeT={plugged_in_charging:"Lader",plugged_in_discharging:"Lades ut",plugged_in_paused:"Pause",plugged_in:"Koblet til",plugged_out:"Ikke koblet til"}[c.ev_charging_state]||a.charging_state||"–";
+  const tp=["fl","fr","rl","rr"].map(x=>c["measure_car_tpms_pressure_"+x]), tpOk=tp.every(v=>typeof v==="number");
+  const facts=[ifo("Batteri",fN(a.measure_soc_level??c.measure_battery)+" %",(a.measure_soc_level??c.measure_battery)<20), ifo("Rekkevidde",fN(a.measure_soc_range_estimated??a.measure_soc_range_ideal)+" km"),
+    ifo("Lading",ladeT+(typeof a.measure_charge_power==="number"&&a.measure_charge_power>0?` · ${num(a.measure_charge_power,1)} kW`:"")), ifo("Ladegrense",typeof a.measure_charge_limit_soc==="number"?num(a.measure_charge_limit_soc)+" %":"–"),
+    ifo("Dører",c.car_doors_locked?"Låst":"Ulåst",c.car_doors_locked===false), ifo("Inne i bilen",fN(k.measure_temperature,1)+"°"),
+    ifo("Ute ved bilen",typeof k.measure_climate_temperature_out==="number"?num(k.measure_climate_temperature_out,1)+"°":"–"), ifo("Vakthund",c.car_sentry_mode?"På":"Av"),
+    ifo("Dekktrykk",tpOk?(()=>{ const bb=tp.map(v=>v>10?v/14.5038:v), lo=Math.min(...bb), hi=Math.max(...bb); return (num(lo,1)===num(hi,1)?num(lo,1):num(lo,1)+"–"+num(hi,1))+" bar"; })():"–",tpOk&&tp.some(v=>(v>10?v/14.5038:v)<2.4)), ifo("Kilometer",fN(c.meter_car_odo)+" km"),
+    ifo("Tilstand",{online:"Våken",asleep:"Sover",offline:"Offline"}[c.car_state]||c.car_state||"–"), ifo("Sist oppdatert",c.last_update||"–")].join("");
+  const T=typeof k.target_temperature==="number"?k.target_temperature:21;
+  const A=(id,cap,val)=>`data-action="icmd" data-id="${id}" data-cap="${cap}" data-v='${JSON.stringify(val)}'`;
+  let acts="";
+  if(cl){ acts+=iopt(k.climate_preconditioning?"flame":"car",k.climate_preconditioning?"Stopp oppvarming":"Varm opp bilen",k.climate_preconditioning?"Klima er på":"Klima på til "+num(T,1)+"°",A(cl.id,"climate_preconditioning",!k.climate_preconditioning),k.climate_preconditioning);
+    acts+=`<div class="iftemp"><span>Temperatur</span><button ${A(cl.id,"target_temperature",Math.max(15,T-0.5))} aria-label="Lavere">−</button><b>${num(T,1)}°</b><button ${A(cl.id,"target_temperature",Math.min(28,T+0.5))} aria-label="Høyere">+</button></div>`;
+    acts+=iopt("snow","Avising","Full varme på ruter og speil",A(cl.id,"climate_defrost",!k.climate_defrost),k.climate_defrost);
+    acts+=iopt("wind","Vinduslufting","Gløtt på alle vinduer",A(cl.id,"climate_window_vent",!k.climate_window_vent),k.climate_window_vent); }
+  if(car){ acts+=iopt(c.car_doors_locked?"unlock":"lock",c.car_doors_locked?"Lås opp bilen":"Lås bilen",c.car_doors_locked?"Bilen er låst":"Bilen er ulåst",A(car.id,"car_doors_locked",!c.car_doors_locked),c.car_doors_locked===false);
+    acts+=iopt("shield","Vakthundmodus",c.car_sentry_mode?"På – trykk for å slå av":"Av – trykk for å slå på",A(car.id,"car_sentry_mode",!c.car_sentry_mode),c.car_sentry_mode);
+    acts+=iopt("box","Åpne bakluken","",`data-action="icmd" data-ask="Åpne bakluken på bilen?" data-id="${car.id}" data-cap="car_trunk_rear" data-v='true'`);
+    acts+=iopt("box","Åpne frunken","",`data-action="icmd" data-ask="Åpne frunken på bilen?" data-id="${car.id}" data-cap="car_trunk_front" data-v='true'`); }
+  if(bt&&("charging_on" in a)){ acts+=iopt("ev",a.charging_on?"Stopp lading":"Start lading","",A(bt.id,"charging_on",!a.charging_on),a.charging_on);
+    acts+=iopt("plug","Åpne ladeluken","",A(bt.id,"charging_port",true)); }
+  if(car) acts+=iopt("power","Oppdater data","Vekker bilen og henter ferske tall",A(car.id,"car_refresh",true));
+  sheet("Bilen",`<div class="ifgrid">${facts}</div><div class="grp">Styr bilen</div><div class="ifacts">${acts}</div>`);
+}
+function infoVac(){
+  const vs=devices.filter(d=>d.type==="vacuumcleaner"), v=vs.find(d=>/bad/i.test(where(d).room||""))||vs.find(d=>/s6/i.test(d.name))||vs[0]; if(!v) return;
+  const s=v.state, ch={charging:"Lader",discharging:"På batteri",idle:"Inaktiv"}[s.battery_charging_state]||"–";
+  const st=s.alarm_stuck?"Sitter fast":s.alarm_problem?"Trenger hjelp":s.is_cleaning?"Vasker":s.dock?"I dokken":"Står stille";
+  const h=x=>typeof x==="number"?(x<=0?"Bytt nå":num(x)+" t igjen"):"–";
+  const facts=[ifo("Status",st,s.alarm_stuck||s.alarm_problem), ifo("Batteri",fN(s.measure_battery)+" % · "+ch,s.alarm_battery), ifo("Sist vasket",typeof s.clean_last==="number"?num(s.clean_last,0)+" t siden":"–"),
+    ifo("Siste runde",typeof s.clean_area==="number"?`${num(s.clean_area,1)} m² · ${Math.round((s.clean_time||0)*60)} min`:"–"),
+    ifo("Sugekraft",{101:"Stille",102:"Balansert",103:"Turbo",104:"Maks",105:"Av"}[s.suction_power]||"–"), ifo("Mopp",s.mop_attached?"Montert":"Ikke montert"),
+    ifo("Hovedbørste",h(s.consumable_main_brush_hours_left),s.consumable_main_brush_hours_left<10), ifo("Sidebørste",h(s.consumable_side_brush_hours_left),s.consumable_side_brush_hours_left<10),
+    ifo("Filter",h(s.consumable_filter_hours_left),s.consumable_filter_hours_left<10), ifo("Rengjør sensorer",h(s.consumable_sensor_hours_left),s.consumable_sensor_hours_left<5),
+    ifo("Ikke forstyrr",s.dnd_enabled?(s.dnd_window||"På"):"Av")].join("");
+  const A=(cap,val,ask)=>`data-action="icmd" data-id="${v.id}" data-cap="${cap}" data-v='${JSON.stringify(val)}'${ask?` data-ask="${esc(ask)}"`:""}`;
+  let acts="";
+  acts+=s.is_cleaning?iopt("pause","Pause","",A("pause_clean",true)):iopt("play","Full vask","Hele etasjen",A("clean_full",true,"Starte full vask nå?"));
+  acts+=iopt("home","Hjem til dokken","",A(s.is_cleaning?"cancel_and_dock":"dock",true));
+  acts+=iopt("motion","Punktvask","Vasker rundt der den står",A("spot_clean",true,"Starte punktvask der roboten står?"));
+  acts+=iopt("bell","Finn roboten","Den sier ifra",A("locate",true));
+  acts+=`<div class="grp" style="grid-column:1/-1">Sugekraft</div>`+[["101","Stille"],["102","Balansert"],["103","Turbo"],["104","Maks"]].map(([id,t])=>iopt("fan",t,"",A("suction_power",id),String(s.suction_power)===id)).join("");
+  sheet(clean(v.name)||"Robotstøvsuger",`<div class="ifgrid">${facts}</div><div class="grp">Styr roboten</div><div class="ifacts">${acts}</div>`);
+}
 /* ═══════════ Lys: dra opp/ned = styrke, trykk = av/på, hold = enkeltlys ═══════════ */
 let lg=null, lgSuppress=0, lysOpen=null;
 function lgActive(){ return !!(lg&&lg.moved) || !!kjDrag; }
@@ -3625,6 +3690,7 @@ function renderLys(){ if(!lysOpen) return; if(lg&&lg.moved&&lg.b.closest("#lysPo
 }
 root.addEventListener("click", async e=>{ const smT=e.target.closest&&e.target.closest(".juldek .snomann"); if(smT){ try{ jsKile(smT); }catch(_){} return; }
   const fT=e.target.closest&&e.target.closest(".juldek .pkhus,.juldek .pkmann,.juldek .katt,.juldek .olflagg b"); if(fT){ try{ fastTrykk(fT); }catch(_){} return; }
+  if(hpSuppress&&Date.now()-hpSuppress<700&&e.target.closest('[data-action="carheat"],[data-action="vac"]')){ hpSuppress=0; e.preventDefault(); e.stopPropagation(); return; }
   if(lgSuppress&&Date.now()-lgSuppress<400&&e.target.closest('.wl,.klightw')){ lgSuppress=0; e.preventDefault(); e.stopPropagation(); return; }
   if(e.target.id==="lysPop"){ closeLys(); return; }
   const b=e.target.closest("[data-action],[data-close]"); if(!b) return;
@@ -3656,6 +3722,8 @@ root.addEventListener("click", async e=>{ const smT=e.target.closest&&e.target.c
     case "shop": { kjToggle(b.dataset.t); break; }
     case "kvern": { const d=byId(b.dataset.id); if(!d) return; setCap(d.id,"onoff",!d.state.onoff); break; }
     case "gulv": { const d=byId(b.dataset.id); if(!d) return; if(!(await ask("Starte gulvvask på kjøkkenet nå?"))) return; setCap(d.id,"button",true); toast("Gulvvask startet"); break; }
+    case "icmd": { const d=byId(b.dataset.id); if(!d) return; if(b.dataset.ask&&!(await ask(b.dataset.ask))) return; let v; try{ v=JSON.parse(b.dataset.v); }catch(_){ v=b.dataset.v; }
+      await setCap(d.id,b.dataset.cap,v); toast("Sendt"); if($("sheetDlg").open&&infoOpen) openInfo(infoOpen); break; }
     case "carheat": { const d=byId(b.dataset.id); if(!d) return; const on=!d.state.climate_preconditioning; setCap(d.id,"climate_preconditioning",on); toast(on?"Bilen varmes opp – klar om ca. 15 min":"Oppvarming av bilen stoppet"); break; }
     case "vac": { const d=byId(b.dataset.id); if(!d) return;
       if(d.state.is_cleaning){ if(!(await ask("Avbryte vasken og sende den hjem til dokken?"))) return; setCap(d.id,"dock",true); toast("Robotstøvsuger: på vei hjem"); }
