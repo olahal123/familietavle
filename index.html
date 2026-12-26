@@ -3616,26 +3616,29 @@ function ask(m){ return new Promise(res=>{ const dl=$("askDlg"); let done=false;
 let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2600); }
 function setDash(k){ closeCal(); closeLys(); if(k==="oversikt"){ B.showMain(); return; } dash=k; try{ localStorage.setItem(DASHKEY,k); }catch(e){} if(location.hash.slice(1)!==k) history.replaceState(null,"","#"+k); built=null; render(); }
 function garageCars(){ return {tesla:devices.find(d=>d.state&&("car_doors_locked" in d.state)), opel:devices.find(d=>d.state&&("measure_airconditioning" in d.state)&&("measure_range_km" in d.state))}; }
-async function pressGarage(who){
+let gPopT=null;
+function unlockCars(who){
+  const cars=garageCars(); if(!who||who==="none") return;
+  if((who==="all"||who==="tesla")&&cars.tesla) B.setMany({[cars.tesla.id]:{car_doors_locked:false}}).then(()=>{ try{ cars.tesla.state.car_doors_locked=true; }catch(_){} });
+  if((who==="all"||who==="opel")&&cars.opel) B.setVar("opel_kommando",3).catch(()=>toast("Fikk ikke sendt opplåsing til Corsa"));
+  toast(who==="all"?"Låser opp begge bilene":who==="tesla"?"Låser opp Tesla":"Låser opp Corsa");
+}
+async function pressGarage(){
   const gd=find(d=>d.type==="garagedoor"), gb=find(d=>d.type==="button"&&/garasje/i.test(d.name));
   if(!gb) return toast("Fant ingen knapp for garasjeporten");
   const closed=gd?!!gd.state.garagedoor_closed:true;
-  const cars=garageCars();
-  if(closed&&who===undefined&&(cars.tesla||cars.opel)){
-    const o=(k,icon,t,sub)=>`<button class="opt" data-action="gopen" data-who="${k}"><span class="oi">${ic(icon)}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
-    sheet("Åpne garasjeporten",`<div class="grp">Hvilken bil skal låses opp?</div>${cars.tesla&&cars.opel?o("all","unlock","Begge bilene","Tesla og Corsa"):""}${cars.tesla?o("tesla","car","Tesla",""):""}${cars.opel?o("opel","car","Corsa",""):""}${o("none","garage","Ingen","Bare åpne porten")}`);
-    return;
-  }
-  if(who&&who!=="none"){
-    if((who==="all"||who==="tesla")&&cars.tesla) B.setMany({[cars.tesla.id]:{car_doors_locked:false}}).then(()=>{ try{ cars.tesla.state.car_doors_locked=true; }catch(_){} });
-    if((who==="all"||who==="opel")&&cars.opel) B.setVar("opel_kommando",3).catch(()=>toast("Fikk ikke sendt opplåsing til Corsa"));
-  }
   garageMove={target:closed?"open":"closed",until:Date.now()+45000};
   render();
   if(mode!=="live"){ toast("Ikke koblet til Homey"); garageMove=null; render(); return; }
   const ok=await B.setMany({[gb.id]:{button:true}});
   if(ok===false){ garageMove=null; render(); return; }
   toast(closed?"Åpner garasjeporten":"Lukker garasjeporten"); B.refreshSoon(20000);
+  const cars=garageCars();
+  if(closed&&(cars.tesla||cars.opel)){
+    const o=(k,icon,t,sub)=>`<button class="opt" data-action="gopen" data-who="${k}"><span class="oi">${ic(icon)}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:""}</span></button>`;
+    sheet("Porten åpnes",`<div class="grp">Hvilken bil skal låses opp?</div>${cars.tesla&&cars.opel?o("all","unlock","Begge bilene","Tesla og Corsa"):""}${cars.tesla?o("tesla","car","Tesla",""):""}${cars.opel?o("opel","car","Corsa",""):""}${o("none","lock","Ingen","Lukk – lås ikke opp noe")}<div class="grp" style="font-weight:400">Lukkes av seg selv om 20 sekunder</div>`);
+    clearTimeout(gPopT); gPopT=setTimeout(()=>{ try{ const d=$("sheetDlg"); if(d.open) d.close(); }catch(_){} },20000);
+  }
 }
 /* ═══════════ Hold inne på bil / robotstøvsuger = alle funksjoner ═══════════ */
 let hp=null, hpSuppress=0, infoOpen=null;
@@ -3762,7 +3765,7 @@ root.addEventListener("click", async e=>{ const smT=e.target.closest&&e.target.c
     case "waste": openWaste(); break;
     case "retry": B.retry(); break;
     case "garage": pressGarage(); break;
-    case "gopen": { try{ $("sheetDlg").close(); }catch(_){} const w=b.dataset.who; pressGarage(w); if(w!=="none") setTimeout(()=>toast(w==="all"?"Åpner porten og låser opp begge bilene":w==="tesla"?"Åpner porten og låser opp Tesla":"Åpner porten og låser opp Corsa"),2700); break; }
+    case "gopen": { clearTimeout(gPopT); try{ $("sheetDlg").close(); }catch(_){} unlockCars(b.dataset.who); break; }
     case "lock": { const d=find(x=>x.type==="lock"); if(!d) return; setCap(d.id,"locked",!d.state.locked); toast(d.state.locked?"Døra er låst":"Døra er låst opp"); break; }
     case "mode": { const map={[b.dataset.id]:{onoff:true}}; devices.filter(x=>/(hjemme|natt|borte)\s*modus/i.test(x.name)&&x.id!==b.dataset.id&&x.state.onoff).forEach(x=>map[x.id]={onoff:false}); setMany(map); break; }
     case "lights": { const ls=b.dataset.ids.split(",").map(byId).filter(Boolean); const any=ls.some(d=>d.state.onoff); const map={}; ls.forEach(d=>{ if(!!d.state.onoff===any) map[d.id]={onoff:!any}; }); setMany(map); break; }
