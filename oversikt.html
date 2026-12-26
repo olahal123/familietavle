@@ -1031,8 +1031,8 @@ button.card:active{transform:scale(.98)}
 .bright .brow .card.vac.run{box-shadow:inset 0 0 0 2px #2FB58A}
 .bleft{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);min-height:0}.bleft .fc{flex:1 1 auto;min-height:0}
 .bleft .bmodes{flex:0 0 auto}.bleft .modes{grid-template-columns:repeat(3,1fr)!important;border-radius:999px!important}.bleft .mode{min-height:clamp(38px,6vh,48px)!important;padding-top:0!important;padding-bottom:0!important}.bleft .mode span{display:inline!important}
-.bright .closed.cmini{flex:0 0 auto!important}.closed.cmini .cgrid{overflow:visible;display:flex;flex-wrap:wrap;gap:6px}.closed.cmini .cchip{font-size:.84rem;padding:5px 10px}.closed.cmini .cchip span{overflow:visible}.closed.cmini .chead{font-size:clamp(1.25rem,3.4vh,1.6rem)}
-.bright .brow.bgrid,.bright .brow.bgrid.b3{flex:1 1 auto!important;height:auto!important;min-height:0;grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(0,1fr)}
+.bright .closed.cmini{flex:1 1 auto!important}.closed.cmini .cgrid{overflow:visible;display:flex;flex-wrap:wrap;gap:6px}.closed.cmini .cchip{font-size:.84rem;padding:5px 10px}.closed.cmini .cchip span{overflow:visible}.closed.cmini .chead{font-size:clamp(1.25rem,3.4vh,1.6rem)}
+.bright .brow.bgrid,.bright .brow.bgrid.b3{flex:0 0 auto!important;grid-template-columns:1fr 1fr 1fr 1.3fr!important;gap:clamp(6px,1vh,10px)}.bright .brow.bgrid .card{padding:clamp(8px,1.3vh,12px)!important}.bright .brow.bgrid .card.light .name{font-size:clamp(.84rem,2vh,.98rem)}.bright .brow.bgrid .card.light .st{font-size:clamp(.72rem,1.65vh,.84rem)}.bright .brow.bgrid .bheat .val{font-size:clamp(1.2rem,3.3vh,1.6rem)}.bright .brow.bgrid .bheat .hrow{gap:6px;flex-wrap:nowrap}.bright .brow.bgrid .tstep{gap:4px;flex:0 0 auto}.bright .brow.bgrid .tstep button{width:28px!important;height:28px!important;min-width:0;padding:0}.bright .brow.bgrid .bheat .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bright .brow .card.carh.on{box-shadow:inset 0 0 0 2px #E2A64B}.bright .brow .card.carh.on .ico{color:#E2A64B}
 .bright .brow .card{padding:clamp(10px,1.6vh,14px)}
 .bright .brow{height:clamp(96px,17vh,128px)!important}
@@ -3136,14 +3136,7 @@ function renderClosed(){
   list.filter(x=>x.kind==="ext").forEach(x=>outer.push({label:x.label,room:x.room,open:x.open,icon:"door"}));
   list.filter(x=>x.kind==="win").forEach(x=>outer.push({label:x.label,room:x.room,open:x.open,icon:"window"}));
   const open=outer.filter(x=>x.open), inner=list.filter(x=>x.kind==="int");
-  const openIn=inner.filter(x=>x.open), nOpen=open.length+openIn.length;
-  const el=$("bClosed"); el.classList.add("cmini"); el.classList.toggle("isopen",nOpen>0);
-  if(nOpen){ const ch=[...open.map(x=>({...x,icon:x.icon==="lock"?"unlock":x.icon})),...openIn.map(x=>({label:x.label,room:x.room,icon:"door",txt:"innerdør"}))];
-    el.innerHTML=`<div class="ctop"><span class="cico">${ic("alert")}</span><div style="min-width:0"><div class="chead">${nOpen} ${nOpen===1?"er åpen":"er åpne"}</div><div class="csub">Alt annet er lukket</div></div></div>
-    <div class="cgrid">${ch.map(x=>`<div class="cchip open" title="${esc(x.label)}, ${esc(x.room)}">${ic(x.icon)}<span>${esc(x.label)}${x.txt?`<small> · ${esc(x.txt)}</small>`:x.room&&!new RegExp(x.room,"i").test(x.label)?`<small> · ${esc(x.room)}</small>`:""}</span></div>`).join("")}</div>`;
-    return; }
-  el.innerHTML=`<div class="ctop"><span class="cico">${ic("shieldok")}</span><div style="min-width:0"><div class="chead">Alt er lukket</div><div class="csub">Ytterdører, ${list.filter(x=>x.kind==="win").length} vinduer, lås og garasjeport</div></div></div>`;
-  return;
+  const el=$("bClosed"); el.classList.toggle("isopen",open.length>0);
   const head=open.length?`${open.length} ${open.length===1?"er åpen":"er åpne"}`:"Alt er lukket";
   const sub=open.length?open.map(x=>x.label+(x.txt?` (${x.txt})`:"")).join(", "):`Ytterdører, ${list.filter(x=>x.kind==="win").length} vinduer, lås og garasjeport`;
   const chips=[...open,...outer.filter(x=>!x.open)].map(x=>`<div class="cchip ${x.open?"open":""}" title="${esc(x.label)}, ${esc(x.room)}">${ic(x.open?(x.icon==="lock"?"unlock":x.icon):x.icon)}<span>${esc(x.label)}${x.room&&!new RegExp(x.room,"i").test(x.label)?`<small> · ${esc(x.room)}</small>`:""}</span></div>`).join("");
