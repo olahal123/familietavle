@@ -3605,12 +3605,12 @@ function openInfo(kind){ infoOpen=kind; if(kind==="vac") return infoVac(); retur
 function infoCar(){
   const car=devices.find(d=>d.state&&("car_doors_locked" in d.state)), cl=devices.find(d=>d.state&&("climate_preconditioning" in d.state)), bt=devices.find(d=>d.state&&("measure_soc_level" in d.state));
   if(!car&&!cl) return toast("Fant ikke bilen i Homey");
-  const c=car?car.state:{}, k=cl?cl.state:{}, a=bt?bt.state:{};
+  const c=car?car.state:{}, k=cl?cl.state:{}, a=bt?bt.state:{}, lockedReal=c.car_doors_locked===false; /* Homey/Tesla viser låsestatus motsatt for denne bilen */
   const ladeT={plugged_in_charging:"Lader",plugged_in_discharging:"Lades ut",plugged_in_paused:"Pause",plugged_in:"Koblet til",plugged_out:"Ikke koblet til"}[c.ev_charging_state]||a.charging_state||"–";
   const tp=["fl","fr","rl","rr"].map(x=>c["measure_car_tpms_pressure_"+x]), tpOk=tp.every(v=>typeof v==="number");
   const facts=[ifo("Batteri",fN(a.measure_soc_level??c.measure_battery)+" %",(a.measure_soc_level??c.measure_battery)<20), ifo("Rekkevidde",fN(a.measure_soc_range_estimated??a.measure_soc_range_ideal)+" km"),
     ifo("Lading",ladeT+(typeof a.measure_charge_power==="number"&&a.measure_charge_power>0?` · ${num(a.measure_charge_power,1)} kW`:"")), ifo("Ladegrense",typeof a.measure_charge_limit_soc==="number"?num(a.measure_charge_limit_soc)+" %":"–"),
-    ifo("Dører",c.car_doors_locked?"Låst":"Ulåst",c.car_doors_locked===false), ifo("Inne i bilen",fN(k.measure_temperature,1)+"°"),
+    ifo("Dører",typeof c.car_doors_locked!=="boolean"?"–":lockedReal?"Låst":"Ulåst",c.car_doors_locked===true), ifo("Inne i bilen",fN(k.measure_temperature,1)+"°"),
     ifo("Ute ved bilen",typeof k.measure_climate_temperature_out==="number"?num(k.measure_climate_temperature_out,1)+"°":"–"), ifo("Vakthund",c.car_sentry_mode?"På":"Av"),
     ifo("Dekktrykk",tpOk?(()=>{ const bb=tp.map(v=>v>10?v/14.5038:v), lo=Math.min(...bb), hi=Math.max(...bb); return (num(lo,1)===num(hi,1)?num(lo,1):num(lo,1)+"–"+num(hi,1))+" bar"; })():"–",tpOk&&tp.some(v=>(v>10?v/14.5038:v)<2.4)), ifo("Kilometer",fN(c.meter_car_odo)+" km"),
     ifo("Tilstand",{online:"Våken",asleep:"Sover",offline:"Offline"}[c.car_state]||c.car_state||"–"), ifo("Sist oppdatert",c.last_update||"–")].join("");
@@ -3621,7 +3621,7 @@ function infoCar(){
     acts+=`<div class="iftemp"><span>Temperatur</span><button ${A(cl.id,"target_temperature",Math.max(15,T-0.5))} aria-label="Lavere">−</button><b>${num(T,1)}°</b><button ${A(cl.id,"target_temperature",Math.min(28,T+0.5))} aria-label="Høyere">+</button></div>`;
     acts+=iopt("snow","Avising","Full varme på ruter og speil",A(cl.id,"climate_defrost",!k.climate_defrost),k.climate_defrost);
     acts+=iopt("wind","Vinduslufting","Gløtt på alle vinduer",A(cl.id,"climate_window_vent",!k.climate_window_vent),k.climate_window_vent); }
-  if(car){ acts+=iopt(c.car_doors_locked?"unlock":"lock",c.car_doors_locked?"Lås opp bilen":"Lås bilen",c.car_doors_locked?"Bilen er låst":"Bilen er ulåst",A(car.id,"car_doors_locked",!c.car_doors_locked),c.car_doors_locked===false);
+  if(car){ acts+=iopt(lockedReal?"unlock":"lock",lockedReal?"Lås opp bilen":"Lås bilen",lockedReal?"Bilen er låst":"Bilen er ulåst",`data-action="icmd" data-inv="1" data-id="${car.id}" data-cap="car_doors_locked" data-v='${lockedReal?"false":"true"}'`,!lockedReal);
     acts+=iopt("shield","Vakthundmodus",c.car_sentry_mode?"På – trykk for å slå av":"Av – trykk for å slå på",A(car.id,"car_sentry_mode",!c.car_sentry_mode),c.car_sentry_mode);
     acts+=iopt("box","Åpne bakluken","",`data-action="icmd" data-ask="Åpne bakluken på bilen?" data-id="${car.id}" data-cap="car_trunk_rear" data-v='true'`);
     acts+=iopt("box","Åpne frunken","",`data-action="icmd" data-ask="Åpne frunken på bilen?" data-id="${car.id}" data-cap="car_trunk_front" data-v='true'`); }
@@ -3723,7 +3723,7 @@ root.addEventListener("click", async e=>{ const smT=e.target.closest&&e.target.c
     case "kvern": { const d=byId(b.dataset.id); if(!d) return; setCap(d.id,"onoff",!d.state.onoff); break; }
     case "gulv": { const d=byId(b.dataset.id); if(!d) return; if(!(await ask("Starte gulvvask på kjøkkenet nå?"))) return; setCap(d.id,"button",true); toast("Gulvvask startet"); break; }
     case "icmd": { const d=byId(b.dataset.id); if(!d) return; if(b.dataset.ask&&!(await ask(b.dataset.ask))) return; let v; try{ v=JSON.parse(b.dataset.v); }catch(_){ v=b.dataset.v; }
-      await setCap(d.id,b.dataset.cap,v); toast("Sendt"); if($("sheetDlg").open&&infoOpen) openInfo(infoOpen); break; }
+      await setCap(d.id,b.dataset.cap,v); if(b.dataset.inv) d.state[b.dataset.cap]=!v; toast("Sendt"); if($("sheetDlg").open&&infoOpen) openInfo(infoOpen); break; }
     case "carheat": { const d=byId(b.dataset.id); if(!d) return; const on=!d.state.climate_preconditioning; setCap(d.id,"climate_preconditioning",on); toast(on?"Bilen varmes opp – klar om ca. 15 min":"Oppvarming av bilen stoppet"); break; }
     case "vac": { const d=byId(b.dataset.id); if(!d) return;
       if(d.state.is_cleaning){ if(!(await ask("Avbryte vasken og sende den hjem til dokken?"))) return; setCap(d.id,"dock",true); toast("Robotstøvsuger: på vei hjem"); }
