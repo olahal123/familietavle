@@ -1029,7 +1029,10 @@ button.card:active{transform:scale(.98)}
 .bright .brow.b3{grid-template-columns:.85fr .85fr 1.3fr}
 .bright .brow.b3 .bheat .val{font-size:clamp(1.3rem,3.6vh,1.7rem)}.bright .brow.b3 .bheat .hrow{gap:6px;flex-wrap:nowrap}.bright .brow.b3 .tstep{gap:4px;flex:0 0 auto}.bright .brow.b3 .tstep button{width:32px;height:32px;min-width:0;padding:0}.bright .brow.b3 .bheat .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bright .brow .card.vac.run{box-shadow:inset 0 0 0 2px #2FB58A}
-.bright .brow.b4{grid-template-columns:1fr 1fr 1fr 1.3fr!important;gap:clamp(6px,1vh,10px)}.bright .brow.b4 .card{padding:clamp(8px,1.3vh,12px)!important}.bright .brow.b4 .card.light .name{font-size:clamp(.84rem,2vh,.98rem)}.bright .brow.b4 .card.light .st{font-size:clamp(.72rem,1.65vh,.84rem)}.bright .brow.b4 .tstep button{width:28px!important;height:28px!important}.bright .brow.b4 .bheat .val{font-size:clamp(1.2rem,3.3vh,1.6rem)}.bright .brow.b4 .bheat .hrow{gap:6px;flex-wrap:nowrap}.bright .brow.b4 .tstep{gap:4px;flex:0 0 auto}.bright .brow.b4 .tstep button{width:32px;height:32px;min-width:0;padding:0}.bright .brow.b4 .bheat .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bleft{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);min-height:0}.bleft .fc{flex:1 1 auto;min-height:0}
+.bleft .bmodes{flex:0 0 auto}.bleft .modes{grid-template-columns:repeat(3,1fr)!important;border-radius:999px!important}.bleft .mode{min-height:clamp(38px,6vh,48px)!important;padding-top:0!important;padding-bottom:0!important}.bleft .mode span{display:inline!important}
+.bright .closed.cmini{flex:0 0 auto!important}.closed.cmini .cgrid{overflow:visible;display:flex;flex-wrap:wrap;gap:6px}.closed.cmini .cchip{font-size:.84rem;padding:5px 10px}.closed.cmini .cchip span{overflow:visible}.closed.cmini .chead{font-size:clamp(1.25rem,3.4vh,1.6rem)}
+.bright .brow.bgrid,.bright .brow.bgrid.b3{flex:1 1 auto!important;height:auto!important;min-height:0;grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(0,1fr)}
 .bright .brow .card.carh.on{box-shadow:inset 0 0 0 2px #E2A64B}.bright .brow .card.carh.on .ico{color:#E2A64B}
 .bright .brow .card{padding:clamp(10px,1.6vh,14px)}
 .bright .brow{height:clamp(96px,17vh,128px)!important}
@@ -3102,10 +3105,10 @@ function symOf(c){ c=String(c||""); for(const [re,i,t,col] of SYM) if(re.test(c)
 function fcData(){ const v=((B.vars&&B.vars())||[]).find(x=>x.name==="vaer_time_for_time"); if(!v||!v.value) return null; try{ const o=JSON.parse(v.value); return o&&((Array.isArray(o.h)&&o.h.length)||(Array.isArray(o.r)&&o.r.length))?o:null; }catch(e){ return null; } }
 function buildBad(){
   $("main").innerHTML=`<div class="bathv">
-    <div class="card fc" id="bFc"></div>
-    <div class="bright"><div class="card closed" id="bClosed"></div>
-    <div class="brow"><div id="bL1"></div><div id="bVac"></div><div id="bCar"></div><div id="bHeat"></div></div>
+    <div class="bleft"><div class="card fc" id="bFc"></div>
     <div class="bmodes"><div class="modes" id="modes" role="group" aria-label="Husmodus"></div></div></div>
+    <div class="bright"><div class="card closed" id="bClosed"></div>
+    <div class="brow bgrid"><div id="bL1"></div><div id="bVac"></div><div id="bCar"></div><div id="bHeat"></div></div></div>
   </div>`;
   built="bad";
 }
@@ -3133,7 +3136,14 @@ function renderClosed(){
   list.filter(x=>x.kind==="ext").forEach(x=>outer.push({label:x.label,room:x.room,open:x.open,icon:"door"}));
   list.filter(x=>x.kind==="win").forEach(x=>outer.push({label:x.label,room:x.room,open:x.open,icon:"window"}));
   const open=outer.filter(x=>x.open), inner=list.filter(x=>x.kind==="int");
-  const el=$("bClosed"); el.classList.toggle("isopen",open.length>0);
+  const openIn=inner.filter(x=>x.open), nOpen=open.length+openIn.length;
+  const el=$("bClosed"); el.classList.add("cmini"); el.classList.toggle("isopen",nOpen>0);
+  if(nOpen){ const ch=[...open.map(x=>({...x,icon:x.icon==="lock"?"unlock":x.icon})),...openIn.map(x=>({label:x.label,room:x.room,icon:"door",txt:"innerdør"}))];
+    el.innerHTML=`<div class="ctop"><span class="cico">${ic("alert")}</span><div style="min-width:0"><div class="chead">${nOpen} ${nOpen===1?"er åpen":"er åpne"}</div><div class="csub">Alt annet er lukket</div></div></div>
+    <div class="cgrid">${ch.map(x=>`<div class="cchip open" title="${esc(x.label)}, ${esc(x.room)}">${ic(x.icon)}<span>${esc(x.label)}${x.txt?`<small> · ${esc(x.txt)}</small>`:x.room&&!new RegExp(x.room,"i").test(x.label)?`<small> · ${esc(x.room)}</small>`:""}</span></div>`).join("")}</div>`;
+    return; }
+  el.innerHTML=`<div class="ctop"><span class="cico">${ic("shieldok")}</span><div style="min-width:0"><div class="chead">Alt er lukket</div><div class="csub">Ytterdører, ${list.filter(x=>x.kind==="win").length} vinduer, lås og garasjeport</div></div></div>`;
+  return;
   const head=open.length?`${open.length} ${open.length===1?"er åpen":"er åpne"}`:"Alt er lukket";
   const sub=open.length?open.map(x=>x.label+(x.txt?` (${x.txt})`:"")).join(", "):`Ytterdører, ${list.filter(x=>x.kind==="win").length} vinduer, lås og garasjeport`;
   const chips=[...open,...outer.filter(x=>!x.open)].map(x=>`<div class="cchip ${x.open?"open":""}" title="${esc(x.label)}, ${esc(x.room)}">${ic(x.open?(x.icon==="lock"?"unlock":x.icon):x.icon)}<span>${esc(x.label)}${x.room&&!new RegExp(x.room,"i").test(x.label)?`<small> · ${esc(x.room)}</small>`:""}</span></div>`).join("");
@@ -3236,9 +3246,7 @@ function renderVac(){
 function renderCar(){
   const el=$("bCar"); if(!el) return;
   const c=devices.find(d=>d.state&&("climate_preconditioning" in d.state)), b=devices.find(d=>d.state&&("measure_soc_level" in d.state));
-  const row=el.parentElement, vac=!!devices.some(d=>d.type==="vacuumcleaner");
-  row.classList.toggle("b4",!!c&&vac); if(c&&vac) row.classList.remove("b3"); else if(c) row.classList.add("b3");
-  if(!c){ el.innerHTML=""; el.style.display="none"; return; } el.style.display="";
+    if(!c){ el.innerHTML=""; el.style.display="none"; return; } el.style.display="";
   const on=!!c.state.climate_preconditioning, t=c.state.measure_temperature, soc=b&&typeof b.state.measure_soc_level==="number"?Math.round(b.state.measure_soc_level)+" %":"";
   const st=on?`${typeof t==="number"?`${num(t,0)}° · `:""}trykk for stopp`:[typeof t==="number"?`${num(t,0)}°`:"",soc].filter(Boolean).join(" · ");
   el.innerHTML=`<button class="card light carh ${on?"on":""}" style="height:100%;width:100%" data-action="carheat" data-id="${c.id}" aria-pressed="${on}" aria-label="${on?"Stopp oppvarming av bilen":"Varm opp bilen"}">
