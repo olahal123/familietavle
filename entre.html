@@ -1029,6 +1029,8 @@ button.card:active{transform:scale(.98)}
 .bright .brow.b3{grid-template-columns:.85fr .85fr 1.3fr}
 .bright .brow.b3 .bheat .val{font-size:clamp(1.3rem,3.6vh,1.7rem)}.bright .brow.b3 .bheat .hrow{gap:6px;flex-wrap:nowrap}.bright .brow.b3 .tstep{gap:4px;flex:0 0 auto}.bright .brow.b3 .tstep button{width:32px;height:32px;min-width:0;padding:0}.bright .brow.b3 .bheat .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bright .brow .card.vac.run{box-shadow:inset 0 0 0 2px #2FB58A}
+.bright .brow.b4{grid-template-columns:1fr 1fr 1fr 1.3fr!important;gap:clamp(6px,1vh,10px)}.bright .brow.b4 .card{padding:clamp(8px,1.3vh,12px)!important}.bright .brow.b4 .card.light .name{font-size:clamp(.84rem,2vh,.98rem)}.bright .brow.b4 .card.light .st{font-size:clamp(.72rem,1.65vh,.84rem)}.bright .brow.b4 .tstep button{width:28px!important;height:28px!important}.bright .brow.b4 .bheat .val{font-size:clamp(1.2rem,3.3vh,1.6rem)}.bright .brow.b4 .bheat .hrow{gap:6px;flex-wrap:nowrap}.bright .brow.b4 .tstep{gap:4px;flex:0 0 auto}.bright .brow.b4 .tstep button{width:32px;height:32px;min-width:0;padding:0}.bright .brow.b4 .bheat .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bright .brow .card.carh.on{box-shadow:inset 0 0 0 2px #E2A64B}.bright .brow .card.carh.on .ico{color:#E2A64B}
 .bright .brow .card{padding:clamp(10px,1.6vh,14px)}
 .bright .brow{height:clamp(96px,17vh,128px)!important}
 .bright .brow.b3{grid-template-columns:1fr 1fr 1.25fr!important}
@@ -2785,6 +2787,7 @@ const ICONS = {
  vacuum:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M6.5 7.5h11"/>',
  garage:'<path d="M3 10l9-6 9 6v11H3z"/><path d="M7 21v-8h10v8M7 16h10"/>',
  ev:'<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 9h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M10.5 7l-2 4h3l-2 4"/>',
+ car:'<path d="M3 16v-3.5l2.2-5A2 2 0 0 1 7 6.3h10a2 2 0 0 1 1.8 1.2l2.2 5V16a1 1 0 0 1-1 1h-1M6 17H4a1 1 0 0 1-1-1M3.5 12.5h17M9 17h6"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/>',
  mower:'<path d="M3 14h13l3-6h2"/><circle cx="7" cy="17.5" r="2.5"/><circle cx="16" cy="17.5" r="2.5"/><path d="M4 14v-4h7"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -3101,7 +3104,7 @@ function buildBad(){
   $("main").innerHTML=`<div class="bathv">
     <div class="card fc" id="bFc"></div>
     <div class="bright"><div class="card closed" id="bClosed"></div>
-    <div class="brow"><div id="bL1"></div><div id="bVac"></div><div id="bHeat"></div></div>
+    <div class="brow"><div id="bL1"></div><div id="bVac"></div><div id="bCar"></div><div id="bHeat"></div></div>
     <div class="bmodes"><div class="modes" id="modes" role="group" aria-label="Husmodus"></div></div></div>
   </div>`;
   built="bad";
@@ -3230,11 +3233,23 @@ function renderVac(){
     <div class="row"><span class="ico">${ic("vacuum")}</span></div>
     <div><div class="name">${run?"Vasker…":"Full vask"}</div><div class="st">${esc(st)}</div></div></button>`;
 }
+function renderCar(){
+  const el=$("bCar"); if(!el) return;
+  const c=devices.find(d=>d.state&&("climate_preconditioning" in d.state)), b=devices.find(d=>d.state&&("measure_soc_level" in d.state));
+  const row=el.parentElement, vac=!!devices.some(d=>d.type==="vacuumcleaner");
+  row.classList.toggle("b4",!!c&&vac); if(c&&vac) row.classList.remove("b3"); else if(c) row.classList.add("b3");
+  if(!c){ el.innerHTML=""; el.style.display="none"; return; } el.style.display="";
+  const on=!!c.state.climate_preconditioning, t=c.state.measure_temperature, soc=b&&typeof b.state.measure_soc_level==="number"?Math.round(b.state.measure_soc_level)+" %":"";
+  const st=on?`${typeof t==="number"?`${num(t,0)}° · `:""}trykk for stopp`:[typeof t==="number"?`${num(t,0)}°`:"",soc].filter(Boolean).join(" · ");
+  el.innerHTML=`<button class="card light carh ${on?"on":""}" style="height:100%;width:100%" data-action="carheat" data-id="${c.id}" aria-pressed="${on}" aria-label="${on?"Stopp oppvarming av bilen":"Varm opp bilen"}">
+    <div class="row"><span class="ico">${ic(on?"flame":"car")}</span></div>
+    <div><div class="name">${on?"Varmer bil":"Varm bil"}</div><div class="st">${esc(st)}</div></div></button>`;
+}
 function renderBad(){
   if(built!=="bad") buildBad();
   renderModes(); renderClosed(); renderFc();
   lightCard("bL1","Lys bad",devices.filter(d=>isLight(d)&&/bad/i.test(where(d).room)),"bulb");
-  renderVac();
+  renderVac(); renderCar();
   const th=devices.find(d=>d.type==="thermostat"&&/bad/i.test(where(d).room)&&has(d,"target_temperature"));
   const rs=devices.find(d=>d.type==="sensor"&&/bad/i.test(where(d).room)&&has(d,"measure_temperature"));
   $("bHeat").innerHTML=th?`<div class="card bheat" style="height:100%"><div class="lab">Gulvvarme bad</div><div class="hrow"><span class="val">${num(th.state.target_temperature)}°</span><div class="tstep"><button data-action="temp" data-id="${th.id}" data-d="-0.5" aria-label="Senk">−</button><button data-action="temp" data-id="${th.id}" data-d="0.5" aria-label="Øk">+</button></div></div><div class="sub">${has(th,"measure_temperature")?`Gulv ${num(th.state.measure_temperature)}°`:""}${rs?`, rom ${num(rs.state.measure_temperature)}°`:""}${(th.state.thermofloor_onoff||th.state.onoff)?", varmer":""}</div></div>`:"";
@@ -3640,6 +3655,7 @@ root.addEventListener("click", async e=>{ const smT=e.target.closest&&e.target.c
     case "shop": { kjToggle(b.dataset.t); break; }
     case "kvern": { const d=byId(b.dataset.id); if(!d) return; setCap(d.id,"onoff",!d.state.onoff); break; }
     case "gulv": { const d=byId(b.dataset.id); if(!d) return; if(!(await ask("Starte gulvvask på kjøkkenet nå?"))) return; setCap(d.id,"button",true); toast("Gulvvask startet"); break; }
+    case "carheat": { const d=byId(b.dataset.id); if(!d) return; const on=!d.state.climate_preconditioning; setCap(d.id,"climate_preconditioning",on); toast(on?"Bilen varmes opp – klar om ca. 15 min":"Oppvarming av bilen stoppet"); break; }
     case "vac": { const d=byId(b.dataset.id); if(!d) return;
       if(d.state.is_cleaning){ if(!(await ask("Avbryte vasken og sende den hjem til dokken?"))) return; setCap(d.id,"dock",true); toast("Robotstøvsuger: på vei hjem"); }
       else { if(!(await ask("Starte full vask på badet nå?"))) return; setCap(d.id,"clean_full",true); toast("Robotstøvsuger: full vask startet"); }
