@@ -1034,7 +1034,9 @@ button.card:active{transform:scale(.98)}
 .bleft{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);min-height:0}.bleft .fc{flex:1 1 auto;min-height:0}
 .bleft .bmodes{flex:0 0 auto}.bleft .modes{grid-template-columns:repeat(3,1fr)!important;border-radius:999px!important}.bleft .mode{min-height:clamp(38px,6vh,48px)!important;padding-top:0!important;padding-bottom:0!important}.bleft .mode span{display:inline!important}
 .bright .closed.cmini{flex:1 1 auto!important}.closed.cmini .cgrid{overflow:visible;display:flex;flex-wrap:wrap;gap:6px}.closed.cmini .cchip{font-size:.84rem;padding:5px 10px}.closed.cmini .cchip span{overflow:visible}.closed.cmini .chead{font-size:clamp(1.25rem,3.4vh,1.6rem)}
-.bright .brow.bgrid,.bright .brow.bgrid.b3{flex:0 0 auto!important;grid-template-columns:1fr 1fr!important;grid-auto-rows:clamp(78px,13.5vh,104px);height:auto!important;gap:clamp(6px,1vh,10px)}.bright .brow.bgrid .card.light{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important}.bright .brow.bgrid .card.light .row{flex:none}.bright .brow.bgrid .card{padding:clamp(8px,1.3vh,12px)!important}.bright .brow.bgrid .card.light .name{font-size:clamp(.84rem,2vh,.98rem)}.bright .brow.bgrid .card.light .st{font-size:clamp(.72rem,1.65vh,.84rem)}.bright .brow.bgrid .bheat .val{font-size:clamp(1.2rem,3.3vh,1.6rem)}.bright .brow.bgrid .bheat .hrow{gap:6px;flex-wrap:nowrap}.bright .brow.bgrid .tstep{gap:4px;flex:0 0 auto}.bright .brow.bgrid .tstep button{width:28px!important;height:28px!important;min-width:0;padding:0}.bright .brow.bgrid .bheat .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bright .brow.bgrid .g3{grid-column:span 2}.bright .brow.bgrid .g2{grid-column:span 3}.bright .brow.bgrid .g2.solo{grid-column:span 6}
+.bright .brow.bgrid .card.opel.on{box-shadow:inset 0 0 0 2px #E2A64B}.bright .brow.bgrid .card.opel.on .ico{color:#E2A64B}.bright .brow.bgrid .card.opel.wait{box-shadow:inset 0 0 0 2px color-mix(in srgb,#E2A64B 50%,transparent)}
+.bright .brow.bgrid,.bright .brow.bgrid.b3{flex:0 0 auto!important;grid-template-columns:repeat(6,1fr)!important;grid-auto-rows:clamp(78px,13.5vh,104px);height:auto!important;gap:clamp(6px,1vh,10px)}.bright .brow.bgrid .card.light{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important}.bright .brow.bgrid .card.light .row{flex:none}.bright .brow.bgrid .card{padding:clamp(8px,1.3vh,12px)!important}.bright .brow.bgrid .card.light .name{font-size:clamp(.84rem,2vh,.98rem)}.bright .brow.bgrid .card.light .st{font-size:clamp(.72rem,1.65vh,.84rem)}.bright .brow.bgrid .bheat .val{font-size:clamp(1.2rem,3.3vh,1.6rem)}.bright .brow.bgrid .bheat .hrow{gap:6px;flex-wrap:nowrap}.bright .brow.bgrid .tstep{gap:4px;flex:0 0 auto}.bright .brow.bgrid .tstep button{width:28px!important;height:28px!important;min-width:0;padding:0}.bright .brow.bgrid .bheat .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bright .brow .card.carh.on{box-shadow:inset 0 0 0 2px #E2A64B}.bright .brow .card.carh.on .ico{color:#E2A64B}
 .bright .brow .card{padding:clamp(10px,1.6vh,14px)}
 .bright .brow{height:clamp(96px,17vh,128px)!important}
@@ -3114,7 +3116,7 @@ function buildBad(){
     <div class="bleft"><div class="card fc" id="bFc"></div>
     <div class="bmodes"><div class="modes" id="modes" role="group" aria-label="Husmodus"></div></div></div>
     <div class="bright"><div class="card closed" id="bClosed"></div>
-    <div class="brow bgrid"><div id="bL1"></div><div id="bVac"></div><div id="bCar"></div><div id="bHeat"></div></div></div>
+    <div class="brow bgrid"><div id="bL1" class="g3"></div><div id="bVac" class="g3"></div><div id="bHeat" class="g3"></div><div id="bCar" class="g2"></div><div id="bOpel" class="g2"></div></div></div>
   </div>`;
   built="bad";
 }
@@ -3252,11 +3254,29 @@ function renderCar(){
     <div class="row"><span class="ico">${ic(on?"flame":"car")}</span></div>
     <div><div class="name">${on?"Varmer bil":"Varm bil"}</div><div class="st">${esc(st)}</div></div></button>`;
 }
+let opelPend=null;
+function renderOpel(){
+  const el=$("bOpel"); if(!el) return;
+  const o=devices.find(d=>d.state&&("measure_airconditioning" in d.state)&&("measure_range_km" in d.state));
+  const car=$("bCar"); if(car) car.classList.toggle("solo",!o);
+  if(!o){ el.innerHTML=""; el.style.display="none"; return; } el.style.display="";
+  const s=o.state, on=!!s.measure_airconditioning;
+  if(opelPend&&(Date.now()>opelPend.until||opelPend.want===on)) opelPend=null;
+  const bat=typeof s.measure_battery==="number"?Math.round(s.measure_battery)+" %":"", km=typeof s.measure_range_km==="number"?Math.round(s.measure_range_km)+" km":"";
+  const lad={plugged_in_charging:"lader",plugged_in:"tilkoblet",plugged_in_paused:"lading på pause"}[s.ev_charging_state]||"";
+  const lr=String(s.measure_lastrefresh||""), m=lr.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/), age=m?(Date.now()-new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]))/36e5:0;
+  const gammel=age>6?` · ${+m[3]}.${+m[2]}`:"";
+  const wait=!!opelPend, name=wait?(opelPend.want?"Starter Corsa…":"Stopper Corsa…"):on?"Varmer Corsa":"Varm Corsa";
+  const st=wait?"Venter på bilen":on?"Klima på – trykk for stopp":[bat,km,lad].filter(Boolean).join(" · ")+gammel;
+  el.innerHTML=`<button class="card light opel ${on?"on":""} ${wait?"wait":""}" style="height:100%;width:100%" data-action="opelheat" data-on="${on?1:0}" aria-pressed="${on}" aria-label="${on?"Stopp forvarming av Corsa":"Start forvarming av Corsa"}">
+    <div class="row"><span class="ico">${ic(on||wait?"flame":"car")}</span></div>
+    <div><div class="name">${name}</div><div class="st">${esc(st)}</div></div></button>`;
+}
 function renderBad(){
   if(built!=="bad") buildBad();
   renderModes(); renderClosed(); renderFc();
   lightCard("bL1","Lys bad",devices.filter(d=>isLight(d)&&/bad/i.test(where(d).room)),"bulb");
-  renderVac(); renderCar();
+  renderVac(); renderCar(); renderOpel();
   const th=devices.find(d=>d.type==="thermostat"&&/bad/i.test(where(d).room)&&has(d,"target_temperature"));
   const rs=devices.find(d=>d.type==="sensor"&&/bad/i.test(where(d).room)&&has(d,"measure_temperature"));
   $("bHeat").innerHTML=th?`<div class="card bheat" style="height:100%"><div class="lab">Gulvvarme bad</div><div class="hrow"><span class="val">${num(th.state.target_temperature)}°</span><div class="tstep"><button data-action="temp" data-id="${th.id}" data-d="-0.5" aria-label="Senk">−</button><button data-action="temp" data-id="${th.id}" data-d="0.5" aria-label="Øk">+</button></div></div><div class="sub">${has(th,"measure_temperature")?`Gulv ${num(th.state.measure_temperature)}°`:""}${rs?`, rom ${num(rs.state.measure_temperature)}°`:""}${(th.state.thermofloor_onoff||th.state.onoff)?", varmer":""}</div></div>`:"";
@@ -3741,6 +3761,9 @@ root.addEventListener("click", async e=>{ const smT=e.target.closest&&e.target.c
     case "gulv": { const d=byId(b.dataset.id); if(!d) return; if(!(await ask("Starte gulvvask på kjøkkenet nå?"))) return; setCap(d.id,"button",true); toast("Gulvvask startet"); break; }
     case "icmd": { const d=byId(b.dataset.id); if(!d) return; if(b.dataset.ask&&!(await ask(b.dataset.ask))) return; let v; try{ v=JSON.parse(b.dataset.v); }catch(_){ v=b.dataset.v; }
       await setCap(d.id,b.dataset.cap,v); if(b.dataset.inv) d.state[b.dataset.cap]=!v; toast("Sendt"); if($("sheetDlg").open&&infoOpen) openInfo(infoOpen); break; }
+    case "opelheat": { const want=b.dataset.on!=="1"; opelPend={want,until:Date.now()+180000}; render();
+      try{ await B.setVar("opel_kommando",want?1:2); toast(want?"Corsa: forvarming startes – kan ta et par minutter":"Corsa: forvarming stoppes"); B.refreshSoon&&B.refreshSoon(60000); }
+      catch(e){ opelPend=null; render(); toast("Fikk ikke sendt til Homey"); } break; }
     case "carheat": { const d=byId(b.dataset.id); if(!d) return; const on=!d.state.climate_preconditioning; setCap(d.id,"climate_preconditioning",on); toast(on?"Bilen varmes opp – klar om ca. 15 min":"Oppvarming av bilen stoppet"); break; }
     case "vac": { const d=byId(b.dataset.id); if(!d) return;
       if(d.state.is_cleaning){ if(!(await ask("Avbryte vasken og sende den hjem til dokken?"))) return; setCap(d.id,"dock",true); toast("Robotstøvsuger: på vei hjem"); }
