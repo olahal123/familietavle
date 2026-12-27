@@ -3615,7 +3615,7 @@ function openWaste(){
 function ask(m){ return new Promise(res=>{ const dl=$("askDlg"); let done=false; const fin=v=>{ if(done) return; done=true; if(dl.open) dl.close(); res(v); }; $("askMsg").textContent=m; $("askYes").onclick=()=>fin(true); $("askNo").onclick=()=>fin(false); dl.onclose=()=>fin(false); dl.showModal(); }); }
 let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2600); }
 function setDash(k){ closeCal(); closeLys(); if(k==="oversikt"){ B.showMain(); return; } dash=k; try{ localStorage.setItem(DASHKEY,k); }catch(e){} if(location.hash.slice(1)!==k) history.replaceState(null,"","#"+k); built=null; render(); }
-function garageCars(){ return {tesla:devices.find(d=>d.state&&("car_doors_locked" in d.state)), opel:null /* Corsa 2020 støtter ikke fjernopplåsing (no.matching.service.key) */}; }
+function garageCars(){ return {tesla:null, opel:null}; /* bilvalg-popup avslått: Tesla låses opp av Homey-flow når Ola er hjemme */ }
 let gPopT=null;
 function unlockCars(who){
   const cars=garageCars(); if(!who||who==="none") return;
