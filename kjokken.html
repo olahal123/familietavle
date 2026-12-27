@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Relief:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
 /* ═════════════ Tokens ═════════════ */
 :root{
@@ -1143,6 +1145,52 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 @media (max-width:599.9px){ .calpop .tavle.tv2{grid-template-columns:1fr!important} }
 @keyframes calIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ═══════════ Kjøleskapsdøra (valgfritt tema) ═══════════ */
+:host(.fr),:host(.fr[data-theme="light"]){color-scheme:light;--bg:#E6EBEE;--bg-glow1:transparent;--bg-glow2:transparent;--panel:#FFF07A;--panel-2:rgba(0,0,0,.06);--line:rgba(0,0,0,.10);
+ --ink:#26231E;--text:#26231E;--muted:#5C574B;--faint:#8C8678;--brass:#D9432F;--brass-soft:rgba(217,67,47,.12);--coral:#E0402E;--sage:#2E9A5A;--glacier:#2F7BD0;
+ --shadow:0 14px 20px -12px rgba(0,0,0,.45);--hand:"Comic Relief","Patrick Hand","Comic Sans MS","Chalkboard SE",cursive}
+:host(.fr){background:linear-gradient(90deg,#D3DADF 0%,#F2F5F7 38%,#E9EDF0 62%,#D6DCE1 100%)!important}
+:host(.fr) .app{position:relative}
+:host(.fr) .app::after{content:"";position:fixed;right:clamp(6px,1vw,14px);top:24vh;width:14px;height:46vh;border-radius:8px;background:linear-gradient(90deg,#A9B2B9,#F7F9FA,#9EA8AF);box-shadow:0 6px 10px rgba(0,0,0,.25);pointer-events:none;z-index:0}
+:host(.fr) #sky,:host(.fr) .sun{display:none!important}
+/* Lappene */
+:host(.fr) .card{border:0!important;border-radius:3px!important;background:var(--note,#FFF07A)!important;box-shadow:0 18px 22px -14px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.6) inset!important;transform:rotate(var(--rot,-.8deg));font-family:var(--hand);overflow:visible!important;color:#26231E}
+:host(.fr) .card::before{content:"";position:absolute;top:-10px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 45%),var(--mag,#F0533F);box-shadow:0 4px 6px rgba(0,0,0,.35);z-index:5;pointer-events:none}
+:host(.fr) .card h3{font-family:var(--sans);letter-spacing:.14em;color:rgba(0,0,0,.55)}
+:host(.fr) .card:nth-of-type(4n+1){--note:#FFF07A;--rot:-1deg;--mag:#F0533F}
+:host(.fr) .card:nth-of-type(4n+2){--note:#A8E6FF;--rot:1.2deg;--mag:#41C27A}
+:host(.fr) .card:nth-of-type(4n+3){--note:#FFC4D8;--rot:-.6deg;--mag:#FFC531}
+:host(.fr) .card:nth-of-type(4n+4){--note:#C9F2C2;--rot:.8deg;--mag:#3FA7F0}
+/* Kjøkkenet: hver lapp sin farge */
+:host(.fr) #kDay{--note:#FFF07A;--rot:-1.2deg;--mag:#F0533F}
+:host(.fr) #kPlan{--note:#C9F2C2;--rot:1deg;--mag:#B07CFF}
+:host(.fr) #kShop{--note:#A8E6FF;--rot:.9deg;--mag:#41C27A}
+:host(.fr) .klist .row,:host(.fr) .row{border-color:rgba(0,0,0,.12)!important}
+:host(.fr) .tag{font-family:var(--sans)}
+:host(.fr) .kadd input{background:rgba(255,255,255,.7)!important;border:0!important;font-family:var(--hand)}
+:host(.fr) .kshopw .kon{background:rgba(255,255,255,.45)!important}
+/* Lys, kvern og gulvvask: runde magnetknapper */
+:host(.fr) .klight,:host(.fr) .kbtn{--note:#FFD43B;--rot:0deg;border-radius:28px!important;font-family:var(--sans)}
+:host(.fr) .klight::before,:host(.fr) .kbtn::before{display:none}
+:host(.fr) .klight{background:#FFD43B!important;box-shadow:0 10px 0 -2px rgba(0,0,0,.14),0 18px 24px -14px rgba(0,0,0,.6)!important}
+:host(.fr) .klight .kfill{background:rgba(255,255,255,.45)!important}
+:host(.fr) #kKvern .kbtn{background:#5CC8FF!important;box-shadow:0 10px 0 -2px rgba(0,0,0,.14),0 18px 24px -14px rgba(0,0,0,.6)!important}
+:host(.fr) #kGulv .kbtn{background:#7BE495!important;box-shadow:0 10px 0 -2px rgba(0,0,0,.14),0 18px 24px -14px rgba(0,0,0,.6)!important}
+:host(.fr) .klight .ico,:host(.fr) .kbtn .ico{background:rgba(255,255,255,.55)!important;color:#26231E!important}
+/* Klokke som magnettavle, været som polaroid */
+:host(.fr) .clock{display:inline-block;background:#26231E;color:#FFE04D!important;border-radius:22px;padding:.06em .22em .1em;font-family:var(--sans)!important;font-weight:700!important;letter-spacing:-.04em;box-shadow:0 18px 26px -14px rgba(0,0,0,.7);text-shadow:none!important}
+:host(.fr) .clock .colon{color:#FFE04D!important;background:none!important}
+:host(.fr) .date{font-family:var(--hand);color:#3A362E}
+:host(.fr) .wx{background:#fff;padding:12px 14px 26px!important;border-radius:2px!important;transform:rotate(2.5deg);box-shadow:0 16px 22px -12px rgba(0,0,0,.55);position:relative;font-family:var(--hand)}
+:host(.fr) .wx::before{content:"";position:absolute;top:-10px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 45%),#3FA7F0;box-shadow:0 4px 6px rgba(0,0,0,.35)}
+:host(.fr.v-kjokken) .kpow{background:#FFC4D8;padding:10px 16px 12px;border-radius:3px;transform:rotate(-2deg);box-shadow:0 14px 20px -12px rgba(0,0,0,.5);font-family:var(--hand)}
+/* Toppknapper som fargerike magneter */
+:host(.fr) .picker,:host(.fr) .calbtn,:host(.fr) .bell{border:0!important;box-shadow:0 8px 0 -2px rgba(0,0,0,.12),0 14px 20px -12px rgba(0,0,0,.55)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:host(.fr) .picker{background:#fff!important}
+:host(.fr) .calbtn{background:#FF8A7A!important;color:#26231E!important}
+:host(.fr) .bell{background:#fff!important;color:#E0402E!important}
+:host(.fr) .modes{background:rgba(255,255,255,.7)!important;border:0!important;box-shadow:0 12px 18px -12px rgba(0,0,0,.45)!important}
+@media (prefers-reduced-motion:no-preference){:host(.fr) .card{transition:transform .3s}:host(.fr) .card:active{transform:rotate(0) scale(.98)}}
 </style><div class="app" id="app">
   <header class="bar">
     <button class="picker" data-action="pick" id="picker" aria-haspopup="dialog"></button>
@@ -3347,7 +3395,7 @@ function openPicker(){
   html+=`<button class="opt ${dash==="kjokken"?"sel":""}" data-action="dash" data-k="kjokken"><span class="oi">${ic("pot")}</span><span><b>Kjøkken</b><small>Veggpanel: dagen, middag, handleforslag, lys, kvern og gulvvask</small></span>${dash==="kjokken"?`<span class="end">${ic("check")}</span>`:""}</button>`;
   html+=`<button class="opt ${dash==="tavle"?"sel":""}" data-action="dash" data-k="tavle"><span class="oi">${ic("star")}</span><span><b>Familietavle</b><small>TV: dagen, Olivers ukeplan, kalender og vær</small></span>${dash==="tavle"?`<span class="end">${ic("check")}</span>`:""}</button>`;
   for(const f of ORDER) if(byFloor[f]){ html+=`<div class="grp">${label[f]}</div>`+byFloor[f].map(r=>{ const on=r.devs.filter(d=>isLight(d)&&d.state.onoff).length; return `<button class="opt ${dash===r.slug?"sel":""}" data-action="dash" data-k="${r.slug}"><span class="oi">${ic(roomIcon(r.name))}</span><span><b>${esc(r.name)}</b><small>${r.devs.length} enheter${on?`, ${on} lys på`:""}</small></span>${dash===r.slug?`<span class="end">${ic("check")}</span>`:""}</button>`; }).join(""); }
-  sheet("Velg dashbord", html+wxPreviewHtml()+`<div class="grp">Utseende</div>`+[["dark","moon","Mørkt","Best på veggen, blender ikke om kvelden"],["light","sun","Lyst",""],["auto","cloudsun","Følg systemet",""]].map(([k,i,l,s])=>`<button class="opt ${theme===k?"sel":""}" data-action="theme" data-t="${k}"><span class="oi">${ic(i)}</span><span><b>${l}</b>${s?`<small>${s}</small>`:""}</span>${theme===k?`<span class="end">${ic("check")}</span>`:""}</button>`).join("")+`<p style="color:var(--muted);font-size:.86rem;padding:12px 12px 0;margin:0">Valgene huskes på denne skjermen, så hvert nettbrett kan vise sitt eget rom.</p>`);
+  sheet("Velg dashbord", html+wxPreviewHtml()+`<div class="grp">Utseende</div>`+[["dark","moon","Mørkt","Best på veggen, blender ikke om kvelden"],["kjoleskap","star","Kjøleskapsdøra 🧲","Post-it-lapper, magneter og fargerike knapper"],["light","sun","Lyst",""],["auto","cloudsun","Følg systemet",""]].map(([k,i,l,s])=>`<button class="opt ${theme===k?"sel":""}" data-action="theme" data-t="${k}"><span class="oi">${ic(i)}</span><span><b>${l}</b>${s?`<small>${s}</small>`:""}</span>${theme===k?`<span class="end">${ic("check")}</span>`:""}</button>`).join("")+`<p style="color:var(--muted);font-size:.86rem;padding:12px 12px 0;margin:0">Valgene huskes på denne skjermen, så hvert nettbrett kan vise sitt eget rom.</p>`);
 }
 function openAlerts(){
   const iss=issues();
@@ -3675,7 +3723,7 @@ function skyDraw(t,dt){
 
 /* ═══════════ Start ═══════════ */
 let theme="dark";
-function setTheme(t){ if(!["dark","light","auto"].includes(t)) t="dark"; theme=t; host.classList.remove("jul","jr","jn","jg","jf","jx"); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",t); try{ localStorage.setItem("panel-theme",t); }catch(e){} }
+function setTheme(t){ if(!["dark","light","auto","kjoleskap"].includes(t)) t="dark"; theme=t; host.classList.remove("jul","jr","jn","jg","jf","jx"); host.classList.toggle("fr",t==="kjoleskap"); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",t==="kjoleskap"?"light":t); try{ localStorage.setItem("panel-theme",t); }catch(e){} }
 try{ setTheme(localStorage.getItem("panel-theme")||"dark"); }catch(e){ setTheme("dark"); }
 let clockT=null, skyStarted=false;
 function show(k){
