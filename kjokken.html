@@ -3135,6 +3135,7 @@ function renderKjLight(){
     <div class="khint">Trykk: av/på · Dra: dimme · Hold: hvert lys</div></div>`;
 }
 const KJ_VAR="handleliste_kjokken";
+const KJ_FAST=["Brød"]; // ligger alltid under «Tomt eller lite» når det ikke står på lista
 function kjPend(){ const v=((B.vars&&B.vars())||[]).find(x=>x.name===KJ_VAR); let o=null; try{ o=v&&v.value?JSON.parse(v.value):null; }catch(e){} return {add:Array.isArray(o&&o.add)?o.add:[],del:Array.isArray(o&&o.del)?o.del:[]}; }
 const kjKey=t=>String(t||"").trim().toLowerCase();
 function renderKjShop(T){
@@ -3145,6 +3146,7 @@ function renderKjShop(T){
   hand.forEach(h=>{ const k=kjKey(h.t); if(seen.has(k)) return; seen.add(k);
     const isOn=(h.g==="f"&&!delK.has(k))||addK.has(k); (isOn?on:sugg).push({...h,g:isOn?"f":(h.g==="f"?"b":h.g)}); });
   P.add.forEach(t=>{ const k=kjKey(t); if(!seen.has(k)){ seen.add(k); on.push({t,g:"f"}); } });
+  KJ_FAST.forEach(t=>{ const k=kjKey(t); if(!seen.has(k)){ seen.add(k); sugg.unshift({t,g:"b"}); } });
   const GR=[["m","Til middagene"],["b","Tomt eller lite"],["","Forslag"]];
   const groups=GR.map(([k,l])=>({l,items:sugg.filter(h=>(h.g==="m"||h.g==="b"?h.g:"")===k)})).filter(g=>g.items.length);
   const li=(h,isOn)=>`<li><button class="kitem ${isOn?"on":""}" data-action="shop" data-t="${esc(h.t)}" aria-pressed="${isOn}">${esc(h.t)}</button></li>`;
