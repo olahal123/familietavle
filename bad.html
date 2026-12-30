@@ -1708,7 +1708,7 @@ function issues(){
     if(s.alarm_fire===true) out.push({crit:1,t:"Brannalarm",d,place,icon:"smoke"});
     if(s.alarm_water===true) out.push({crit:1,t:"Vannlekkasje",d,place,icon:"drop"});
     if(s.online===false) out.push({crit:smoke?1:0,t:smoke?"Røykvarsler offline":"Offline",d,place,icon:smoke?"smoke":"alert"});
-    if(typeof s.measure_battery==="number" && s.measure_battery<=25) out.push({crit:s.measure_battery<=5?1:0,t:`Batteri ${Math.round(s.measure_battery)} %`,d,place,icon:"battery"});
+    if(typeof s.measure_battery==="number" && s.measure_battery<=(/vindu/i.test(d.name||"")?5:25)) out.push({crit:s.measure_battery<=5?1:0,t:`Batteri ${Math.round(s.measure_battery)} %`,d,place,icon:"battery"});
     if(s.alarm_tamper===true) out.push({crit:0,t:"Sabotasjealarm",d,place,icon:"alert"});
     if(d.type==="lock" && s.locked===false) out.push({crit:0,t:"Ulåst",d,place,icon:"unlock"});
   }
@@ -1756,7 +1756,7 @@ function sensorTile(d){
   else if("alarm_motion" in s){ val = s.alarm_motion?"Bevegelse":"Stille"; acc="var(--c-ok)"; }
   if(s.alarm_motion===true && !("alarm_fire" in s)) items.push("Bevegelse nå");
   if(has(d,"measure_humidity")) items.push(`${Math.round(s.measure_humidity)} % fukt`);
-  if(typeof s.measure_battery==="number"){ items.push(`Batteri ${Math.round(s.measure_battery)} %`); if(s.measure_battery<=25){ acc="var(--c-alert)"; } }
+  if(typeof s.measure_battery==="number"){ items.push(`Batteri ${Math.round(s.measure_battery)} %`); if(s.measure_battery<=(/vindu/i.test(d.name||"")?5:25)){ acc="var(--c-alert)"; } }
   if(s.alarm_tamper===true){ items.push("Sabotasje"); acc="var(--c-alert)"; }
   return `<button class="stile glass tapable" data-action="open" data-id="${d.id}" style="--acc:${acc}"><span class="ib">${ic(devIcon(d))}</span><div style="min-width:0"><b>${esc(val||"–")}</b><small>${esc(clean(d.name))}${items.length?" – "+esc(items.join(", ")):""}</small></div></button>`;
 }
@@ -2036,7 +2036,7 @@ const CAPS={
 function dataRows(d, skip=[]){
   return Object.entries(d.state||{}).filter(([k,v])=>CAPS[k]&&v!==null&&v!==""&&!skip.includes(k)).map(([k,v])=>{
     const [l,i,f]=CAPS[k];
-    const bad=(k==="online"&&v===false)||(["alarm_fire","alarm_water","alarm_tamper","alarm_contact"].includes(k)&&v===true)||(k==="measure_battery"&&v<=25)||(k==="locked"&&v===false);
+    const bad=(k==="online"&&v===false)||(["alarm_fire","alarm_water","alarm_tamper","alarm_contact"].includes(k)&&v===true)||(k==="measure_battery"&&v<=(/vindu/i.test(d.name||"")?5:25))||(k==="locked"&&v===false);
     return `<div class="row" style="--acc:${bad?"var(--c-alert)":"var(--c-energy)"}"><span class="ib">${ic(i)}</span><div class="tx"><b>${esc(l)}</b></div><span class="val">${esc(f(v))}</span></div>`;
   }).join("");
 }
@@ -2702,7 +2702,7 @@ function issues(){
     if(s.alarm_fire===true) out.push({crit:1,t:"Brannalarm",d,place,icon:"smoke"});
     if(s.alarm_water===true) out.push({crit:1,t:"Vannlekkasje",d,place,icon:"drop"});
     if(s.online===false) out.push({crit:smoke?1:0,t:smoke?"Røykvarsler offline":"Offline",d,place,icon:smoke?"smoke":"alert"});
-    if(typeof s.measure_battery==="number"&&s.measure_battery<=25) out.push({crit:s.measure_battery<=5?1:0,t:`Batteri ${Math.round(s.measure_battery)} %`,d,place,icon:"battery"});
+    if(typeof s.measure_battery==="number"&&s.measure_battery<=(/vindu/i.test(d.name||"")?5:25)) out.push({crit:s.measure_battery<=5?1:0,t:`Batteri ${Math.round(s.measure_battery)} %`,d,place,icon:"battery"});
     if(s.alarm_tamper===true) out.push({crit:0,t:"Sabotasjealarm",d,place,icon:"alert"});
     if(d.type==="lock"&&s.locked===false) out.push({crit:0,t:"Ulåst",d,place,icon:"unlock"});
   }
@@ -3358,7 +3358,7 @@ function renderRoom(){
     else if("alarm_contact" in s&&s.alarm_contact!==null){ i=/vindu/i.test(d.name)?"window":"door"; bad=s.alarm_contact; parts.push(s.alarm_contact?"åpen":"lukket"); }
     else if("alarm_water" in s){ i="drop"; bad=s.alarm_water; parts.push(s.alarm_water?"LEKKASJE":"tørt"); }
     else { if(has(d,"measure_temperature")) parts.push(num(s.measure_temperature)+"°"); if(has(d,"measure_humidity")) parts.push(Math.round(s.measure_humidity)+" %"); if(has(d,"measure_co2")){ parts.push(Math.round(s.measure_co2)+" ppm"); i="wind"; } if(s.alarm_motion===true){ parts.push("bevegelse"); i="motion"; } }
-    if(typeof s.measure_battery==="number"&&s.measure_battery<=25){ bad=true; parts.push(`batteri ${Math.round(s.measure_battery)} %`); }
+    if(typeof s.measure_battery==="number"&&s.measure_battery<=(/vindu/i.test(d.name||"")?5:25)){ bad=true; parts.push(`batteri ${Math.round(s.measure_battery)} %`); }
     return `<span class="sens ${bad?"bad":""}">${ic(i)}<b>${esc(clean(d.name))}</b> ${esc(parts.join(", "))}</span>`; };
   $("main").innerHTML=`<div class="roomv"><h2>${esc(r.name)}<small>${t?num(t.state.measure_temperature)+"°":""}</small></h2>
     <div class="tiles">${ctl.map(tile).join("")}</div>
