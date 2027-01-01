@@ -960,6 +960,8 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 .tmgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:6px 6px 10px}
 .tmgrid button,.tmcust button{font:inherit;font-size:1.2rem;font-weight:700;padding:16px 0;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .tmgrid button:active,.tmcust button:active{transform:scale(.97)}
+.tmname{display:block;box-sizing:border-box;width:calc(100% - 12px);margin:12px 6px 6px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:1.1rem}
+.tmname::placeholder{color:var(--muted)}
 .tmcust{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 6px 12px}
 .tmcust button{width:64px}.tmcust b{font-size:1.8rem;font-weight:700;min-width:5ch;text-align:center}
 .tmcust .go{width:auto;padding:16px 28px;background:var(--brass);color:#1A1205;border-color:transparent}
@@ -3447,13 +3449,14 @@ function tmBeep(){if(!tmAc)return;try{const t=tmAc.currentTime;[0,.22,.44,.66].f
 function openTimer(){tmAudio();const P=[1,3,5,8,10,12,15,20,25,30,45,60];
   sheet("Nedtelling",`<div class="tmgrid">${P.map(m=>`<button type="button" data-action="tstart" data-m="${m}">${m<60?m+" min":"1 time"}</button>`).join("")}</div>
   <div class="tmcust"><button type="button" data-action="tadj" data-d="-1" aria-label="Mindre">−</button><b id="tmC">${tmCust} min</b><button type="button" data-action="tadj" data-d="1" aria-label="Mer">+</button><button type="button" class="go" data-action="tstart" data-m="c">Start</button></div>
-  ${tmL.length?`<div class="grp">Pågående – trykk for å stoppe</div>`+tmL.map(t=>`<button class="opt" data-action="tstop" data-id="${t.id}"><span class="oi">⏱</span><span><b>${esc(t.lab)}</b><small>${t.done?"Ferdig":"Igjen "+tmFmt(t.end-Date.now())}</small></span></button>`).join(""):""}`)}
-function tmStart(min){tmAudio();min=Math.max(1,Math.min(600,Math.round(+min||0)));tmL.push({id:Date.now(),end:Date.now()+min*60000,lab:(min<60?min+" min":(min/60).toString().replace(".",",")+" t"),done:false});if(tmL.length>4)tmL.shift();tmSave();try{$("sheetDlg").close()}catch(e){}tmTick();toast("⏱ Nedtelling på "+min+" min startet");}
+  <input id="tmName" class="tmname" type="text" maxlength="24" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Navn på nedtellingen (valgfritt), f.eks. Poteter" aria-label="Navn på nedtellingen">
+  ${tmL.length?`<div class="grp">Pågående – trykk for å stoppe</div>`+tmL.map(t=>`<button class="opt" data-action="tstop" data-id="${t.id}"><span class="oi">⏱</span><span><b>${esc(t.name?t.name+" · "+t.lab:t.lab)}</b><small>${t.done?"Ferdig":"Igjen "+tmFmt(t.end-Date.now())}</small></span></button>`).join(""):""}`)}
+function tmStart(min){tmAudio();min=Math.max(1,Math.min(600,Math.round(+min||0)));let nm="";try{const i=$("tmName");nm=i?i.value.replace(/\s+/g," ").trim().slice(0,24):"";if(nm)nm=nm.charAt(0).toUpperCase()+nm.slice(1)}catch(e){}tmL.push({id:Date.now(),end:Date.now()+min*60000,lab:(min<60?min+" min":(min/60).toString().replace(".",",")+" t"),name:nm,done:false});if(tmL.length>4)tmL.shift();tmSave();try{$("sheetDlg").close()}catch(e){}tmTick();toast("⏱ "+(nm?nm+": ":"")+"nedtelling på "+min+" min startet");}
 function tmStop(id){tmL=tmL.filter(t=>t.id!==id);tmSave();tmTick();}
 function tmTick(){const now=Date.now(),row=$("tmRow");
   tmL.forEach(t=>{if(!t.done&&t.end<=now){t.done=true;t.dAt=now;tmSave()}});
-  if(row)row.innerHTML=tmL.map(t=>`<button type="button" class="tmchip ${t.done?"done":""}" data-action="tstop" data-id="${t.id}" aria-label="${t.done?"Ferdig – trykk for å stoppe":"Nedtelling – trykk for å stoppe"}">⏱ ${t.done?"Ferdig!":tmFmt(t.end-now)}<small>${esc(t.lab)}</small></button>`).join("");
-  const d=tmL.filter(t=>t.done),al=$("tmAlarm");if(al){al.hidden=!d.length;const l=$("tmAlT");if(l)l.textContent=d.map(t=>t.lab).join(" + ")}
+  if(row)row.innerHTML=tmL.map(t=>`<button type="button" class="tmchip ${t.done?"done":""}" data-action="tstop" data-id="${t.id}" aria-label="${t.done?"Ferdig – trykk for å stoppe":"Nedtelling – trykk for å stoppe"}">⏱ ${t.done?"Ferdig!":tmFmt(t.end-now)}<small>${esc(t.name?t.name:t.lab)}</small></button>`).join("");
+  const d=tmL.filter(t=>t.done),al=$("tmAlarm");if(al){al.hidden=!d.length;const l=$("tmAlT");if(l)l.textContent=d.map(t=>t.name||t.lab).join(" + ")}
   const ring=d.some(t=>now-(t.dAt||now)<180000);
   if(ring&&!tmBeepT){tmBeep();tmBeepT=setInterval(()=>{const n=Date.now();if(!tmL.some(t=>t.done&&n-(t.dAt||n)<180000)){clearInterval(tmBeepT);tmBeepT=null;return}tmBeep();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}},1400)}
   if(!ring&&tmBeepT){clearInterval(tmBeepT);tmBeepT=null}}
