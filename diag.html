@@ -14,6 +14,7 @@ add("Adresse",href);
 add("Hash",location.hash?location.hash.replace(/key=[^&#]*/i,"key=(skjult)"):"(tom)");
 add("Nøkkel i adressen",/key=/i.test(location.href)?"ja":"nei",/key=/i.test(location.href)?"ok":"bad");
 add("Nettleser",navigator.userAgent);
+add("Vindu (CSS-piksler)",innerWidth+" x "+innerHeight);add("Skjerm",screen.width+" x "+screen.height+" · pikseltetthet "+devicePixelRatio);add("Dokumentbredde",document.documentElement.clientWidth);
 add("I iframe",window.top!==window.self?"ja":"nei");
 var tests={"Valgfri kjeding a?.b":"var a={};return a?.b","?? operator":"return null??1","??= operator":"var x=null;x??=1;return x","Array.at":"return [1].at(-1)","structuredClone":"return typeof structuredClone","Intl.DateTimeFormat":"return typeof Intl.DateTimeFormat","CSS :has()":"return CSS.supports('selector(:has(a))')"};
 for(var k in tests){try{var r=new Function(tests[k])();add(k,r===undefined?"ok":r,r==="undefined"||r===false?"bad":"ok");}catch(e){add(k,e.message,"bad");}}
