@@ -676,6 +676,7 @@ button.card:active{transform:scale(.98)}
 .lenovo .lhtop{display:flex;align-items:center;gap:10px;font-weight:600}.lenovo .lhtop .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lenovo .lhrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lenovo .lhrow button{width:54px;height:54px;border-radius:50%;border:0;background:var(--glass-2);color:var(--ink);font-size:28px;font-weight:600;line-height:1;display:grid;place-items:center;flex:0 0 auto}
+.lenovo .lspot{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}.lenovo .sphead{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8}.lenovo .spdot{width:10px;height:10px;border-radius:50%;background:#1db954}.lenovo .spnow{display:flex;gap:12px;align-items:center;min-height:0;flex:1}.lenovo .spnow img,.lenovo .spimg{width:42%;max-width:180px;aspect-ratio:1;border-radius:12px;object-fit:cover;background:var(--glass-2);flex:0 0 auto}.lenovo .sptxt{min-width:0}.lenovo .spt{font-size:1.25rem;font-weight:700;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.lenovo .spa{margin-top:4px;opacity:.75;font-size:.95rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}.lenovo .spmsg{font-size:.85rem;opacity:.8}.lenovo .spbtns{display:flex;justify-content:space-between;gap:8px}.lenovo .spbtns button{flex:1;height:48px;border:0;border-radius:999px;background:var(--glass-2);color:var(--ink);font-size:1.2rem;font-weight:700}.lenovo .spbtns .spmain{background:#1db954;color:#04140a}.lenovo .spbtns .sphere{flex:2;font-size:1rem}.lenovo .spbtns button:disabled{opacity:.4}
 .lenovo .lhrow .val{font-size:2rem;font-weight:700;text-align:center;line-height:1.05}.lenovo .lhrow .val small{display:block;font-size:.8rem;font-weight:500;opacity:.7}
 @media (max-width:1199.9px){ .tavle.tv2.lenovo{grid-template-columns:minmax(0,.9fr) minmax(0,.8fr) minmax(0,1.3fr)!important} .lenovo .lhome .mode{min-height:46px;font-size:.92rem;padding-left:.3rem;padding-right:.3rem;gap:.3rem} .lenovo .lhrow button{width:40px;height:40px;font-size:22px} .lenovo .lhrow .val{font-size:1.5rem} .lenovo .lheat{padding:10px} .lenovo .lgrid{gap:8px} }
 .tavle.tv2 #tWx{grid-column:1/-1;flex-direction:row!important;align-items:center;gap:clamp(10px,1.6vw,24px);padding-top:clamp(8px,1.2vh,14px);padding-bottom:clamp(8px,1.2vh,14px)}
@@ -3292,12 +3293,13 @@ function closeCal(){ calOpen=false; clearTimeout(calT); const p=$("calPop"); if(
 function buildLenovo(){
   $("main").innerHTML=`<div class="tavle tv2 lenovo">
     <div class="card wxs" id="tWx"></div>
-    <div class="lcol"><div class="card" id="tToday"></div><div class="card" id="tTomorrow"></div></div>
+    <div class="card lspot" id="lSpot"></div>
     <div class="card" id="tWeek"></div>
     <div class="lhome">
       <div class="g-modes"><div class="modes" id="modes" role="group" aria-label="Husmodus"></div></div>
       <div class="lgrid"><div id="lL1"></div><div id="lL2"></div><div id="lH1"></div><div id="lH2"></div><div id="bCar"></div><div id="lLock"></div></div>
     </div>
+    <div hidden><div id="tToday"></div><div id="tTomorrow"></div></div>
   </div>`;
   built="lenovo";
 }
@@ -3306,9 +3308,77 @@ function lhCard(slot,d){
   el.innerHTML=`<div class="card lheat"><div class="lhtop"><span class="ico">${ic(devIcon(d))}</span><span class="name">${esc(clean(d.name))}</span></div>
     <div class="lhrow"><button data-action="temp" data-id="${d.id}" data-d="-0.5" aria-label="Senk ${esc(clean(d.name))}">−</button><div class="val">${num(s.target_temperature)}°${has(d,"measure_temperature")?`<small>nå ${num(s.measure_temperature)}°</small>`:""}</div><button data-action="temp" data-id="${d.id}" data-d="0.5" aria-label="Øk ${esc(clean(d.name))}">+</button></div></div>`;
 }
+/* ═════════════ Spotify på Lenovo-skjermen (Spotify Web Playback SDK) ═════════════ */
+const SP={auth:null,started:false,ready:false,devId:null,player:null,state:null,msg:"",last:""};
+function spSave(){ try{ localStorage.setItem("sp-auth",JSON.stringify(SP.auth)); }catch(e){} }
+function spAuthLoad(){
+  let a=null; try{ a=JSON.parse(localStorage.getItem("sp-auth")||"null"); }catch(e){}
+  const u=(HASHQ.get("sp")||new URLSearchParams(location.search).get("sp")||"").trim(), i=u.indexOf(".");
+  if(i>0){ const cid=u.slice(0,i), rt=u.slice(i+1); if(!a||a.cid!==cid||a.urlRt!==rt) a={cid:cid,rt:rt,urlRt:rt,at:"",exp:0}; }
+  SP.auth=a; if(a) spSave();
+}
+function spRefresh(rt){
+  return fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({grant_type:"refresh_token",refresh_token:rt,client_id:SP.auth.cid})})
+  .then(r=>r.json().then(j=>{ if(!r.ok||!j.access_token) throw new Error(j.error_description||j.error||("HTTP "+r.status)); return j; }));
+}
+function spToken(){
+  const a=SP.auth; if(!a) return Promise.reject(new Error("ikke logget inn"));
+  if(a.at && Date.now()<a.exp-60000) return Promise.resolve(a.at);
+  const use=j=>{ a.at=j.access_token; a.exp=Date.now()+(j.expires_in||3600)*1000; if(j.refresh_token) a.rt=j.refresh_token; spSave(); return a.at; };
+  return spRefresh(a.rt).then(use).catch(e=>{ if(a.urlRt&&a.urlRt!==a.rt) return spRefresh(a.urlRt).then(use); throw e; });
+}
+function spMsg(t){ SP.msg=t; renderSpot(); }
+function spApi(method,path,body){
+  return spToken().then(t=>fetch("https://api.spotify.com/v1"+path,{method:method,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined}))
+    .then(r=>{ if(!r.ok&&r.status!==204) return r.text().then(x=>{ let m=""; try{ m=JSON.parse(x).error.message; }catch(e){} throw new Error(m||("HTTP "+r.status)); }); });
+}
+function spInit(){
+  if(SP.started) return; SP.started=true; spAuthLoad();
+  if(!SP.auth){ spMsg("Ikke logget inn. Åpne spotify-login.html på mobilen."); return; }
+  if(!navigator.requestMediaKeySystemAccess){ spMsg("Denne skjermen mangler DRM-støtte, så Spotify kan ikke spille her."); return; }
+  navigator.requestMediaKeySystemAccess("com.widevine.alpha",[{initDataTypes:["cenc"],audioCapabilities:[{contentType:'audio/mp4; codecs="mp4a.40.2"'}]}])
+    .then(()=>{}, ()=>spMsg("Skjermen mangler Widevine (DRM), så Spotify kan ikke spille her."));
+  spMsg("Kobler til Spotify …");
+  window.onSpotifyWebPlaybackSDKReady=function(){
+    const p=new Spotify.Player({name:"Skjerm (dashbord)",volume:0.5,getOAuthToken:cb=>{ spToken().then(cb).catch(e=>spMsg("Innlogging feilet: "+e.message+". Logg inn på nytt.")); }});
+    SP.player=p;
+    p.addListener("ready",e=>{ SP.devId=e.device_id; SP.ready=true; spMsg("Klar. Trykk «Spill her»."); });
+    p.addListener("not_ready",()=>{ SP.ready=false; spMsg("Mistet kontakt med Spotify …"); });
+    ["initialization_error","authentication_error","account_error","playback_error"].forEach(k=>p.addListener(k,e=>spMsg((k==="account_error"?"Krever Spotify Premium: ":k==="authentication_error"?"Innlogging feilet: ":k==="initialization_error"?"Spotify kan ikke starte her: ":"Avspilling feilet: ")+(e&&e.message||""))));
+    p.addListener("player_state_changed",s=>{ SP.state=s; if(s) SP.msg=""; renderSpot(); });
+    p.connect().then(ok=>{ if(!ok) spMsg("Spotify-spilleren kunne ikke koble til."); });
+  };
+  const sc=document.createElement("script"); sc.src="https://sdk.scdn.co/spotify-player.js"; sc.onerror=()=>spMsg("Kunne ikke laste Spotify (nett)."); document.head.appendChild(sc);
+}
+function renderSpot(){
+  const el=$("lSpot"); if(!el) return;
+  const s=SP.state, tr=s&&s.track_window&&s.track_window.current_track;
+  const img=tr&&tr.album&&tr.album.images&&tr.album.images.length?tr.album.images[0].url:"";
+  const title=tr?tr.name:"Spotify", art=tr?(tr.artists||[]).map(a=>a.name).join(", "):"";
+  const playing=s&&!s.paused;
+  const html=`<div class="sphead"><span class="spdot"></span>Spotify</div>
+    <div class="spnow">${img?`<img src="${esc(img)}" alt="">`:`<div class="spimg"></div>`}<div class="sptxt"><div class="spt">${esc(title)}</div><div class="spa">${esc(art||SP.msg||"")}</div></div></div>
+    ${tr&&SP.msg?`<div class="spmsg">${esc(SP.msg)}</div>`:""}
+    <div class="spbtns">
+      <button data-sp="prev" aria-label="Forrige" ${tr?"":"disabled"}>⏮</button>
+      <button data-sp="toggle" class="spmain" aria-label="${playing?"Pause":"Spill"}" ${tr?"":"disabled"}>${playing?"❚❚":"▶"}</button>
+      <button data-sp="next" aria-label="Neste" ${tr?"":"disabled"}>⏭</button>
+    </div>
+    <div class="spbtns"><button data-sp="vd" aria-label="Lavere volum" ${SP.ready?"":"disabled"}>−</button><button data-sp="here" class="sphere" ${SP.ready?"":"disabled"}>Spill her</button><button data-sp="vu" aria-label="Høyere volum" ${SP.ready?"":"disabled"}>+</button></div>`;
+  if(html!==SP.last){ SP.last=html; el.innerHTML=html; }
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest&&ev.target.closest("[data-sp]"); if(!b||!SP.player) return;
+  const p=SP.player, a=b.getAttribute("data-sp");
+  if(p.activateElement) p.activateElement();
+  if(a==="toggle") p.togglePlay(); else if(a==="next") p.nextTrack(); else if(a==="prev") p.previousTrack();
+  else if(a==="vu"||a==="vd") p.getVolume().then(v=>p.setVolume(Math.max(0,Math.min(1,Math.round((v+(a==="vu"?0.1:-0.1))*10)/10))));
+  else if(a==="here"&&SP.devId){ spMsg("Flytter avspilling hit …"); spApi("PUT","/me/player",{device_ids:[SP.devId],play:true}).then(()=>spMsg("")).catch(e=>spMsg("Kunne ikke spille her: "+e.message)); }
+});
 function renderLenovo(){
   if(built!=="lenovo") buildLenovo();
-  renderTavle(); renderModes();
+  renderTavle(); renderModes(); spInit(); renderSpot();
   const stue=f=>devices.filter(d=>isLight(d)&&/stue/i.test(where(d).room)&&f(where(d).floor));
   lightCard("lL1","Lys stue",stue(fl=>!/andre|2/.test(fl)),"lamp");
   lightCard("lL2","Stue 2 etg",stue(fl=>/andre|2/.test(fl)),"lamp");
