@@ -1041,9 +1041,17 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 :host(.v-kjokken) .app{height:100%;min-height:0;gap:clamp(8px,1.4vh,14px);padding-top:clamp(10px,1.8vh,20px);padding-bottom:clamp(10px,1.8vh,20px)}
 :host(.v-kjokken) #main{min-height:0}
 :host(.v-kjokken) .hero{grid-template-columns:1fr auto 1fr;align-items:center}
-:host(.v-kjokken) .hero>div:not(.wx):not(.tmrow):not(.kpow){grid-column:2;grid-row:1;text-align:center}
+:host(.v-kjokken) .hero>div:not(.wx):not(.tmrow):not(.kpow):not(.kwash){grid-column:2;grid-row:1;text-align:center}
 :host(.v-kjokken) .hero>.wx{grid-column:3;justify-self:end}
 .kpow{display:none}
+.kwash{display:none}
+:host(.v-kjokken) .hero>.kwash:not(:empty){display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:3px;grid-column:1;grid-row:1;justify-self:end;align-self:center;min-width:0;max-width:46%;padding-right:clamp(10px,2.4vw,36px)}
+:host(.v-kjokken) .hero>.tmrow:not(:empty)~.kwash{display:none}
+.kwash .kl{display:flex;align-items:center;gap:8px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kwash .kwt{font-family:var(--serif);font-size:clamp(1.7rem,5.2vh,2.8rem);line-height:1.05;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kwash .kwt small{font-size:.5em;margin-left:.2em;color:var(--muted);letter-spacing:0}
+.kwash .kws{font-size:.95rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kwash.pause .kwt{color:#FFB86B}
 :host(.v-kjokken) .hero>.kpow{display:flex;flex-direction:column;align-items:flex-start;gap:4px;grid-column:1;grid-row:1;justify-self:start;align-self:center;min-width:0;max-width:100%}
 :host(.v-kjokken) .hero>.tmrow:not(:empty)~.kpow{display:none}
 .kpow .kw{font-family:var(--serif);font-size:clamp(2.6rem,9vh,4.8rem);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1215,7 +1223,7 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
     </div>
   </header>
   <section class="hero"><canvas id="sky" aria-hidden="true"></canvas>
-    <div><div class="clock" id="clock" data-action="timer" role="button" tabindex="0" aria-label="Klokke – trykk for nedtelling">--:--</div><div class="date" id="date"></div></div><div class="tmrow" id="tmRow"></div><div class="kpow" id="kPow" aria-live="polite"></div>
+    <div><div class="clock" id="clock" data-action="timer" role="button" tabindex="0" aria-label="Klokke – trykk for nedtelling">--:--</div><div class="date" id="date"></div></div><div class="tmrow" id="tmRow"></div><div class="kpow" id="kPow" aria-live="polite"></div><div class="kwash" id="kWash" aria-live="polite"></div>
     <div class="wx" id="wx" data-action="weather" role="button" tabindex="0" aria-label="Værdetaljer"></div>
   </section>
   <section class="sun" id="sun" aria-label="Dagslys"></section>
@@ -3200,8 +3208,21 @@ function renderKjPow(){
   el.className="kpow"+(kw>=9?" max":kw>=6?" hi":"");
   el.innerHTML=`<div class="kl">${ic("power")}Strøm nå</div><div class="kw">${kw.toLocaleString("nb-NO",{minimumFractionDigits:1,maximumFractionDigits:1})}<small>kW</small></div>${av.length?`<div class="kav"><b>Effektvakta har slått av</b>${av.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}`;
 }
+const KJ_VASK={"01":"Normal","04":"Hurtigvask","0a":"Håndklær","0b":"Kokvask","12":"Bomull","1b":"Bomull","1c":"Eco 40-60","1d":"Super Speed","1e":"Hurtigvask 15 min","21":"Kulørt","22":"Ull","24":"Sengetøy","25":"Syntetisk","26":"Finvask","27":"Skyll + sentrifuge","28":"Tømming/sentrifuge","29":"Trommelrens","2a":"Jeans","2b":"AI-vask","2d":"Stillevask","33":"Håndklær","34":"Blandet","3a":"Trommelrens"};
+function renderKjWash(){
+  const el=$("kWash"); if(!el) return; if(dash!=="kjokken"){ el.innerHTML=""; return; }
+  const w=find(d=>d.state&&typeof d.state.localthings_cycle_active==="boolean"&&/wash|vask/i.test(d.name));
+  const s=w&&w.state, ms=s?String(s.localthings_machine_state||""):"";
+  if(!s||!(s.localthings_cycle_active||/^(run|pause)/i.test(ms))){ el.innerHTML=""; return; }
+  const min=Math.max(0,Math.round(Number(s.localthings_remaining_minutes)||0)), pause=/^pause/i.test(ms);
+  const ferdig=new Date(Date.now()+min*60000), hm=pad2(ferdig.getHours())+":"+pad2(ferdig.getMinutes());
+  const tid=min>=60?`${Math.floor(min/60)} t ${min%60} min`:`${min} min`;
+  const prog=KJ_VASK[String(s.localthings_wash_cycle||"").toLowerCase()]||"Vask", temp=s.localthings_wash_temperature?` · ${esc(String(s.localthings_wash_temperature))}°`:"";
+  el.className="kwash"+(pause?" pause":"");
+  el.innerHTML=`<div class="kl">🧺 Vaskemaskin${pause?" · pause":""}</div><div class="kwt">${tid}<small>igjen</small></div><div class="kws">${esc(prog)}${temp}</div><div class="kws">Ferdig kl. ${hm}</div>`;
+}
 function renderKjokken(){
-  renderKjPow();
+  renderKjPow(); renderKjWash();
   if(built!=="kjokken") buildKjokken();
   const T=tavleData(), W=wasteDates(), now=new Date(), today=ymdL(now), tmr=ymdL(new Date(now.getTime()+864e5));
   // 1) Det viktigste fra familietavla
