@@ -740,6 +740,11 @@ button.card:active{transform:scale(.98)}
 :host(.v-bad) .clock{font-size:clamp(3rem,14vh,6rem)}
 :host(.v-bad) .date{margin-top:4px;font-size:1rem}
 :host(.v-bad) .wx{padding:0 4px}
+:host(.v-bad) .hero{grid-template-columns:auto 1fr auto}
+:host(.v-bad) .hero>div:not([class]){grid-column:1;grid-row:1}
+:host(.v-bad) .hero>.wx{grid-column:3;grid-row:1}
+:host(.v-bad) .hero>.kwash:not(:empty){display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;grid-column:2;grid-row:1;justify-self:start;align-self:start;margin-top:4px;padding-left:clamp(16px,2.6vw,40px);min-width:0}
+:host(.v-bad) .kwash .kwt{font-size:clamp(1.5rem,4.6vh,2.4rem)}
 :host(.v-bad) .wx .t{font-size:clamp(2rem,7.5vh,3.2rem)}
 :host(.v-bad) .wx .d{font-size:.88rem;margin-top:2px}
 :host(.v-bad) .wx .chips{margin-top:4px}
@@ -2838,7 +2843,7 @@ function render(){
   renderClock(); renderBar(); renderWeather(); renderSun(); if(sky.ctx) skyUpdate();
   if(!devices.length){ $("main").innerHTML=`<div class="entre"><div class="sk g-garage"></div><div class="sk g-lock"></div><div class="sk g-modes" style="border-radius:999px"></div><div class="sk g-light"></div><div class="sk g-light"></div><div class="sk g-light"></div><div class="sk g-info"></div><div class="sk g-info"></div><div class="sk g-info"></div></div>`; built=null; return; }
   host.classList.toggle("v-bad",dash==="bad"); host.classList.toggle("v-tavle",dash==="tavle"||dash==="lenovo"); host.classList.toggle("v-lenovo",dash==="lenovo"); host.classList.toggle("v-entre",dash==="entre"); host.classList.toggle("v-kjokken",dash==="kjokken"); if(dash!=="kjokken"){ const kp=$("kPow"); if(kp) kp.innerHTML=""; }
-  if(dash==="entre") renderEntre(); else if(dash==="bad") renderBad(); else if(dash==="tavle") renderTavle(); else if(dash==="lenovo") renderLenovo(); else if(dash==="kjokken") renderKjokken(); else renderRoom();
+  if(dash==="entre") renderEntre(); else if(dash==="bad"){ renderBad(); renderKjWash(); } else if(dash==="tavle") renderTavle(); else if(dash==="lenovo") renderLenovo(); else if(dash==="kjokken") renderKjokken(); else renderRoom();
   if(calOpen){ if(dash==="tavle") closeCal(); else { try{ renderTavle(); }catch(e){} } }
 }
 
@@ -3212,7 +3217,7 @@ function renderKjPow(){
 }
 const KJ_VASK={"01":"Normal","04":"Hurtigvask","0a":"Håndklær","0b":"Kokvask","12":"Bomull","1b":"Bomull","1c":"Eco 40-60","1d":"Super Speed","1e":"Hurtigvask 15 min","21":"Kulørt","22":"Ull","24":"Sengetøy","25":"Syntetisk","26":"Finvask","27":"Skyll + sentrifuge","28":"Tømming/sentrifuge","29":"Trommelrens","2a":"Jeans","2b":"AI-vask","2d":"Stillevask","33":"Håndklær","34":"Blandet","3a":"Trommelrens"};
 function renderKjWash(){
-  const el=$("kWash"); if(!el) return; if(dash!=="kjokken"){ el.innerHTML=""; return; }
+  const el=$("kWash"); if(!el) return; if(dash!=="kjokken"&&dash!=="bad"){ el.innerHTML=""; return; }
   const w=find(d=>d.state&&typeof d.state.localthings_cycle_active==="boolean"&&/wash|vask/i.test(d.name));
   const s=w&&w.state, ms=s?String(s.localthings_machine_state||""):"";
   if(!s||!(s.localthings_cycle_active||/^(run|pause)/i.test(ms))){ el.innerHTML=""; return; }
