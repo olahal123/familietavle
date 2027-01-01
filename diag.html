@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnose skjerm</title>
+<style>body{background:#111;color:#eee;font:22px/1.4 sans-serif;margin:24px}b{color:#9cf}.ok{color:#7e7}.bad{color:#f77}pre{white-space:pre-wrap;font-size:18px}</style>
+</head><body>
+<h1>Diagnose</h1>
+<div id="out">Starter …</div>
+<script>
+var out=document.getElementById("out"),L=[];
+function add(k,v,cls){L.push("<div><b>"+k+":</b> <span class='"+(cls||"")+"'>"+String(v).replace(/</g,"&lt;")+"</span></div>");out.innerHTML=L.join("");}
+window.onerror=function(m){add("Feil",m,"bad");};
+var href=location.href.replace(/key=[^&#]*/i,"key=(skjult)");
+add("Adresse",href);
+add("Hash",location.hash?location.hash.replace(/key=[^&#]*/i,"key=(skjult)"):"(tom)");
+add("Nøkkel i adressen",/key=/i.test(location.href)?"ja":"nei",/key=/i.test(location.href)?"ok":"bad");
+add("Nettleser",navigator.userAgent);
+add("I iframe",window.top!==window.self?"ja":"nei");
+var tests={"Valgfri kjeding a?.b":"var a={};return a?.b","?? operator":"return null??1","??= operator":"var x=null;x??=1;return x","Array.at":"return [1].at(-1)","structuredClone":"return typeof structuredClone","Intl.DateTimeFormat":"return typeof Intl.DateTimeFormat","CSS :has()":"return CSS.supports('selector(:has(a))')"};
+for(var k in tests){try{var r=new Function(tests[k])();add(k,r===undefined?"ok":r,r==="undefined"||r===false?"bad":"ok");}catch(e){add(k,e.message,"bad");}}
+try{localStorage.setItem("diag","1");add("localStorage","ok","ok");}catch(e){add("localStorage",e.message,"bad");}
+fetch("lenovo.html",{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
+  var re=/<script>([\s\S]*?)<\/script>/g,m,i=0;
+  while((m=re.exec(t))){i++;try{new Function(m[1]);add("lenovo.html skript "+i,"kan kjøres","ok");}catch(e){add("lenovo.html skript "+i,e.name+": "+e.message,"bad");}}
+  add("HPARTS-retting publisert",t.indexOf("HPARTS")>=0?"ja":"nei",t.indexOf("HPARTS")>=0?"ok":"bad");
+}).catch(function(e){add("Hent lenovo.html",e.message,"bad");});
+</script>
+</body></html>
