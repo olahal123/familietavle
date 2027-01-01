@@ -664,6 +664,19 @@ button.card:active{transform:scale(.98)}
 
 /* Tavle v2: værstripe øverst + tre kolonner */
 .tavle.tv2{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.15fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+.tavle.tv2.lenovo{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.15fr)!important}
+.lenovo .lcol{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px;min-height:0}
+.lenovo .lcol .card{min-height:0;overflow:hidden}
+.lenovo .lhome{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}
+.lenovo .lhome .modes{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;border-radius:999px}
+.lenovo .lhome .mode{min-height:56px;justify-content:center;font-size:1.05rem}.lenovo .lhome .mode span{display:inline!important}
+.lenovo .lgrid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0}
+.lenovo .lgrid>div{min-height:0;display:flex}.lenovo .lgrid>div>*{flex:1;min-width:0}
+.lenovo .lheat{display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px}
+.lenovo .lhtop{display:flex;align-items:center;gap:10px;font-weight:600}.lenovo .lhtop .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lenovo .lhrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lenovo .lhrow button{width:54px;height:54px;border-radius:50%;border:0;background:var(--glass-2);color:var(--ink);font-size:28px;font-weight:600;line-height:1;display:grid;place-items:center;flex:0 0 auto}
+.lenovo .lhrow .val{font-size:2rem;font-weight:700;text-align:center;line-height:1.05}.lenovo .lhrow .val small{display:block;font-size:.8rem;font-weight:500;opacity:.7}
 .tavle.tv2 #tWx{grid-column:1/-1;flex-direction:row!important;align-items:center;gap:clamp(10px,1.6vw,24px);padding-top:clamp(8px,1.2vh,14px);padding-bottom:clamp(8px,1.2vh,14px)}
 .tavle.tv2 #tWx h3{flex:0 0 auto}
 .tavle.tv2 #tWx .hrs{flex:1;grid-template-columns:repeat(12,1fr)!important;row-gap:0!important;gap:4px;align-content:center}
@@ -2808,8 +2821,8 @@ function render(){
   if(lysOpen) renderLys();
   renderClock(); renderBar(); renderWeather(); renderSun(); if(sky.ctx) skyUpdate();
   if(!devices.length){ $("main").innerHTML=`<div class="entre"><div class="sk g-garage"></div><div class="sk g-lock"></div><div class="sk g-modes" style="border-radius:999px"></div><div class="sk g-light"></div><div class="sk g-light"></div><div class="sk g-light"></div><div class="sk g-info"></div><div class="sk g-info"></div><div class="sk g-info"></div></div>`; built=null; return; }
-  host.classList.toggle("v-bad",dash==="bad"); host.classList.toggle("v-tavle",dash==="tavle"); host.classList.toggle("v-entre",dash==="entre"); host.classList.toggle("v-kjokken",dash==="kjokken"); if(dash!=="kjokken"){ const kp=$("kPow"); if(kp) kp.innerHTML=""; }
-  if(dash==="entre") renderEntre(); else if(dash==="bad") renderBad(); else if(dash==="tavle") renderTavle(); else if(dash==="kjokken") renderKjokken(); else renderRoom();
+  host.classList.toggle("v-bad",dash==="bad"); host.classList.toggle("v-tavle",dash==="tavle"||dash==="lenovo"); host.classList.toggle("v-lenovo",dash==="lenovo"); host.classList.toggle("v-entre",dash==="entre"); host.classList.toggle("v-kjokken",dash==="kjokken"); if(dash!=="kjokken"){ const kp=$("kPow"); if(kp) kp.innerHTML=""; }
+  if(dash==="entre") renderEntre(); else if(dash==="bad") renderBad(); else if(dash==="tavle") renderTavle(); else if(dash==="lenovo") renderLenovo(); else if(dash==="kjokken") renderKjokken(); else renderRoom();
   if(calOpen){ if(dash==="tavle") closeCal(); else { try{ renderTavle(); }catch(e){} } }
 }
 
@@ -3269,8 +3282,38 @@ let calOpen=false, calT=null;
 function calArm(){ clearTimeout(calT); calT=setTimeout(closeCal,180000); }
 function openCal(){ if(dash==="tavle") return; calOpen=true; $("calPop").hidden=false; $("calPop").scrollTop=0; try{ renderTavle(); }catch(e){} calArm(); }
 function closeCal(){ calOpen=false; clearTimeout(calT); const p=$("calPop"); if(p) p.hidden=true; }
+/* Lenovo Smart Display (castes fra Homey): familietavle + smarthus-kontroller */
+function buildLenovo(){
+  $("main").innerHTML=`<div class="tavle tv2 lenovo">
+    <div class="card wxs" id="tWx"></div>
+    <div class="lcol"><div class="card" id="tToday"></div><div class="card" id="tTomorrow"></div></div>
+    <div class="card" id="tWeek"></div>
+    <div class="lhome">
+      <div class="g-modes"><div class="modes" id="modes" role="group" aria-label="Husmodus"></div></div>
+      <div class="lgrid"><div id="lL1"></div><div id="lL2"></div><div id="lH1"></div><div id="lH2"></div><div id="bCar"></div><div id="lLock"></div></div>
+    </div>
+  </div>`;
+  built="lenovo";
+}
+function lhCard(slot,d){
+  const el=$(slot); if(!el) return; if(!d){ el.innerHTML=""; return; } const s=d.state;
+  el.innerHTML=`<div class="card lheat"><div class="lhtop"><span class="ico">${ic(devIcon(d))}</span><span class="name">${esc(clean(d.name))}</span></div>
+    <div class="lhrow"><button data-action="temp" data-id="${d.id}" data-d="-0.5" aria-label="Senk ${esc(clean(d.name))}">−</button><div class="val">${num(s.target_temperature)}°${has(d,"measure_temperature")?`<small>nå ${num(s.measure_temperature)}°</small>`:""}</div><button data-action="temp" data-id="${d.id}" data-d="0.5" aria-label="Øk ${esc(clean(d.name))}">+</button></div></div>`;
+}
+function renderLenovo(){
+  if(built!=="lenovo") buildLenovo();
+  renderTavle(); renderModes();
+  const stue=f=>devices.filter(d=>isLight(d)&&/stue/i.test(where(d).room)&&f(where(d).floor));
+  lightCard("lL1","Lys stue",stue(fl=>!/andre|2/.test(fl)),"lamp");
+  lightCard("lL2","Stue 2 etg",stue(fl=>/andre|2/.test(fl)),"lamp");
+  lhCard("lH1",find(d=>clean(d.name)==="Varmepumpe"&&has(d,"target_temperature")));
+  lhCard("lH2",find(d=>clean(d.name)==="Varme 2 etg"&&has(d,"target_temperature")));
+  renderCar();
+  const lk=find(d=>d.type==="lock"), le=$("lLock");
+  if(le) le.innerHTML=lk?`<button class="card light ${lk.state.locked?"":"on"}" style="height:100%;width:100%" data-action="lock" aria-label="Inngangsdør: ${lk.state.locked?"låst":"ulåst"}"><div class="row"><span class="ico">${ic("lock")}</span></div><div><div class="name">Inngangsdør</div><div class="st">${lk.state.locked?"Låst":"Ulåst"}</div></div></button>`:"";
+}
 function renderTavle(){
-  if(built!=="tavle" && !calOpen) buildTavle();
+  if(built!=="tavle" && built!=="lenovo" && !calOpen) buildTavle();
   const T=tavleData(), W=wasteDates(), now=new Date(), today=ymdL(now), tmr=ymdL(new Date(now.getTime()+864e5));
   const nowHM=pad2(now.getHours())+":"+pad2(now.getMinutes());
   // I dag / i morgen – den viktigste dagen får det store kortet
@@ -3873,9 +3916,10 @@ function setView(k){
 }
 render();
 bootMcp();
-(()=>{ const h=location.hash.slice(1); let v=h||CONFIG.startView; if(!v){ try{ v=localStorage.getItem("app-view"); }catch(e){} } if(v && v!=="oversikt") setView(v); })();
+const HASHQ=(()=>{ try{ return new URLSearchParams(location.hash.slice(1).split("&").slice(1).join("&")); }catch(e){ return new URLSearchParams(""); } })();
+(()=>{ const h=location.hash.slice(1).split("&")[0]; let v=h||CONFIG.startView; if(!v){ try{ v=localStorage.getItem("app-view"); }catch(e){} } if(v && v!=="oversikt") setView(v); })();
 setInterval(()=>{ if(!dragging && !$("sheet").open) render(); }, 60000);
-if(!window.claude){ try{ const q=new URLSearchParams(location.search); const k=(q.get("key")||"").trim(); if(k){ conn.key=k; if(q.get("url")) conn.url=q.get("url").replace(/\/$/,""); localStorage.setItem("homey-conn",JSON.stringify({url:conn.url,key:conn.key})); } }catch(e){} }
+if(!window.claude){ try{ const q=new URLSearchParams(location.search); const k=(q.get("key")||HASHQ.get("key")||"").trim(); if(k){ conn.key=k; const u=q.get("url")||HASHQ.get("url"); if(u) conn.url=u.replace(/\/$/,""); localStorage.setItem("homey-conn",JSON.stringify({url:conn.url,key:conn.key})); } }catch(e){} }
 if(!window.claude && !(conn.url && conn.key)){ try{ const saved=JSON.parse(localStorage.getItem("homey-conn")||"null"); if(saved&&saved.url&&saved.key){ conn.url=saved.url; conn.key=saved.key; $("hRemember").checked=true; } }catch(e){} }
 if(conn.url && conn.key){ $("hUrl").value=conn.url; $("hKey").value=conn.key; connect(); }
 </script>
