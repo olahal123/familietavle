@@ -1235,6 +1235,11 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 <div id="wall" hidden></div>
 
 <script>
+/* Støtte for eldre skjermer (Chrome 90, f.eks. Lenovo Smart Display) */
+if(typeof structuredClone!=="function"){ window.structuredClone=function(o){ return o===undefined?undefined:JSON.parse(JSON.stringify(o)); }; }
+if(!Array.prototype.at){ Object.defineProperty(Array.prototype,"at",{value:function(n){ n=Math.trunc(n)||0; if(n<0) n+=this.length; return this[n]; },writable:true,configurable:true}); }
+if(!Object.hasOwn){ Object.hasOwn=function(o,k){ return Object.prototype.hasOwnProperty.call(o,k); }; }
+
 /* ═════════════ Oppsett ═════════════ */
 const CONFIG = { homeyUrl: "https://65aa668bee37e96ae3527b38.connect.athom.com", apiKey: "", pollSeconds: 30, startView: "tavle" };
 
