@@ -18,6 +18,8 @@ add("Vindu (CSS-piksler)",innerWidth+" x "+innerHeight);add("Skjerm",screen.widt
 add("I iframe",window.top!==window.self?"ja":"nei");
 var tests={"Valgfri kjeding a?.b":"var a={};return a?.b","?? operator":"return null??1","??= operator":"var x=null;x??=1;return x","Array.at":"return [1].at(-1)","structuredClone":"return typeof structuredClone","Intl.DateTimeFormat":"return typeof Intl.DateTimeFormat","CSS :has()":"return CSS.supports('selector(:has(a))')"};
 for(var k in tests){try{var r=new Function(tests[k])();add(k,r===undefined?"ok":r,r==="undefined"||r===false?"bad":"ok");}catch(e){add(k,e.message,"bad");}}
+try{ if(navigator.requestMediaKeySystemAccess){ navigator.requestMediaKeySystemAccess("com.widevine.alpha",[{initDataTypes:["cenc"],audioCapabilities:[{contentType:'audio/mp4; codecs="mp4a.40.2"'}]}]).then(function(){add("Widevine (kreves av Spotify)","ja","ok");},function(e){add("Widevine (kreves av Spotify)","nei – "+(e&&e.name||e),"bad");}); } else add("Widevine (kreves av Spotify)","nei – mangler EME","bad"); }catch(e){add("Widevine (kreves av Spotify)",e.message,"bad");}
+try{var au=new Audio();add("Lyd fra nettside (autoplay)","tester …");au.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";var pr=au.play();if(pr&&pr.then)pr.then(function(){add("Autoplay av lyd","tillatt","ok");},function(e){add("Autoplay av lyd","blokkert – "+e.name,"bad");});}catch(e){add("Autoplay av lyd",e.message,"bad");}
 try{localStorage.setItem("diag","1");add("localStorage","ok","ok");}catch(e){add("localStorage",e.message,"bad");}
 fetch("lenovo.html",{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
   var re=/<script>([\s\S]*?)<\/script>/g,m,i=0;
