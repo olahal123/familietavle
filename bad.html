@@ -3916,8 +3916,9 @@ function setView(k){
 }
 render();
 bootMcp();
-const HASHQ=(()=>{ try{ return new URLSearchParams(location.hash.slice(1).split("&").slice(1).join("&")); }catch(e){ return new URLSearchParams(""); } })();
-(()=>{ const h=location.hash.slice(1).split("&")[0]; let v=h||CONFIG.startView; if(!v){ try{ v=localStorage.getItem("app-view"); }catch(e){} } if(v && v!=="oversikt") setView(v); })();
+const HPARTS=(()=>{ let h=location.hash.slice(1); try{ h=decodeURIComponent(h); }catch(e){} return h.split(/[&?]/); })();
+const HASHQ=(()=>{ try{ return new URLSearchParams(HPARTS.slice(1).join("&")); }catch(e){ return new URLSearchParams(""); } })();
+(()=>{ const h=/^[a-z0-9_-]+$/i.test(HPARTS[0]||"")?HPARTS[0]:""; let v=h||CONFIG.startView; if(!v){ try{ v=localStorage.getItem("app-view"); }catch(e){} } if(v && v!=="oversikt") setView(v); })();
 setInterval(()=>{ if(!dragging && !$("sheet").open) render(); }, 60000);
 if(!window.claude){ try{ const q=new URLSearchParams(location.search); const k=(q.get("key")||HASHQ.get("key")||"").trim(); if(k){ conn.key=k; const u=q.get("url")||HASHQ.get("url"); if(u) conn.url=u.replace(/\/$/,""); localStorage.setItem("homey-conn",JSON.stringify({url:conn.url,key:conn.key})); } }catch(e){} }
 if(!window.claude && !(conn.url && conn.key)){ try{ const saved=JSON.parse(localStorage.getItem("homey-conn")||"null"); if(saved&&saved.url&&saved.key){ conn.url=saved.url; conn.key=saved.key; $("hRemember").checked=true; } }catch(e){} }
