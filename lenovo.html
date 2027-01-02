@@ -1174,6 +1174,36 @@ dialog::backdrop{background:rgba(5,8,15,.55);-webkit-backdrop-filter:blur(8px);b
 @media (max-width:599.9px){ .calpop .tavle.tv2{grid-template-columns:1fr!important} }
 @keyframes calIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ═══════════ Grafitt (valgfritt tema: mørk grafitt, matt glass og kremhvitt) ═══════════ */
+:host(.gf),:host(.gf[data-theme="dark"]){color-scheme:dark;
+ --bg:#1C1C1D;--bg-glow1:rgba(255,255,255,.05);--bg-glow2:rgba(236,230,216,.04);
+ --panel:rgba(62,62,64,.62);--panel-2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);
+ --glass:rgba(62,62,64,.62);--glass-2:rgba(78,78,80,.72);--glass-brd:rgba(255,255,255,.10);--tile-off:rgba(62,62,64,.62);
+ --ink:#F1EFEA;--text:#F1EFEA;--muted:#A8A49C;--faint:#77746E;
+ --brass:#ECE6D8;--brass-soft:rgba(236,230,216,.14);--glacier:#D9D4C7;--sage:#CFE3C8;--coral:#F2A28F;--night:#C9C4B6;
+ --serif:"Hanken Grotesk","Avenir Next","Segoe UI",system-ui,sans-serif;
+ --shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 60px -34px rgba(0,0,0,.9)}
+:host(.gf){background:radial-gradient(120% 90% at 85% 10%,#3A3A3B 0%,transparent 55%),radial-gradient(90% 80% at 10% 100%,#2B2B2C 0%,transparent 60%),#1C1C1D!important}
+:host(.gf) #sky{opacity:.35;filter:grayscale(1)}
+:host(.gf) .card,:host(.gf) .tile,:host(.gf) .modes,:host(.gf) .picker,:host(.gf) .calbtn,:host(.gf) .bell{background:var(--panel)!important;border:1px solid var(--line)!important;-webkit-backdrop-filter:blur(26px) saturate(120%);backdrop-filter:blur(26px) saturate(120%)}
+:host(.gf) .card{border-radius:30px!important}
+:host(.gf) .tile{border-radius:26px!important}
+:host(.gf) .clock,:host(.gf) .wx .t,:host(.gf) .kpow b,:host(.gf) .kwash .kwt{font-weight:200!important;letter-spacing:-.03em}
+:host(.gf) .date{font-style:normal}
+:host(.gf) .card h3{color:var(--muted);letter-spacing:.06em;text-transform:none;font-weight:500}
+/* Aktive valg: kremhvit pille med mørk tekst */
+:host(.gf) .mode.on{background:#ECE6D8!important;color:#1C1C1D!important;box-shadow:0 10px 24px -14px rgba(236,230,216,.6)!important}
+:host(.gf) .mode.on svg{color:#1C1C1D}
+:host(.gf) .opt.sel .oi{background:#ECE6D8;color:#1C1C1D}
+:host(.gf) .calbtn,:host(.gf) .picker{color:var(--ink)}
+/* Påslåtte fliser: kremhvite kort som i forbildet */
+:host(.gf) .tile.on,:host(.gf) .tile.on[data-cat]{background:#ECE6D8!important;border-color:transparent!important;box-shadow:0 24px 44px -26px rgba(236,230,216,.55)!important}
+:host(.gf) .tile.on .tn,:host(.gf) .tile.on[data-cat] .tn{color:#1C1C1D!important}
+:host(.gf) .tile.on .ts,:host(.gf) .tile.on[data-cat] .ts,:host(.gf) .tile.on .tile-more{color:rgba(28,28,29,.62)!important}
+:host(.gf) .tile.on .ib,:host(.gf) .tile.on[data-cat] .ib{background:#1C1C1D!important;color:#ECE6D8!important;box-shadow:none!important}
+:host(.gf) .tile.on[data-cat="light"] .lvl{background:rgba(28,28,29,.10)!important}
+:host(.gf) .tmchip{background:#ECE6D8;color:#1C1C1D}
+:host(.gf) .tmchip.done{background:#F2A28F;color:#1C1C1D}
 /* ═══════════ Kjøleskapsdøra (valgfritt tema) ═══════════ */
 :host(.fr),:host(.fr[data-theme="light"]){color-scheme:light;--bg:#E6EBEE;--bg-glow1:transparent;--bg-glow2:transparent;--panel:#FFF07A;--panel-2:rgba(0,0,0,.06);--line:rgba(0,0,0,.10);
  --ink:#26231E;--text:#26231E;--muted:#5C574B;--faint:#8C8678;--brass:#D9432F;--brass-soft:rgba(217,67,47,.12);--coral:#E0402E;--sage:#2E9A5A;--glacier:#2F7BD0;
@@ -3475,7 +3505,7 @@ function openPicker(){
   html+=`<button class="opt ${dash==="kjokken"?"sel":""}" data-action="dash" data-k="kjokken"><span class="oi">${ic("pot")}</span><span><b>Kjøkken</b><small>Veggpanel: dagen, middag, handleforslag, lys, kvern og gulvvask</small></span>${dash==="kjokken"?`<span class="end">${ic("check")}</span>`:""}</button>`;
   html+=`<button class="opt ${dash==="tavle"?"sel":""}" data-action="dash" data-k="tavle"><span class="oi">${ic("star")}</span><span><b>Familietavle</b><small>TV: dagen, Olivers ukeplan, kalender og vær</small></span>${dash==="tavle"?`<span class="end">${ic("check")}</span>`:""}</button>`;
   for(const f of ORDER) if(byFloor[f]){ html+=`<div class="grp">${label[f]}</div>`+byFloor[f].map(r=>{ const on=r.devs.filter(d=>isLight(d)&&d.state.onoff).length; return `<button class="opt ${dash===r.slug?"sel":""}" data-action="dash" data-k="${r.slug}"><span class="oi">${ic(roomIcon(r.name))}</span><span><b>${esc(r.name)}</b><small>${r.devs.length} enheter${on?`, ${on} lys på`:""}</small></span>${dash===r.slug?`<span class="end">${ic("check")}</span>`:""}</button>`; }).join(""); }
-  sheet("Velg dashbord", html+wxPreviewHtml()+`<div class="grp">Utseende</div>`+[["dark","moon","Mørkt","Best på veggen, blender ikke om kvelden"],["kjoleskap","star","Kjøleskapsdøra 🧲","Post-it-lapper, magneter og fargerike knapper"],["light","sun","Lyst",""],["auto","cloudsun","Følg systemet",""]].map(([k,i,l,s])=>`<button class="opt ${theme===k?"sel":""}" data-action="theme" data-t="${k}"><span class="oi">${ic(i)}</span><span><b>${l}</b>${s?`<small>${s}</small>`:""}</span>${theme===k?`<span class="end">${ic("check")}</span>`:""}</button>`).join("")+`<p style="color:var(--muted);font-size:.86rem;padding:12px 12px 0;margin:0">Valgene huskes på denne skjermen, så hvert nettbrett kan vise sitt eget rom.</p>`);
+  sheet("Velg dashbord", html+wxPreviewHtml()+`<div class="grp">Utseende</div>`+[["dark","moon","Mørkt","Best på veggen, blender ikke om kvelden"],["kjoleskap","star","Kjøleskapsdøra 🧲","Post-it-lapper, magneter og fargerike knapper"],["grafitt","moon","Grafitt","Mørk grafitt, matt glass og kremhvite valg"],["light","sun","Lyst",""],["auto","cloudsun","Følg systemet",""]].map(([k,i,l,s])=>`<button class="opt ${theme===k?"sel":""}" data-action="theme" data-t="${k}"><span class="oi">${ic(i)}</span><span><b>${l}</b>${s?`<small>${s}</small>`:""}</span>${theme===k?`<span class="end">${ic("check")}</span>`:""}</button>`).join("")+`<p style="color:var(--muted);font-size:.86rem;padding:12px 12px 0;margin:0">Valgene huskes på denne skjermen, så hvert nettbrett kan vise sitt eget rom.</p>`);
 }
 function openAlerts(){
   const iss=issues();
@@ -3803,7 +3833,7 @@ function skyDraw(t,dt){
 
 /* ═══════════ Start ═══════════ */
 let theme="dark";
-function setTheme(t){ if(!["dark","light","auto","kjoleskap"].includes(t)) t="dark"; theme=t; host.classList.remove("jul","jr","jn","jg","jf","jx"); host.classList.toggle("fr",t==="kjoleskap"); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",t==="kjoleskap"?"light":t); try{ localStorage.setItem("panel-theme",t); }catch(e){} }
+function setTheme(t){ if(!["dark","light","auto","kjoleskap","grafitt"].includes(t)) t="dark"; theme=t; host.classList.remove("jul","jr","jn","jg","jf","jx"); host.classList.toggle("fr",t==="kjoleskap"); host.classList.toggle("gf",t==="grafitt"); if(t==="auto") host.removeAttribute("data-theme"); else host.setAttribute("data-theme",t==="kjoleskap"?"light":t==="grafitt"?"dark":t); try{ localStorage.setItem("panel-theme",t); }catch(e){} }
 try{ setTheme(localStorage.getItem("panel-theme")||"dark"); }catch(e){ setTheme("dark"); }
 let clockT=null, skyStarted=false;
 function show(k){
